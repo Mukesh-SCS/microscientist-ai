@@ -1,0 +1,50 @@
+{
+  "checks": [
+    [
+      "workspace",
+      true,
+      1
+    ],
+    [
+      "planner",
+      true,
+      1
+    ],
+    [
+      "evaluation",
+      true,
+      1
+    ],
+    [
+      "reports",
+      true,
+      1
+    ],
+    [
+      "replay",
+      true,
+      1
+    ],
+    [
+      "settings",
+      true,
+      1
+    ],
+    [
+      "policies",
+      [
+        "Random Sampling",
+        "SE Gradient Analysis",
+        "SE Intensity Contrast",
+        "BSD Detector Magnitude",
+        "BSD Detector Magnitude",
+        "Multimodal Evidence Fusion",
+        "Static Gaussian Process",
+        "Adaptive Gaussian Process",
+        "Physics-Informed Residual Gaussian Process",
+        "Experimental Learned Representation Planner"
+      ]
+    ]
+  ],
+  "errors": []
+}

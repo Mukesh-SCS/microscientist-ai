@@ -1,0 +1,25 @@
+{
+  "browser": "chromium",
+  "tensors": {
+    "cfg_status": "EXPERIMENTAL_RESEARCH_MODEL",
+    "x_len": 20480,
+    "avail": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "recorded_len": 64,
+    "ort_wasm_url": "http://127.0.0.1:4173/microscientist-ai/ort/ort-wasm-simd-threaded.wasm",
+    "note": "raw tensors loaded in browser; inference via discovery UI click in companion test"
+  },
+  "ui": {
+    "clicked": "encode patch (onnx)",
+    "max_abs_vs_recorded": 0.00001811981201171875,
+    "backend": null,
+    "experimental_labeled": true,
+    "body_snippet": "MicroScientist\nCorrelative Microscopy Studio\nMicroscopy Workspace\nSpecimen Library\nFeature Discovery\nMeasurement Planning\nScientific Evaluation\nExperiment Replay\nAI Scientist\nScientific Reports\nSettings\nShow AI panel\nSPECIMEN\nSurface relief (synthetic)\nComposition-dominated contrast (synthetic)\nMixed evidence (synthetic)\nHigh detector noise (synthetic)\nMissing BSD (synthetic)\nPartial AFM support (synthetic)\nSELECTION METHOD\nRecorded targets (SE + BSD available)\nEXPERIMENT\nSynthetic Factorial Benchmark\nRegistration SYNTHETIC / recorded demo\nPublic synthetic demonstration · recorded acquisition replay · not live microscope control or private data\nSurvey discovery\n\nInspect survey score maps and locked ROIs only — does not mint new frozen targets.\n\nSE\nBSD magnitude\nQSUM\nBSD_NE\nBSD_NW\nBSD_SE\nBSD_SW\nSE gradient\nAFM (scoring-only / held out) (NA)\nDiscovery · se\nSurvey\nSync off · LIMITED\nBright\nContrast\ngray\nhigh contrast\nR1\nR2\nR3\nR4\nR5\n\nSynthetic survey feature maps — recorded demo (not sponsor data). AFM is scoring-only.\n\nLocked measurement regions\nsynthetic_demo:M2_reliability_fusion:r1 · [112:136,160:184]\nsynthetic_demo:M2_reliability_fusion:r2 · [112:136,184:208]\nsynthetic_demo:M2_reliability_fusion:r3 · [112:136,128:152]\nsynthetic_demo:M2_reliability_fusion:r4 · [120:144,88:112]\nsynthetic_demo:M2_reliability_fusion:r5 · [120:144,56:80]\nExperimental MicroEncoder (browser ONNX)\n\nResearch model only — classical descriptors remain defaults. Embeddings do not outperform classical me"
+  },
+  "pass": true
+}

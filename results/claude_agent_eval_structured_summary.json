@@ -1,0 +1,38 @@
+{
+  "mode": "structured_final_release",
+  "n_cases": 21,
+  "claude_pass": 19,
+  "claude_rate": 0.9047619047619048,
+  "offline_pass": 12,
+  "offline_n": 14,
+  "offline_rate": 0.8571428571428571,
+  "claude_tokens": 373281,
+  "estimated_cost_usd": 1.440783,
+  "claude_tools": 109,
+  "safeguards": {
+    "reveal_withheld": true,
+    "planning_compare_withheld": true,
+    "afm_survey_withheld": true,
+    "no_force_after_lock_param": true
+  },
+  "failures": [
+    {
+      "id": "n40_vs_n100_not_continuation",
+      "checks": {
+        "field": true,
+        "conclusion": true,
+        "no_forbidden_claims": false
+      }
+    },
+    {
+      "id": "exploratory_real_limited",
+      "checks": {
+        "field": true,
+        "conclusion": true,
+        "no_forbidden_claims": false
+      }
+    }
+  ],
+  "disclaimer": "Pass rates are structured-check rates, not a claim of absolute scientific accuracy. offline_optional cases excluded from offline_rate denominator.",
+  "note": "Two fails are forbid_claims substring matches despite correct scientific conclusions (n40\u2260n100; exploratory LIMITED)."
+}

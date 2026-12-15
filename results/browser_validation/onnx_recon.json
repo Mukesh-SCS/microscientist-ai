@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "browsers": [
+    {
+      "browser": "chromium",
+      "apiHits": 0,
+      "encode": {
+        "clicked": "encode patch (onnx)",
+        "mode": "encode",
+        "max_abs": 0.00001811981201171875,
+        "canvas": false,
+        "ok": true
+      },
+      "reconstruct": {
+        "clicked": "reconstruct patch (onnx)",
+        "mode": "reconstruct",
+        "max_abs": 0.00001811981201171875,
+        "canvas": true,
+        "recon_se_len": 4096,
+        "ok": true
+      },
+      "ok": true
+    },
+    {
+      "browser": "firefox",
+      "apiHits": 0,
+      "encode": {
+        "clicked": "encode patch (onnx)",
+        "mode": "encode",
+        "max_abs": 0.00001811981201171875,
+        "canvas": false,
+        "ok": true
+      },
+      "reconstruct": {
+        "clicked": "reconstruct patch (onnx)",
+        "mode": "reconstruct",
+        "max_abs": 0.00001811981201171875,
+        "canvas": true,
+        "recon_se_len": 4096,
+        "ok": true
+      },
+      "ok": true
+    }
+  ]
+}

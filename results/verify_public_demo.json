@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "checks": [
+    [
+      "onnx_pytorch_agree",
+      true,
+      {
+        "encoder_allclose": true,
+        "reconstruction_allclose": true,
+        "embedding_from_recon_allclose": true,
+        "encoder_max_abs_diff": 2.6226043701171875e-06,
+        "encoder_mean_abs_diff": 2.1508458303287625e-07,
+        "recon_max_abs_diff": 8.344650268554688e-07,
+        "recon_mean_abs_diff": 1.1001170463487142e-07,
+        "embedding_max_abs_diff": 1.1920928955078125e-06,
+        "rtol": 0.0001,
+        "atol": 1e-05,
+        "n_dev_batches": 4,
+        "pass": true
+      }
+    ],
+    [
+      "model_config",
+      true,
+      {
+        "param_count": 2846597
+      }
+    ],
+    [
+      "synthetic_catalog",
+      true,
+      {
+        "n": 6
+      }
+    ],
+    [
+      "no_sponsor_specimens",
+      true,
+      {}
+    ],
+    [
+      "dist_size_mb",
+      true,
+      {
+        "mb": 68.13
+      }
+    ],
+    [
+      "manifest",
+      true,
+      {
+        "n": 164,
+        "mb": 42.513
+      }
+    ]
+  ]
+}

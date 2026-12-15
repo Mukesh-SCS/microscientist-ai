@@ -1,0 +1,119 @@
+{
+  "release_decision": "GO_WITH_LIMITATIONS",
+  "decision_rationale": "Publication + Render packaging ready. Pages offline demo preserved. Public Claude disabled by default; judge Bearer prepared. Docker daemon unavailable here. Registration LIMITED. No push/deploy until owner approval.",
+  "algorithm_expansion": "STOPPED",
+  "gpu_training": "STOPPED",
+  "final_release_patch": {
+    "archive": "microscientist-final-release-patch.zip",
+    "files_merged": 31,
+    "merge_mode": "SAFE_OVERLAY_hash_verified"
+  },
+  "publication_fixes": {
+    "viewer_fit_to_view": true,
+    "viewer_actual_size": true,
+    "generate_log_removed": true,
+    "public_manifest_n": 163,
+    "npy_gitignore_allowlist": true,
+    "repro_scripts_allowlisted": [
+      "experiments/adaptive_measurement/run_registration_feasibility.py",
+      "experiments/adaptive_measurement/run_synthetic_benchmark.py",
+      "experiments/adaptive_measurement/run_factorial_benchmark.py",
+      "experiments/adaptive_measurement/run_exploratory_real.py"
+    ],
+    "claude_disabled_on_pages": true
+  },
+  "pytest_public": {
+    "passed": 115,
+    "deselected_integration": 2
+  },
+  "unittest_baseline": "OK",
+  "protocol_freeze": "OK",
+  "tsc_via_production_build": "OK",
+  "build_production": "OK",
+  "build_pages": "OK",
+  "public_demo_adapter": "OK",
+  "verify_public_demo": true,
+  "public_assets_manifest_n": 163,
+  "git_track_public_assets": "OK_163_not_ignored",
+  "browser_onnx_wasm": {
+    "encode_max_abs_vs_recorded": 1.811981201171875e-05,
+    "reconstruct_max_abs_vs_recorded_embedding": 1.811981201171875e-05,
+    "reconstruct_canvas": true,
+    "recon_se_len": 4096,
+    "chromium": true,
+    "firefox": true,
+    "api_hits_localhost": 0,
+    "pass": true,
+    "artifact": "results/browser_validation/onnx_recon.json"
+  },
+  "clean_temp_validation": {
+    "stage": "/tmp/msa-clean-I4CgyX",
+    "pytest_public": 115,
+    "unittest": 5,
+    "verify_public_demo": true,
+    "build_production": true,
+    "build_pages": true,
+    "adapter": true,
+    "browser_smoke_fit_control": true,
+    "browser_smoke_api_hits": 0,
+    "generate_log_absent": true,
+    "repro_scripts_present": true,
+    "frozen_npy_present": true
+  },
+  "physical_budget": {
+    "mapping": "stage_coordinate_native_afm",
+    "headline_eligible": false,
+    "registration": "LIMITED",
+    "legacy_preserved": true
+  },
+  "security": {
+    "server_owned_sessions": true,
+    "afm_preview_gated": true,
+    "pages_uses_api_key": false,
+    "claude_not_public": true,
+    "generate_log_absent": true,
+    "judge_token_auth": "Bearer JUDGE_ACCESS_TOKEN",
+    "cors_not_auth": true,
+    "spend_ledger": "/tmp/microscientist_ai_spend.json",
+    "rate_limits": true
+  },
+  "ci": {
+    "no_private_datasets": true,
+    "no_credentials": true,
+    "no_gpu": true,
+    "no_fastapi_required": true,
+    "pages_claude_disabled": true
+  },
+  "docker_build": "BLOCKED_no_docker_daemon",
+  "zip": "microscientist-ai-final-release.zip",
+  "zip_abs": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/microscientist-ai-final-release.zip",
+  "push": "NOT_DONE_await_owner",
+  "zip_sha256": "706b80aa878cd8855e03ce6303ab0b3d943cc3e932d48453d772724b733852b1",
+  "zip_bytes": 31016312,
+  "zip_files": 589,
+  "zip_mb": 31.02,
+  "zip_sha256_sidecar": "microscientist-ai-final-release.zip.sha256",
+  "render": {
+    "dockerfile_port": true,
+    "bind_0_0_0_0": true,
+    "requirements_prod": true,
+    "render_yaml": true,
+    "health_check": "/api/health",
+    "claude_public_default": false,
+    "judge_bearer_prepared": true,
+    "docker_build_this_host": "BLOCKED_no_docker_daemon"
+  },
+  "memory_probe": {
+    "artifact": "results/render_memory_probe.json",
+    "peak_mb": 93.75,
+    "render_free_512mb_sufficient_estimated": true,
+    "note": "In-process TestClient RSS; Docker+uvicorn may add ~50\u2013120 MB; single worker required"
+  },
+  "api_smoke": {
+    "health": true,
+    "synthetic_adaptive": true,
+    "agent_offline_fallback": true,
+    "stream_blocked_without_judge": true,
+    "pages_public_assets_present": true
+  }
+}

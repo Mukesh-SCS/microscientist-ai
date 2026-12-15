@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "browsers": [
+    {
+      "browser": "chromium",
+      "ok": true,
+      "errors": [],
+      "onnx": {
+        "clicked": true,
+        "maxAbsMention": "0.00001811981201171875",
+        "experimental": true,
+        "recorded": true
+      },
+      "apiHits": 0,
+      "pages": 9
+    },
+    {
+      "browser": "firefox",
+      "ok": true,
+      "errors": [],
+      "onnx": {
+        "clicked": true,
+        "maxAbsMention": "0.00001811981201171875",
+        "experimental": true,
+        "recorded": true
+      },
+      "apiHits": 0,
+      "pages": 9
+    }
+  ]
+}

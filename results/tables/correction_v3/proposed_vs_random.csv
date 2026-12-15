@@ -1,0 +1,13 @@
+field,policy,coverage,random_rep0_primary_seed,random_median,random_p05,random_p95,vs_random,note
+brass_eval,B0_random,0.014196479273140262,0.014196479273140262,0.010618966496308915,0.00034071550255536625,0.07987507098239634,within_or_NA,B0_random coverage should match random_rep0 when seeds align
+brass_eval,B1_se_contrast,0.011357183418512209,0.014196479273140262,0.010618966496308915,0.00034071550255536625,0.07987507098239634,within_or_NA,median is distributional; primary B0 is one seeded draw
+brass_eval,M1_quadrant_evidence,0.004429301533219762,0.014196479273140262,0.010618966496308915,0.00034071550255536625,0.07987507098239634,within_or_NA,median is distributional; primary B0 is one seeded draw
+brass_eval,M2_reliability_fusion,0.01090289608177172,0.014196479273140262,0.010618966496308915,0.00034071550255536625,0.07987507098239634,within_or_NA,median is distributional; primary B0 is one seeded draw
+polymer_fine,B0_random,0.07772,0.07772,0.008740000000000001,0.0,0.043067999999999974,above_p95,B0_random coverage should match random_rep0 when seeds align
+polymer_fine,B1_se_contrast,0.02172,0.07772,0.008740000000000001,0.0,0.043067999999999974,within_or_NA,median is distributional; primary B0 is one seeded draw
+polymer_fine,M1_quadrant_evidence,0.071,0.07772,0.008740000000000001,0.0,0.043067999999999974,above_p95,median is distributional; primary B0 is one seeded draw
+polymer_fine,M2_reliability_fusion,0.0094,0.07772,0.008740000000000001,0.0,0.043067999999999974,within_or_NA,median is distributional; primary B0 is one seeded draw
+wire_60um,B0_random,0.01884,0.01884,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA,B0_random coverage should match random_rep0 when seeds align
+wire_60um,B1_se_contrast,0.00608,0.01884,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA,median is distributional; primary B0 is one seeded draw
+wire_60um,M1_quadrant_evidence,nan,0.01884,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA,median is distributional; primary B0 is one seeded draw
+wire_60um,M2_reliability_fusion,0.0072,0.01884,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA,median is distributional; primary B0 is one seeded draw

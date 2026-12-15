@@ -1,0 +1,51 @@
+{
+  "platform": "linux",
+  "samples": {
+    "after_import_mb": 53.25,
+    "after_health_mb": 55.88,
+    "after_adaptive_mb": 93.75,
+    "peak_observed_mb": 93.75,
+    "after_agent_offline_mb": 93.75
+  },
+  "import_s": 0.288,
+  "health_status": 200,
+  "health_body": {
+    "status": "ok",
+    "protocol_freeze_verified": true,
+    "mode": "offline_replay",
+    "registration": "LIMITED",
+    "validated_primary": "NA",
+    "default_run_id": "v3_completion",
+    "default_run_status": "CORRECTED_COMPLETE",
+    "version": "0.6.0",
+    "serve_static": false,
+    "private_datasets_mounted": true,
+    "synthetic_demo_available": true,
+    "ai": {
+      "claude_configured": false,
+      "provider": "offline",
+      "default_model": "claude-sonnet-5-5",
+      "approved_models": [
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+        "claude-haiku-5-5",
+        "claude-fable-5-2"
+      ],
+      "api_key_exposed_to_frontend": false,
+      "public_claude_enabled": false,
+      "ai_offline_forced": true,
+      "judge_token_configured": false,
+      "auth_mechanism": "bearer_judge_token",
+      "cors_is_not_auth": true,
+      "frontend_storage_is_not_auth": true
+    }
+  },
+  "adaptive_start_status": 200,
+  "agent_ask_status": 200,
+  "render_free_512mb": {
+    "peak_mb": 93.75,
+    "headroom_mb": 418.25,
+    "sufficient_estimated": true,
+    "note": "In-process TestClient RSS; Docker image + uvicorn may add ~50\u2013120 MB. Prefer single worker."
+  }
+}

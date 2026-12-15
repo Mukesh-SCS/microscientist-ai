@@ -1,0 +1,90 @@
+{
+  "browser": "firefox",
+  "base": "http://127.0.0.1:4173/microscientist-ai/",
+  "pages": [
+    {
+      "route": "/",
+      "label": "workspace",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_workspace.png",
+      "hasGiantJsonError": false,
+      "chars": 1201
+    },
+    {
+      "route": "/discovery",
+      "label": "discovery",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_discovery.png",
+      "hasGiantJsonError": false,
+      "chars": 1307
+    },
+    {
+      "route": "/planner",
+      "label": "planner",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_planner.png",
+      "hasGiantJsonError": false,
+      "chars": 985
+    },
+    {
+      "route": "/evaluate",
+      "label": "evaluate",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_evaluate.png",
+      "hasGiantJsonError": false,
+      "chars": 399
+    },
+    {
+      "route": "/replay",
+      "label": "replay",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_replay.png",
+      "hasGiantJsonError": false,
+      "chars": 728
+    },
+    {
+      "route": "/adaptive",
+      "label": "adaptive",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_adaptive.png",
+      "hasGiantJsonError": false,
+      "chars": 399
+    },
+    {
+      "route": "/scientist",
+      "label": "scientist",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_scientist.png",
+      "hasGiantJsonError": false,
+      "chars": 614
+    },
+    {
+      "route": "/reports",
+      "label": "reports",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_reports.png",
+      "hasGiantJsonError": false,
+      "chars": 12078
+    },
+    {
+      "route": "/settings",
+      "label": "settings",
+      "screenshot": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/results/browser_validation/firefox_settings.png",
+      "hasGiantJsonError": false,
+      "chars": 1086
+    }
+  ],
+  "onnx": {
+    "clicked": true,
+    "maxAbsMention": "0.00001811981201171875",
+    "experimental": true,
+    "recorded": true
+  },
+  "specimens": [
+    "Surface relief (synthetic)",
+    "Composition-dominated contrast (synthetic)",
+    "Mixed evidence (synthetic)",
+    "High detector noise (synthetic)",
+    "Missing BSD (synthetic)",
+    "Partial AFM support (synthetic)"
+  ],
+  "apiHits": [],
+  "ok": true,
+  "errors": [],
+  "missingBsd": {
+    "selected": "synth_missing_bsd",
+    "gmagDisabled": true
+  }
+}

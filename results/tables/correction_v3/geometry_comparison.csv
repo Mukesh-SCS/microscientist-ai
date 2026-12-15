@@ -1,0 +1,9 @@
+field,comparison,value,status,directional_geometry,note
+brass_eval,qmag_vs_afmgrad_nominal,0.0023690508624330565,LIMITED_EXPLORATORY,BLOCKED,orientation AMBIGUOUS; magnitude-only
+brass_eval,signed_orientation,nan,BLOCKED,BLOCKED,development orientation unresolved; no directional slope claims
+polymer_fine,qmag_vs_afmgrad_nominal,0.02628515524623338,LIMITED_EXPLORATORY,BLOCKED,regionIsCorrelated flags false; nominal stage only
+wire_60um,quadrant_geometry,nan,NA,BLOCKED,no BSD quadrants
+brass_eval,vendor_shape_from_shading_vs_afmgrad,nan,LIMITED_EXPLORATORY,BLOCKED,retrospective only; n_support=87791; nominal placement; not calibrated height; not a prospective feature
+polymer_fine,vendor_shape_from_shading_vs_afmgrad,0.06491757929325104,LIMITED_EXPLORATORY,BLOCKED,retrospective only; n_support=250000; nominal placement; not calibrated height; not a prospective feature
+wire_60um,vendor_shape_from_shading_vs_afmgrad,nan,NA,NA,no vendor SfS product for wire evaluation field
+polymer_fine,se_bsd_stage_origin_offset,nan,LIMITED,BLOCKED,Metadata reports ~0.1 µm Y origin offset between SE and BSD; cross-modal BSD fusion marked LIMITED; no eval-maximizing alignment applied
