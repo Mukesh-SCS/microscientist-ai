@@ -1,0 +1,83 @@
+name: Deploy GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "studio/web/**"
+      - ".github/workflows/deploy-pages.yml"
+      - "scripts/verify_public_demo.py"
+      - "experiments/representation_learning/microencoder/onnx_export/pytorch_vs_onnx.json"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: studio/web/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Verify committed demo assets
+        working-directory: .
+        run: python3 scripts/verify_public_demo.py
+      - name: Production Pages build
+        run: npm run build:pages
+      - name: Guard — reject secrets / restricted paths in dist
+        run: |
+          set -euo pipefail
+          if grep -R -I -E 'sk-ant-|ANTHROPIC_API_KEY|BEGIN PRIVATE KEY' dist ; then
+            echo "Secret-like string found in dist" >&2
+            exit 1
+          fi
+          if find dist \( -iname '*.env*' -o -iname '*.pt' -o -iname '*.fsexp' -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.bundle' -o -iname 'generate.log' \) | grep -q . ; then
+            echo "Restricted artifact found in dist" >&2
+            exit 1
+          fi
+          # Claude must remain disabled on Pages (demo offline only)
+          if grep -R -I -E 'sk-ant-' dist ; then
+            echo "Anthropic key material found in dist" >&2
+            exit 1
+          fi
+          BYTES=$(find dist -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+          echo "dist_bytes=$BYTES"
+          # 100 MB hard cap
+          if [ "$BYTES" -ge 104857600 ]; then
+            echo "dist exceeds 100 MB" >&2
+            exit 1
+          fi
+          test -f dist/models/model_config.json
+          test -f dist/demo/catalog.json
+          test -f dist/ort/ort-wasm-simd-threaded.wasm
+          test ! -f dist/demo/generate.log
+          echo "dist guard OK (Claude keys absent; generate.log absent)"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: studio/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
