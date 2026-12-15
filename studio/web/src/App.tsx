@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   Beaker,
   Binary,
@@ -138,6 +138,7 @@ function Shell({
   experiments: Experiment[];
 }) {
   const ws = useWorkspace();
+  const location = useLocation();
   const [aiOk, setAiOk] = useState(false);
   useEffect(() => {
     studioFetch("/api/agent/status")
@@ -145,6 +146,12 @@ function Shell({
       .then((s) => setAiOk(Boolean(s.claude_configured)))
       .catch(() => setAiOk(false));
   }, []);
+  // Auto-close the side panel when opening the dedicated AI Scientist page
+  useEffect(() => {
+    if (location.pathname === "/scientist" && ws.scientistOpen) {
+      ws.setScientistOpen(false);
+    }
+  }, [location.pathname]);
 
   const activeField = fields.find(f => f.id === ws.fieldId);
   // Prefer an available workspace specimen when the current selection lacks imagery
@@ -303,7 +310,8 @@ function Shell({
         )}
         <div className="flex min-h-0 flex-1">
           <main className="min-h-0 min-w-0 flex-1 overflow-auto p-3">{children}</main>
-          {ws.scientistOpen && (
+          {/* Hide the side AI panel on the dedicated /scientist page to avoid a duplicate conversation UI */}
+          {ws.scientistOpen && location.pathname !== "/scientist" && (
             <aside className="hidden w-[clamp(17rem,22vw,24rem)] shrink-0 overflow-auto border-l border-line bg-panel lg:block">
               <ScientistPanel compact />
             </aside>

@@ -19,12 +19,17 @@ from microscientist_core.config import PROJECT_ROOT
 from studio.api import agent as det
 from studio.api.experiments import get_run, list_experiments
 
-_DEFAULT_RATES = {
-    "claude-sonnet-5-5": (3.0, 15.0),
-    "claude-opus-5-5": (5.0, 25.0),
-    "claude-haiku-5-5": (1.0, 5.0),
-    "claude-fable-5-2": (3.0, 15.0),
+# Official Anthropic Platform pricing (USD / million tokens) as of docs retrieval 2026-12.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
+# tuple = (input, output, cache_write_5m, cache_hit)
+_MODEL_RATES: Dict[str, Tuple[float, float, float, float]] = {
+    "claude-sonnet-5-5": (2.0, 10.0, 2.50, 0.10),
+    "claude-opus-5-5": (4.0, 20.0, 5.0, 0.20),
+    "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
+    "claude-fable-5-2": (8.0, 40.0, 10.0, 0.20),
 }
+# Legacy alias used by estimate_cost_usd callers
+_DEFAULT_RATES = {k: (v[0], v[1]) for k, v in _MODEL_RATES.items()}
 
 APPROVED_MODELS = (
     "claude-sonnet-5-5",
@@ -32,6 +37,9 @@ APPROVED_MODELS = (
     "claude-haiku-5-5",
     "claude-fable-5-2",
 )
+
+# Public connected deployment: only the default Sonnet model unless explicitly expanded
+PUBLIC_DEFAULT_MODEL = "claude-sonnet-5-5"
 
 VALID_PAGES = {
     "/",
@@ -137,15 +145,39 @@ def fast_model() -> str:
     return os.environ.get("ANTHROPIC_FAST_MODEL", "claude-haiku-5-5").strip()
 
 
+def public_model_allowlist() -> Tuple[str, ...]:
+    """Public deployments restrict to the default model unless AI_PUBLIC_EXTRA_MODELS is set."""
+    profile = os.environ.get("MICROSCIENTIST_DEPLOYMENT_PROFILE", "").strip().lower()
+    public = profile in ("public_connected", "public", "render") or os.environ.get(
+        "MICROSCIENTIST_PUBLIC_CLAUDE", ""
+    ).strip().lower() in ("1", "true", "yes", "on")
+    if not public:
+        return APPROVED_MODELS
+    extra = [
+        m.strip()
+        for m in os.environ.get("AI_PUBLIC_EXTRA_MODELS", "").split(",")
+        if m.strip() and m.strip() in APPROVED_MODELS and m.strip() in _MODEL_RATES
+    ]
+    allowed = [PUBLIC_DEFAULT_MODEL] + [m for m in extra if m != PUBLIC_DEFAULT_MODEL]
+    return tuple(allowed)
+
+
 def resolve_model(requested: Optional[str], *, review: bool = False, light: bool = False) -> str:
-    if requested and requested in APPROVED_MODELS:
-        return requested
-    if review:
-        return review_model() if review_model() in APPROVED_MODELS else "claude-opus-5-5"
-    if light:
-        return fast_model() if fast_model() in APPROVED_MODELS else "claude-haiku-5-5"
+    allow = public_model_allowlist()
+    if requested:
+        if requested in allow:
+            return requested
+        # Reject unapproved/unpriced public models rather than silently upgrading
+        if requested in APPROVED_MODELS and requested not in allow:
+            return allow[0]
+    if review and review_model() in allow:
+        return review_model()
+    if light and fast_model() in allow:
+        return fast_model()
     m = primary_model()
-    return m if m in APPROVED_MODELS else "claude-sonnet-5-5"
+    if m in allow:
+        return m
+    return allow[0] if allow else PUBLIC_DEFAULT_MODEL
 
 
 def max_tool_rounds() -> int:
@@ -176,18 +208,58 @@ def request_spend_limit_usd() -> float:
         return 0.10
 
 
-def _rates_for(model: str) -> Tuple[float, float]:
-    if model in _DEFAULT_RATES:
-        return _DEFAULT_RATES[model]
-    for k, v in _DEFAULT_RATES.items():
+def _rates_for(model: str) -> Tuple[float, float, float, float]:
+    if model in _MODEL_RATES:
+        return _MODEL_RATES[model]
+    for k, v in _MODEL_RATES.items():
         if any(part in model for part in ("sonnet", "opus", "haiku", "fable") if part in k):
             return v
-    return (3.0, 15.0)
+    # Unknown model: fail closed to Sonnet 5.5 official rates (do not invent cheaper)
+    return _MODEL_RATES[PUBLIC_DEFAULT_MODEL]
 
 
 def estimate_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
-    inp_m, out_m = _rates_for(model)
-    return (input_tokens / 1e6) * inp_m + (output_tokens / 1e6) * out_m
+    """Base input+output estimate (no cache categories)."""
+    inp_m, out_m, _cw, _ch = _rates_for(model)
+    return (max(0, input_tokens) / 1e6) * inp_m + (max(0, output_tokens) / 1e6) * out_m
+
+
+def estimate_conservative_round_usd(model: str, input_tokens: int, max_output_tokens: int) -> float:
+    """Conservative upper bound: price all input at 5m cache-write rate + full max output.
+
+    Cache-write (5m) is the highest Anthropic input-adjacent rate for a fresh context.
+    Does not use an arbitrary multiplier.
+    """
+    if model not in _MODEL_RATES and model not in APPROVED_MODELS:
+        raise RuntimeError("model_pricing_unverified")
+    _inp, out_m, cache_write_5m, _hit = _rates_for(model)
+    inp = max(0, int(input_tokens))
+    out = max(0, int(max_output_tokens))
+    return (inp / 1e6) * cache_write_5m + (out / 1e6) * out_m
+
+
+def estimate_message_tokens(
+    *,
+    system_prompt: str,
+    tools: Any,
+    messages: List[Dict[str, Any]],
+) -> int:
+    """Conservative token bound from serialized prompt/tools/messages (≈ chars/3 + overhead)."""
+    import json as _json
+
+    chunks: List[str] = [system_prompt or ""]
+    try:
+        chunks.append(_json.dumps(tools, default=str))
+    except Exception:
+        chunks.append(str(tools)[:50000])
+    for msg in messages or []:
+        try:
+            chunks.append(_json.dumps(msg, default=str))
+        except Exception:
+            chunks.append(str(msg)[:20000])
+    text = "\n".join(chunks)
+    # chars/3 is a conservative overestimate vs ~chars/4 for English
+    return max(256, (len(text) + 2) // 3 + 256)
 
 
 def agent_status() -> Dict[str, Any]:
@@ -197,11 +269,13 @@ def agent_status() -> Dict[str, Any]:
         "provider": "anthropic" if configured else "offline",
         "claude_configured": configured,
         "offline_forced": _env_bool("MICROSCIENTIST_AI_OFFLINE"),
-        "approved_models": list(APPROVED_MODELS),
+        "approved_models": list(public_model_allowlist()),
+        "approved_models_catalog": list(APPROVED_MODELS),
         "primary_model": primary_model() if configured else None,
         "review_model": review_model() if configured else None,
         "fast_model": fast_model() if configured else None,
         "default_model": resolve_model(None),
+        "pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
         "max_tool_rounds": max_tool_rounds(),
         "max_output_tokens": max_output_tokens(),
         "session_spend_limit_usd": session_spend_limit_usd(),
@@ -215,18 +289,21 @@ def agent_status() -> Dict[str, Any]:
 def register_request(request_id: Optional[str] = None, *, identity: str = "") -> str:
     rid = request_id or str(uuid.uuid4())
     with _CANCEL_LOCK:
+        existing = _CANCEL.get(rid)
+        if existing is not None and not existing[0].is_set():
+            raise RuntimeError("duplicate_active_request_id")
         _CANCEL[rid] = (threading.Event(), identity or "")
     return rid
 
 
 def cancel_request(request_id: str, *, identity: Optional[str] = None) -> bool:
-    """Cancel only when the caller identity owns the request (or ownership unset)."""
+    """Cancel only when the caller identity owns the request."""
     with _CANCEL_LOCK:
         entry = _CANCEL.get(request_id)
         if not entry:
             return False
         ev, owner = entry
-        if owner and identity is not None and owner != identity:
+        if not owner or identity is None or owner != identity:
             return False
         ev.set()
         return True
@@ -1095,41 +1172,126 @@ def _check_spend(session: det.AgentSession, usage: UsageAccumulator) -> Optional
     return None
 
 
+def _spend_error_for_client(exc: BaseException) -> Tuple[str, str]:
+    """Map internal spend/auth failures to specific sanitized client codes/messages."""
+    raw = str(exc)
+    key = raw.split(":")[-1] if ":" in raw else raw
+    key = key.strip().split("(")[0].strip()
+    mapping = {
+        "request_reserve_exceeds_cap": (
+            "budget_reserve_exceeds_request_cap",
+            "This model round’s conservative cost estimate exceeds the per-request spend cap. "
+            "Lower AI_MAX_OUTPUT_TOKENS or raise AI_REQUEST_SPEND_LIMIT_USD.",
+        ),
+        "request_budget_exhausted": (
+            "request_budget_exhausted",
+            "Cumulative request spend (including prior tool rounds) has reached the per-request cap.",
+        ),
+        "session_spend_cap": ("session_budget_exhausted", "Session spend limit reached."),
+        "identity_spend_cap": ("identity_budget_exhausted", "Identity spend limit reached."),
+        "global_spend_cap": ("global_budget_exhausted", "Global spend limit reached."),
+        "spend_disabled": ("spend_disabled", "Spending is disabled by configuration (zero cap)."),
+        "invalid_spend_cap_config": ("invalid_spend_config", "Spend cap configuration is invalid."),
+        "postgres_required_for_public_claude": (
+            "postgres_required",
+            "Public Claude requires a ready PostgreSQL spend ledger.",
+        ),
+        "spend_ledger_unavailable": ("ledger_unavailable", "Spend ledger unavailable."),
+        "postgres_ledger_unavailable": ("ledger_unavailable", "PostgreSQL spend ledger unavailable."),
+        "schema_incompatible": (
+            "ledger_schema_incompatible",
+            "Spend ledger schema is missing required columns. Apply migrations and retry.",
+        ),
+        "duplicate_active_request_id": (
+            "duplicate_request",
+            "An active request with this id already exists.",
+        ),
+        "concurrent_request_limit": ("concurrent_limit", "Too many concurrent Claude requests."),
+        "model_not_allowed_for_deployment": (
+            "model_not_allowed",
+            "Requested model is not enabled for this deployment.",
+        ),
+        "model_pricing_unverified": (
+            "model_pricing_unverified",
+            "Requested model lacks verified pricing for budget reservation.",
+        ),
+        "input_token_estimate_required": (
+            "budget_estimate_failed",
+            "Could not estimate input tokens for budget reservation.",
+        ),
+    }
+    for needle, pair in mapping.items():
+        if needle in raw or needle == key:
+            return pair
+    if "schema" in raw.lower():
+        return mapping["schema_incompatible"]
+    if "cancel" in raw.lower():
+        return ("cancelled", "Investigation cancelled.")
+    return ("provider_or_budget_error", "Claude request could not be completed (budget or provider).")
+
+
 def _reserve_round(
     *,
     identity: str,
     session_key: str,
     request_id: str,
     model_id: str,
-    estimated_input_tokens: Optional[int] = None,
-):
-    """Reserve conservative max cost before each billable provider call. Fail-closed."""
+    estimated_input_tokens: int,
+) -> Tuple[Any, int]:
+    """Reserve conservative max cost before each billable provider call. Fail-closed.
+
+    Returns (reservation, max_output_tokens_for_call). Shrinks output tokens when needed so
+    the round fits the remaining cumulative request budget (multi-round tool use).
+    """
     from studio.api import spend_ledger
 
+    if model_id not in public_model_allowlist():
+        raise RuntimeError("model_not_allowed_for_deployment")
     if not spend_ledger.postgres_ready_for_claude() and not (
         spend_ledger.allow_sqlite() and spend_ledger.ledger_available()
     ):
-        # Public Claude requires Postgres; sqlite only when explicitly allowed (local/tests)
         if spend_ledger.require_postgres_for_public_claude():
             raise RuntimeError("postgres_required_for_public_claude")
         if not spend_ledger.ledger_available():
             raise RuntimeError("spend_ledger_unavailable")
+    if estimated_input_tokens <= 0:
+        raise RuntimeError("input_token_estimate_required")
+
+    req_cap = spend_ledger.request_cap_usd()
+    already = float(spend_ledger.request_spent(request_id)) + float(
+        spend_ledger.outstanding(request_id=request_id)
+    )
+    remaining = req_cap - already
+    if remaining <= 1e-9:
+        raise RuntimeError("request_budget_exhausted")
+
+    out_tokens = max_output_tokens()
     amount = spend_ledger.conservative_request_reserve_usd(
         model_id,
-        max_output_tokens(),
+        out_tokens,
         estimated_input_tokens=estimated_input_tokens,
     )
-    req_cap = spend_ledger.request_cap_usd()
-    if req_cap > 0 and amount > req_cap:
-        # Do not silently clip — refuse the round if a defensible reserve exceeds the request cap
+    # Shrink output bound until the round fits remaining request budget
+    while amount > remaining + 1e-12 and out_tokens > 256:
+        out_tokens = max(256, out_tokens // 2)
+        amount = spend_ledger.conservative_request_reserve_usd(
+            model_id,
+            out_tokens,
+            estimated_input_tokens=estimated_input_tokens,
+        )
+    if amount > remaining + 1e-12:
         raise RuntimeError("request_reserve_exceeds_cap")
-    return spend_ledger.reserve(
+    if amount > req_cap + 1e-12:
+        raise RuntimeError("request_reserve_exceeds_cap")
+
+    res = spend_ledger.reserve(
         identity=identity or "anonymous",
         session_key=session_key or "default",
         request_id=request_id,
         max_usd=amount,
         model=model_id,
     )
+    return res, out_tokens
 
 
 def _build_messages(question: str, session: det.AgentSession, workspace_note: str) -> List[Dict[str, Any]]:
@@ -1300,24 +1462,29 @@ def claude_answer(
             if spend_err and usage.input_tokens > 0:
                 break
 
-            # Atomic reservation BEFORE the billable provider call
+            # Atomic reservation BEFORE the billable provider call — count actual context
+            est_in = estimate_message_tokens(
+                system_prompt=SYSTEM_PROMPT, tools=TOOL_DEFINITIONS, messages=messages
+            )
             try:
-                last_reservation = _reserve_round(
+                last_reservation, call_max_out = _reserve_round(
                     identity=identity,
                     session_key=session_id,
                     request_id=rid,
                     model_id=model_id,
+                    estimated_input_tokens=est_in,
                 )
             except RuntimeError as exc:
                 if usage.input_tokens > 0:
                     break
                 clear_request(rid)
-                raise RuntimeError(f"spend_reserve_failed:{exc}") from exc
+                code, msg = _spend_error_for_client(exc)
+                raise RuntimeError(f"{code}:{msg}") from exc
 
             try:
                 resp = client.messages.create(
                     model=model_id,
-                    max_tokens=max_output_tokens(),
+                    max_tokens=call_max_out,
                     system=SYSTEM_PROMPT,
                     tools=TOOL_DEFINITIONS,
                     messages=messages,
@@ -1500,6 +1667,7 @@ def claude_stream(
     final_text = ""
     cancelled = False
     last_reservation = None
+    stream_terminal_error: Optional[Dict[str, str]] = None
 
     try:
         client = _client()
@@ -1511,27 +1679,27 @@ def claude_stream(
                 "event": "status",
                 "data": {"phase": "model", "round": round_i + 1, "model": model_id, "request_id": rid},
             }
+            est_in = estimate_message_tokens(
+                system_prompt=SYSTEM_PROMPT, tools=TOOL_DEFINITIONS, messages=messages
+            )
             try:
-                last_reservation = _reserve_round(
+                last_reservation, call_max_out = _reserve_round(
                     identity=identity,
                     session_key=session_id,
                     request_id=rid,
                     model_id=model_id,
+                    estimated_input_tokens=est_in,
                 )
             except RuntimeError as exc:
-                yield {
-                    "event": "error",
-                    "data": {
-                        "message": f"Budget reservation failed: {exc}",
-                        "code": "usage_limit" if "cap" in str(exc) or "limit" in str(exc) else "reserve_failed",
-                    },
-                }
+                code, msg = _spend_error_for_client(exc)
+                stream_terminal_error = {"message": msg, "code": code}
+                yield {"event": "error", "data": stream_terminal_error}
                 break
 
             try:
                 with client.messages.stream(
                     model=model_id,
-                    max_tokens=max_output_tokens(),
+                    max_tokens=call_max_out,
                     system=SYSTEM_PROMPT,
                     tools=TOOL_DEFINITIONS,
                     messages=messages,
@@ -1642,9 +1810,25 @@ def claude_stream(
 
         if cancelled and not final_text:
             final_text = "Investigation cancelled by user."
+            stream_terminal_error = stream_terminal_error or {
+                "message": "Investigation cancelled by user.",
+                "code": "cancelled",
+            }
 
+        # Preserve the specific reservation/budget error — never overwrite with a generic message
         if not final_text and usage.input_tokens == 0:
-            yield {"event": "error", "data": {"message": "No billable response (budget or cancellation).", "code": "usage_limit"}}
+            if stream_terminal_error:
+                return
+            if cancelled:
+                yield {"event": "error", "data": {"message": "Investigation cancelled.", "code": "cancelled"}}
+                return
+            yield {
+                "event": "error",
+                "data": {
+                    "message": "No billable Claude response was produced.",
+                    "code": "no_billable_response",
+                },
+            }
             return
 
         reply = _finalize_reply(
@@ -1685,11 +1869,77 @@ def claude_stream(
 
 
 def _offline_context_answer(question: str, *, field, policy, region_id, run_id, session_id, planning_mode: bool):
+    """Deterministic answers when Claude is unavailable. Prospective mode withholds scoring-only evidence."""
+    q = (question or "").strip().lower()
     if planning_mode:
         run = get_run(run_id)
-        return {"answer": "Prospective mode: reference scores and retrospective conclusions are withheld. Inspect survey channels and frozen targets in Measurement Planning, or switch explicitly to retrospective evaluation.",
-                "run_id": run.run_id, "calculated_evidence": [], "citations": [], "tools_used": [],
-                "engine": "deterministic_prospective_guard", "reliability_status": "WITHHELD", "claude_enabled": False}
+        # Allow survey-channel inventory questions without exposing held-out AFM / scores
+        survey_ask = any(
+            k in q
+            for k in (
+                "survey channel",
+                "available channel",
+                "which channel",
+                "what channel",
+                "channels available",
+                "list channel",
+                "se channel",
+                "bsd",
+                "secondary electron",
+            )
+        ) and not any(k in q for k in ("afm", "score", "coverage", "random p95", "reveal", "observation result"))
+        if survey_ask:
+            from studio.api.synthetic_demo import is_synthetic_field, resolve_specimen
+
+            fid = field or "synthetic_demo"
+            channels = ["se"]
+            notes = ["Secondary Electron (SE) survey is available for navigation and planning."]
+            if is_synthetic_field(fid):
+                meta = resolve_specimen(fid)
+                if meta.get("has_bsd"):
+                    channels.extend(["gmag", "qsum"])
+                    notes.append("BSD magnitude / sum maps are available on this synthetic specimen.")
+                else:
+                    notes.append("BSD is unavailable on this specimen (SEM-only / missing_bsd).")
+                notes.append(
+                    "AFM is a held-out scoring reference — not shown during prospective survey/locked modes."
+                )
+                notes.append(f"Registration label: SYNTHETIC_KNOWN (seed {meta.get('seed')}).")
+            else:
+                channels.extend(["gmag", "qsum"] if fid != "wire_60um" else [])
+                notes.append("Registration is LIMITED on real fields; AFM is scoring-only after lock+reveal.")
+            return {
+                "answer": (
+                    f"Prospective survey channels for {fid}: {', '.join(channels)}. "
+                    + " ".join(notes)
+                    + " Retrospective metrics and held-out measurements remain withheld in planning mode."
+                ),
+                "run_id": run.run_id,
+                "field": fid,
+                "calculated_evidence": [{"survey_channels": channels}],
+                "citations": [],
+                "tools_used": ["inspect_channel"],
+                "engine": "deterministic_prospective_guard",
+                "reliability_status": "SURVEY_ONLY",
+                "claude_enabled": False,
+                "planning_mode": True,
+            }
+        return {
+            "answer": (
+                "Prospective mode: reference scores and retrospective conclusions are withheld. "
+                "You can ask which survey channels are available, inspect SE/BSD survey imagery, "
+                "or review frozen targets in Measurement Planning. Switch explicitly to retrospective "
+                "evaluation for scored results."
+            ),
+            "run_id": run.run_id,
+            "calculated_evidence": [],
+            "citations": [],
+            "tools_used": [],
+            "engine": "deterministic_prospective_guard",
+            "reliability_status": "WITHHELD",
+            "claude_enabled": False,
+            "planning_mode": True,
+        }
     return det.answer(question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id)
 
 

@@ -31,12 +31,13 @@ _ACTIVE: Dict[str, "Reservation"] = {}
 
 
 def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    if raw is None or str(raw).strip() == "":
+        return default
     try:
-        v = float(os.environ.get(name, str(default)))
+        v = float(raw)
     except ValueError:
-        return default
-    if not math.isfinite(v) or v < 0:
-        return default
+        return float("nan")
     return v
 
 
@@ -61,6 +62,26 @@ def request_cap_usd() -> float:
 
 def identity_cap_usd() -> float:
     return _env_float("AI_IDENTITY_SPEND_LIMIT_USD", 2.0)
+
+
+def caps_are_valid() -> bool:
+    """Finite and non-negative caps. Zero is valid (disables spending)."""
+    for v in (global_cap_usd(), session_cap_usd(), request_cap_usd(), identity_cap_usd()):
+        if not math.isfinite(v) or v < 0:
+            return False
+    return True
+
+
+def spending_enabled() -> bool:
+    """Zero on any primary cap disables spending (never treated as unlimited)."""
+    if not caps_are_valid():
+        return False
+    return (
+        global_cap_usd() > 0
+        and session_cap_usd() > 0
+        and request_cap_usd() > 0
+        and identity_cap_usd() > 0
+    )
 
 
 def max_concurrent() -> int:
@@ -247,11 +268,45 @@ def _validate_amount(amount: float, *, name: str = "amount") -> float:
     return v
 
 
+def _migrate_pg_reservations(conn) -> None:
+    """Idempotent additive migrations for Neon DBs created on the previous schema.
+
+    Preserves totals, reservations and ledger history. Never DROP/CREATE.
+    """
+    conn.execute(
+        "ALTER TABLE spend_reservations ADD COLUMN IF NOT EXISTS settled_usd DOUBLE PRECISION"
+    )
+    conn.execute(
+        "ALTER TABLE spend_reservations ADD COLUMN IF NOT EXISTS overspend BOOLEAN NOT NULL DEFAULT FALSE"
+    )
+
+
+def _verify_pg_schema(conn) -> None:
+    """Fail closed if required columns are missing after migration."""
+    required = {
+        "spend_reservations": {"reservation_id", "reserved_usd", "status", "settled_usd", "overspend", "expires_ts"},
+        "spend_totals": {"key", "usd"},
+        "spend_ledger": {"ts", "identity", "actual_usd", "status"},
+    }
+    for table, cols in required.items():
+        rows = conn.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema='public' AND table_name=%s",
+            (table,),
+        ).fetchall()
+        have = {r[0] for r in rows}
+        missing = cols - have
+        if missing:
+            raise RuntimeError(f"schema_incompatible:{table}:{','.join(sorted(missing))}")
+
+
 def _apply_pg_schema(conn) -> None:
     for stmt in PG_SCHEMA.split(";"):
         s = stmt.strip()
         if s:
             conn.execute(s)
+    _migrate_pg_reservations(conn)
+    _verify_pg_schema(conn)
     conn.execute("INSERT INTO spend_totals(key, usd) VALUES('global', 0.0) ON CONFLICT (key) DO NOTHING")
 
 
@@ -381,8 +436,15 @@ def postgres_ready_for_claude() -> bool:
     """True only when durable Postgres ledger is available (required for public Claude)."""
     if not ledger_db_url():
         return False
+    if not caps_are_valid() or not spending_enabled():
+        return False
     try:
-        return _ensure() == "postgres" and ledger_available()
+        if _ensure() != "postgres" or not ledger_available():
+            return False
+        assert _PG_POOL is not None
+        with _PG_POOL.connection() as conn:
+            _verify_pg_schema(conn)
+        return True
     except Exception:
         return False
 
@@ -391,7 +453,9 @@ def _pg_get_total(conn, key: str) -> float:
     row = conn.execute("SELECT usd FROM spend_totals WHERE key=%s FOR UPDATE", (key,)).fetchone()
     if row is None:
         conn.execute("INSERT INTO spend_totals(key, usd) VALUES(%s, 0.0) ON CONFLICT (key) DO NOTHING", (key,))
-        return 0.0
+        # Re-lock after insert
+        row = conn.execute("SELECT usd FROM spend_totals WHERE key=%s FOR UPDATE", (key,)).fetchone()
+        return float(row[0]) if row else 0.0
     return float(row[0])
 
 
@@ -532,6 +596,25 @@ def request_spent(request_id: str) -> float:
         return _sqlite_get_total(_SQLITE, key)
 
 
+def outstanding(
+    *,
+    identity: Optional[str] = None,
+    session_key: Optional[str] = None,
+    request_id: Optional[str] = None,
+) -> float:
+    """Sum of currently reserved (unsettled) amounts for the given scope."""
+    backend = _ensure()
+    if backend == "postgres":
+        assert _PG_POOL is not None
+        with _PG_POOL.connection() as conn:
+            return _pg_outstanding(conn, identity=identity, session_key=session_key, request_id=request_id)
+    assert _SQLITE is not None
+    with _LOCK:
+        return _sqlite_outstanding(
+            _SQLITE, identity=identity, session_key=session_key, request_id=request_id
+        )
+
+
 def reserve(
     *,
     identity: str,
@@ -541,36 +624,49 @@ def reserve(
     model: str = "",
 ) -> Reservation:
     """Atomically reserve budget. Rejects amounts above remaining request budget (no silent clip)."""
+    if not caps_are_valid():
+        raise RuntimeError("invalid_spend_cap_config")
+    if not spending_enabled():
+        raise RuntimeError("spend_disabled")
     amount = _validate_amount(max_usd, name="reservation_amount")
     req_cap = request_cap_usd()
-    if req_cap > 0 and amount > req_cap + 1e-12:
+    if amount > req_cap + 1e-12:
         raise RuntimeError("request_reserve_exceeds_cap")
     if not request_id or not str(request_id).strip():
         raise RuntimeError("request_id_required")
+
+    # Bounded lifecycle: reclaim expired reservations before new reserves
+    try:
+        reclaim_abandoned_reservations()
+    except Exception:
+        pass
 
     backend = _ensure()
     rid = str(uuid.uuid4())
     now = time.time()
     expires = now + float(os.environ.get("AI_SPEND_RESERVATION_TTL_S", "900"))
 
-    def _checks(get_total, outstanding, active_count) -> None:
+    def _checks(get_total, outstanding, active_count, *, request_active_count) -> None:
+        # Lock global accounting row FIRST, then concurrency / outstanding checks
+        g = get_total("global")
         if active_count() >= max_concurrent():
             raise RuntimeError("concurrent_request_limit")
-        g = get_total("global")
+        if request_active_count() > 0:
+            raise RuntimeError("duplicate_active_request_id")
         g_out = outstanding()
-        if global_cap_usd() > 0 and g + g_out + amount > global_cap_usd() + 1e-12:
+        if g + g_out + amount > global_cap_usd() + 1e-12:
             raise RuntimeError("global_spend_cap")
         id_spent = get_total(f"id:{identity}")
         id_out = outstanding(identity=identity)
-        if identity_cap_usd() > 0 and id_spent + id_out + amount > identity_cap_usd() + 1e-12:
+        if id_spent + id_out + amount > identity_cap_usd() + 1e-12:
             raise RuntimeError("identity_spend_cap")
         sess_spent = get_total(f"sess:{session_key}")
         sess_out = outstanding(session_key=session_key)
-        if session_cap_usd() > 0 and sess_spent + sess_out + amount > session_cap_usd() + 1e-12:
+        if sess_spent + sess_out + amount > session_cap_usd() + 1e-12:
             raise RuntimeError("session_spend_cap")
         req_spent = get_total(f"req:{request_id}")
         req_out = outstanding(request_id=request_id)
-        if req_cap > 0 and req_spent + req_out + amount > req_cap + 1e-12:
+        if req_spent + req_out + amount > req_cap + 1e-12:
             raise RuntimeError("request_budget_exhausted")
 
     with _LOCK:
@@ -583,6 +679,13 @@ def reserve(
                             lambda k: _pg_get_total(conn, k),
                             lambda **kw: _pg_outstanding(conn, **kw),
                             lambda: _pg_active_count(conn),
+                            request_active_count=lambda: int(
+                                conn.execute(
+                                    "SELECT COUNT(*) FROM spend_reservations "
+                                    "WHERE status='reserved' AND request_id=%s",
+                                    (request_id,),
+                                ).fetchone()[0]
+                            ),
                         )
                         conn.execute(
                             "INSERT INTO spend_reservations"
@@ -609,6 +712,12 @@ def reserve(
                     lambda k: _sqlite_get_total(conn, k),
                     lambda **kw: _sqlite_outstanding(conn, **kw),
                     lambda: _sqlite_active_count(conn),
+                    request_active_count=lambda: int(
+                        conn.execute(
+                            "SELECT COUNT(*) FROM spend_reservations WHERE status='reserved' AND request_id=?",
+                            (request_id,),
+                        ).fetchone()[0]
+                    ),
                 )
                 conn.execute(
                     "INSERT INTO spend_reservations"
@@ -830,22 +939,34 @@ def charge_unknown_usage(reservation: Reservation, *, reason: str = "unknown_usa
 
 
 def reclaim_abandoned_reservations(*, older_than_s: Optional[float] = None) -> int:
-    """Mark expired reserved rows as abandoned_charged (conservative — do not forgive)."""
-    ttl = older_than_s
-    if ttl is None:
-        ttl = float(os.environ.get("AI_SPEND_RESERVATION_TTL_S", "900"))
-    cutoff = time.time() - ttl
+    """Mark expired reserved rows as abandoned_charged (conservative — do not forgive).
+
+    Expiration uses absolute expires_ts compared to now (not now-ttl double subtraction).
+    Optional older_than_s forces reclaim of reservations created at least that many seconds ago
+    even if expires_ts is unset/legacy.
+    """
+    now = time.time()
     backend = _ensure()
     n = 0
     if backend == "postgres":
         assert _PG_POOL is not None
         with _PG_POOL.connection() as conn:
             with conn.transaction():
-                rows = conn.execute(
-                    "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
-                    "FROM spend_reservations WHERE status='reserved' AND expires_ts < %s FOR UPDATE",
-                    (cutoff,),
-                ).fetchall()
+                if older_than_s is not None:
+                    cutoff_created = now - float(older_than_s)
+                    rows = conn.execute(
+                        "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
+                        "FROM spend_reservations WHERE status='reserved' AND "
+                        "(expires_ts < %s OR (expires_ts IS NULL AND ts < %s)) FOR UPDATE",
+                        (now, cutoff_created),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
+                        "FROM spend_reservations WHERE status='reserved' AND "
+                        "(expires_ts IS NOT NULL AND expires_ts < %s) FOR UPDATE",
+                        (now,),
+                    ).fetchall()
                 for row in rows:
                     rid, identity, session_key, request_id, reserved, model = row
                     reserved = float(reserved)
@@ -870,11 +991,21 @@ def reclaim_abandoned_reservations(*, older_than_s: Optional[float] = None) -> i
     with _LOCK:
         conn = _SQLITE
         conn.execute("BEGIN IMMEDIATE")
-        rows = conn.execute(
-            "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
-            "FROM spend_reservations WHERE status='reserved' AND expires_ts < ?",
-            (cutoff,),
-        ).fetchall()
+        if older_than_s is not None:
+            cutoff_created = now - float(older_than_s)
+            rows = conn.execute(
+                "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
+                "FROM spend_reservations WHERE status='reserved' AND "
+                "(expires_ts < ? OR (expires_ts IS NULL AND ts < ?))",
+                (now, cutoff_created),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
+                "FROM spend_reservations WHERE status='reserved' AND "
+                "(expires_ts IS NOT NULL AND expires_ts < ?)",
+                (now,),
+            ).fetchall()
         for row in rows:
             rid, identity, session_key, request_id, reserved, model = row
             reserved = float(reserved)
@@ -904,15 +1035,19 @@ def conservative_request_reserve_usd(
     *,
     estimated_input_tokens: Optional[int] = None,
 ) -> float:
-    """Defensible max cost for one model round from bounded context + output limit."""
-    from studio.api.claude_agent import estimate_cost_usd
+    """Defensible max cost for one model round from counted/bounded context + output limit.
 
-    # System + tools + history bound (~6k) unless caller provides a tighter estimate
-    inp = int(estimated_input_tokens) if estimated_input_tokens and estimated_input_tokens > 0 else 6000
+    Uses official Anthropic category rates: assume worst-case 5-minute cache writes for all
+    input tokens (higher than base input), plus full max_output at output rate.
+    No arbitrary multiplier — categories are priced explicitly.
+    """
+    from studio.api.claude_agent import estimate_conservative_round_usd
+
+    inp = int(estimated_input_tokens) if estimated_input_tokens and estimated_input_tokens > 0 else 0
+    if inp <= 0:
+        raise RuntimeError("input_token_estimate_required")
     out = max(256, int(max_output_tokens))
-    # Include cache-write / thinking headroom (~35%)
-    est = estimate_cost_usd(model, inp, out) * 1.35
-    return float(est)
+    return float(estimate_conservative_round_usd(model, inp, out))
 
 
 def spending_status() -> Dict[str, Any]:
@@ -935,13 +1070,15 @@ def spending_status() -> Dict[str, Any]:
         "database_url_configured": bool(url),
         "database": meta if url else {"host_kind": "none" if not allow_sqlite() else "sqlite_dev"},
         "postgres_required_for_public_claude": require_postgres_for_public_claude(),
-        "postgres_ready_for_claude": bool(url) and backend == "postgres" and ok,
+        "postgres_ready_for_claude": bool(url) and backend == "postgres" and ok and caps_are_valid() and spending_enabled(),
+        "caps_valid": caps_are_valid(),
+        "spending_enabled": spending_enabled(),
         "pool_max_size": pool_max_size() if backend == "postgres" else None,
         "global_spend_usd": round(g, 6),
-        "global_cap_usd": global_cap_usd(),
-        "session_cap_usd": session_cap_usd(),
-        "request_cap_usd": request_cap_usd(),
-        "identity_cap_usd": identity_cap_usd(),
+        "global_cap_usd": global_cap_usd() if math.isfinite(global_cap_usd()) else None,
+        "session_cap_usd": session_cap_usd() if math.isfinite(session_cap_usd()) else None,
+        "request_cap_usd": request_cap_usd() if math.isfinite(request_cap_usd()) else None,
+        "identity_cap_usd": identity_cap_usd() if math.isfinite(identity_cap_usd()) else None,
         "max_concurrent_requests": max_concurrent(),
         "active_reservations": len(_ACTIVE),
         "credentials_exposed": False,

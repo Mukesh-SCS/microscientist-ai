@@ -85,12 +85,20 @@ def verify_access_code(code: str) -> bool:
     return _const_eq(got, expected)
 
 
+def client_ip_key(request: Request) -> str:
+    """Stable IP-derived key for failed-auth rate limits (never keyed on arbitrary Bearer tokens)."""
+    host = request.client.host if request.client else "unknown"
+    # Prefer first X-Forwarded-For hop when present (Render / proxies)
+    xff = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    raw = xff or host
+    return "ip:" + hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
 def identity_key(request: Request, authorization: Optional[str]) -> str:
     tok = extract_bearer(authorization)
-    if tok:
+    if tok and verify_judge_token(authorization):
         return "tok:" + hashlib.sha256(tok.encode()).hexdigest()[:24]
-    host = request.client.host if request.client else "unknown"
-    return "ip:" + hashlib.sha256(host.encode()).hexdigest()[:24]
+    return client_ip_key(request)
 
 
 class RateLimiter:
@@ -243,10 +251,12 @@ def require_claude_access(
 
     require_secure_credentials(request)
 
-    # Authenticate before rate-limit / ledger / expensive work
+    # Authenticate before rate-limit / ledger / expensive work.
+    # Failed attempts are rate-limited by client IP — not by arbitrary Bearer token values
+    # (which would otherwise bypass limits by rotating invalid tokens).
     if not verify_judge_token(authorization):
         try:
-            _UNLOCK_FAIL.record_failure(identity_key(request, authorization))
+            _UNLOCK_FAIL.record_failure(client_ip_key(request))
         except HTTPException:
             raise
         if strict:
@@ -290,8 +300,8 @@ def require_claude_access(
 
 
 def note_unlock_failure(request: Request, authorization: Optional[str] = None) -> None:
-    """Rate-limit failed unlock attempts (does not raise unless over limit)."""
-    _UNLOCK_FAIL.record_failure(identity_key(request, authorization))
+    """Rate-limit failed unlock attempts by client IP (does not raise unless over limit)."""
+    _UNLOCK_FAIL.record_failure(client_ip_key(request))
 
 
 def access_status() -> Dict[str, Any]:

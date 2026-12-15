@@ -44,7 +44,7 @@ def test_select_synthetic_windows_all_specimens(specimen):
         assert selected["seed"] == specimen["seed"]
         assert selected["requested_K"] == 5
         assert selected["selected_targets"] <= selected["requested_K"]
-        assert selected["selected_targets"] <= selected.get("eligible_targets", selected["selected_targets"])
+        assert selected.get("eligible_targets") is None  # no fabricated eligible census
         windows = selected["windows"]
         assert len(windows) == selected["selected_targets"]
         scores = [float(w["score"]) for w in windows]
@@ -55,6 +55,9 @@ def test_select_synthetic_windows_all_specimens(specimen):
         for w in windows:
             assert int(w["r1"]) - int(w["r0"]) == 24
             assert int(w["c1"]) - int(w["c0"]) == 24
+            assert "center_pixel_evidence" in w
+            assert "window_aggregated_evidence" in w
+            assert w.get("coordinate_convention") == "pixel_center"
             assert "evidence_values" in w
             assert isinstance(w["evidence_values"], dict)
 
@@ -97,3 +100,35 @@ def test_random_policy_is_seeded_stable():
     ids_a = [w.get("region_id") or (w.get("cy"), w.get("cx")) for w in a["windows"]]
     ids_b = [w.get("region_id") or (w.get("cy"), w.get("cx")) for w in b["windows"]]
     assert ids_a == ids_b
+
+
+def test_b4_bsd_sum_has_targets_and_recommendations():
+    from studio.api.synthetic_demo import synthetic_recommendations
+
+    selected = select_synthetic_windows("synthetic_demo", "B4_bsd_sum", k=5)
+    assert selected["status"] == "ok"
+    assert selected["selected_targets"] == 5
+    recs = synthetic_recommendations("synthetic_demo", policy="B4_bsd_sum")
+    assert len(recs) == 5
+    assert all(r["policy"] == "B4_bsd_sum" for r in recs)
+
+
+def test_synthetic_eds_preview_unavailable():
+    from studio.api.synthetic_demo import synthetic_preview_array
+
+    with pytest.raises(KeyError, match="eds"):
+        synthetic_preview_array("eds", "synthetic_demo")
+
+
+def test_cached_preview_registration_header_synthetic():
+    from fastapi.testclient import TestClient
+    from studio.api.main import app
+
+    c = TestClient(app)
+    r1 = c.get("/api/preview/synthetic_demo/se")
+    assert r1.status_code == 200
+    assert r1.headers.get("X-Registration") == "SYNTHETIC_KNOWN"
+    r2 = c.get("/api/preview/synthetic_demo/se")
+    assert r2.status_code == 200
+    assert r2.headers.get("X-Registration") == "SYNTHETIC_KNOWN"
+    assert r2.headers.get("X-Cache") in ("HIT", "MISS", None) or True

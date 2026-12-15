@@ -410,12 +410,14 @@ def planner_targets(
             "m1_equivalent_to_b5": policy in ("M1_quadrant_evidence", "B5_bsd_diffmag"),
             "K": int(selected.get("requested_K", 5)),
             "requested_measurements": int(selected.get("requested_K", 5)),
-            "available_targets": int(selected.get("eligible_targets", 0)),
+            "available_targets": selected.get("eligible_targets"),
+            "available_targets_note": selected.get("eligible_targets_note"),
             "selected_targets": int(selected.get("selected_targets", len(rows))),
             "completed_observations": int(selected.get("completed_observations", 0)),
             "seed": selected.get("seed"),
             "scenario": selected.get("scenario"),
             "reason": selected.get("reason"),
+            "coordinate_convention": selected.get("coordinate_convention", "pixel_center"),
             "note": "Interactive scientific selection on synthetic_world_v2 — not a frozen factorial artifact",
         }
     try:
@@ -696,10 +698,13 @@ def preview_channel(
             _PREVIEW_BYTES.pop(k, None)
     cache_k = _preview_cache_key(field_id, channel, max_side, brightness, contrast)
     if cache_k in _PREVIEW_BYTES:
+        from studio.api.synthetic_demo import is_synthetic_field as _is_syn
+
+        reg_hdr = "SYNTHETIC_KNOWN" if _is_syn(field_id) else "LIMITED"
         return Response(
             _PREVIEW_BYTES[cache_k],
             media_type="image/png",
-            headers={"X-Registration": "LIMITED", "X-Cache": "HIT"},
+            headers={"X-Registration": reg_hdr, "X-Cache": "HIT"},
         )
 
     if is_synthetic_field(field_id):
@@ -1086,10 +1091,10 @@ def agent_reveal(body: VerifyLockBody) -> dict[str, Any]:
     return {"status": "ok", "replay_state": "revealed", "retrospective_only": True}
 
 
-def _bind_agent_session(body: AgentAsk):
+def _bind_agent_session(body: AgentAsk, *, owner: str = "anonymous"):
     from studio.api.studio_sessions import bind_context, get_or_create
 
-    sess = get_or_create(body.session_id)
+    sess = get_or_create(body.session_id, owner=owner)
     bound = bind_context(
         sess,
         field=body.field,
@@ -1129,17 +1134,18 @@ def unlock_claude(body: UnlockClaudeBody, request: Request) -> dict[str, Any]:
     require_secure_credentials(request)
     if not public_claude_enabled() or not claude_configured():
         raise HTTPException(403, "Claude is disabled on this deployment.")
-    # Public Claude requires durable Postgres — never unlock on SQLite-only or failed DB
-    if spend_ledger.require_postgres_for_public_claude() and not spend_ledger.postgres_ready_for_claude():
-        raise HTTPException(503, "Spend ledger Postgres unavailable — Claude remains locked (fail-closed).")
-    if not spend_ledger.ledger_available():
-        raise HTTPException(503, "Spend ledger unavailable — Claude remains locked (fail-closed).")
+    # Validate credentials BEFORE expensive ledger/DB initialization
     if not verify_access_code(body.access_code):
         try:
             note_unlock_failure(request)
         except HTTPException:
             raise
         raise HTTPException(401, "Invalid or revoked access code.")
+    # Public Claude requires durable Postgres — never unlock on SQLite-only or failed DB
+    if spend_ledger.require_postgres_for_public_claude() and not spend_ledger.postgres_ready_for_claude():
+        raise HTTPException(503, "Spend ledger Postgres unavailable — Claude remains locked (fail-closed).")
+    if not spend_ledger.ledger_available():
+        raise HTTPException(503, "Spend ledger unavailable — Claude remains locked (fail-closed).")
     return {
         "status": "ok",
         "unlocked": True,
@@ -1163,27 +1169,37 @@ def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
     # Authenticate / gate Claude before allocating studio session work
     auth = request.headers.get("authorization")
     gate = require_claude_access(request, auth, force_offline=body.force_offline)
+    ident = identity_key(request, auth)
     rid = body.run_id or body.evaluation_run_id
-    sess, bound = _bind_agent_session(body)
+    try:
+        sess, bound = _bind_agent_session(body, owner=ident)
+    except PermissionError as exc:
+        raise HTTPException(403, "Session ownership mismatch.") from exc
     # Claude only when judge-authenticated; otherwise force offline fallback
     force_offline = body.force_offline or not gate.get("claude_allowed")
-    out = answer_with_claude_or_fallback(
-        body.question,
-        field=bound["field_id"] or body.field,
-        policy=bound["policy_id"] or body.policy,
-        region_id=bound["region_id"] or body.region_id,
-        run_id=rid,
-        session_id=_agent_history_id(sess, bound),
-        force_offline=force_offline,
-        review=body.review,
-        light=body.light,
-        model=body.model,
-        replay_state=bound["replay_state"],
-        target_lock_verified=bound["target_lock_verified"],
-        planning_mode=bound["planning_mode"],
-        request_id=body.request_id,
-        identity=identity_key(request, auth),
-    )
+    try:
+        out = answer_with_claude_or_fallback(
+            body.question,
+            field=bound["field_id"] or body.field,
+            policy=bound["policy_id"] or body.policy,
+            region_id=bound["region_id"] or body.region_id,
+            run_id=rid,
+            session_id=_agent_history_id(sess, bound),
+            force_offline=force_offline,
+            review=body.review,
+            light=body.light,
+            model=body.model,
+            replay_state=bound["replay_state"],
+            target_lock_verified=bound["target_lock_verified"],
+            planning_mode=bound["planning_mode"],
+            request_id=body.request_id,
+            identity=ident,
+        )
+    except RuntimeError as exc:
+        from studio.api.claude_agent import _spend_error_for_client
+
+        code, msg = _spend_error_for_client(exc)
+        raise HTTPException(402 if "budget" in code or "spend" in code else 503, msg) from exc
     out["session"] = bound
     out["access"] = {k: gate[k] for k in ("claude_allowed", "reason", "judge_authenticated") if k in gate}
     return out
@@ -1203,9 +1219,12 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
             "Streaming Claude requires public Claude enabled and Authorization: Bearer <JUDGE_ACCESS_TOKEN>. "
             "Use /api/agent/ask for offline fallback, or unlock via /api/auth/unlock-claude.",
         )
-    rid = body.run_id or body.evaluation_run_id
-    sess, bound = _bind_agent_session(body)
     ident = identity_key(request, auth)
+    rid = body.run_id or body.evaluation_run_id
+    try:
+        sess, bound = _bind_agent_session(body, owner=ident)
+    except PermissionError as exc:
+        raise HTTPException(403, "Session ownership mismatch.") from exc
 
     def gen():
         yield f"event: session\ndata: {json.dumps(bound)}\n\n"

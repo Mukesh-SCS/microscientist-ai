@@ -1,89 +1,70 @@
 {
-  "release_decision": "NO_GO_PENDING_DEPLOY",
-  "decision_rationale": "Local P0 fixes implemented and unit-tested (public connected synthetic profile, Claude unlock + Authorization header, durable spend reservation ledger). Live Render still serves pre-fix code (v0.6.0): defaults to brass without imagery; Claude public enabled without judge token. Do not enable paid Claude until deploy + spend smoke tests pass. No push until owner approval.",
+  "release_decision": "CONDITIONAL_GO_AFTER_DEPLOY",
+  "decision_rationale": "Local P0/P1 acceptance hotfix complete: Postgres additive migrations, counted-token reserves with official Anthropic category rates, specific budget error codes, synthetic B4/EDS/registration fixes, UI duplicate AI panel fix. Claude remains disabled until deploy. Live Render/Pages verification and one authorized Sonnet settle are post-approval only. Docker engine was unavailable locally.",
   "algorithm_expansion": "STOPPED",
   "gpu_training": "STOPPED",
-  "as_of": "2026-04-15Tlocal",
+  "as_of": "2026-12-15",
+  "git_commit_expected": "post-hotfix (uncommitted until owner approval)",
   "local_validation": {
-    "pytest_focused_public_connected": 41,
-    "pytest_full_public": {
-      "passed": 121,
+    "pytest_public": {
+      "passed": 155,
+      "deselected_integration": 5,
       "failed_windows_symlink_privilege": 2,
-      "note": "test_symlink_rejected / test_forbidden_reference_access require symlink privilege on Windows; not regressions from this patch"
+      "note": "symlink tests require Windows privilege; not regressions from this patch"
     },
-    "unittest_baseline": "OK",
-    "synthetic_preview_adaptive_identity": true,
+    "unittest_baseline": "OK (5)",
+    "protocol_freeze": true,
+    "public_assets": { "n_files": 169, "mb": 42.772, "ok": true },
     "six_approved_specimens": true,
-    "spend_ledger_reserve_reconcile": true,
-    "stream_requires_authorization": true
+    "adaptive_five_cycle": true,
+    "spend_ledger": {
+      "reject_oversize_reserve": true,
+      "idempotent_reconcile": true,
+      "zero_cap_disables_spend": true,
+      "counted_token_reserve": true,
+      "sonnet_1024_and_4096_fit_0_10_with_official_rates": true,
+      "postgres_previous_schema_migration_test": "integration_skip_without_MICROSCIENTIST_TEST_DATABASE_URL"
+    },
+    "production_react_build": true,
+    "pages_build": true,
+    "docker_under_512mib": "BLOCKED_docker_desktop_engine_not_running"
   },
-  "live_render_observed_pre_deploy": {
-    "url": "https://microscientist-ai.onrender.com/",
-    "health_version": "0.6.0",
-    "private_datasets_mounted": false,
-    "fields_include_six_synthetics": false,
-    "default_still_lists_brass_first": true,
-    "brass_preview": "HTTP 404",
-    "claude_configured": true,
-    "public_claude_enabled": true,
-    "judge_token_configured": false,
-    "note": "Misconfiguration risk: public Claude without judge token on live host until redeployed with this patch and secrets"
+  "claude_security": {
+    "public_claude_default": false,
+    "keep_disabled_until_p0_pass": true,
+    "postgres_required_for_public_claude": true,
+    "sqlite_dev_only_with_AI_SPEND_ALLOW_SQLITE": true,
+    "judge_bearer_required": true,
+    "failed_auth_rate_limit_by_ip": true,
+    "credentials_before_db_on_unlock": true,
+    "specific_budget_error_codes": true,
+    "no_generic_overwrite_of_reserve_errors": true,
+    "session_owner_bound": true,
+    "cancel_owner_bound": true,
+    "max_retries": 0,
+    "public_default_model": "claude-sonnet-5-5",
+    "pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "recommended_AI_MAX_OUTPUT_TOKENS": 1024,
+    "note": "Dashboard AI_MAX_OUTPUT_TOKENS=4096 with the old fixed 6k×1.35/$3/$15 formula caused ~$0.107 reserves; counted tokens + official Sonnet 5.5 cache-write/output rates fit $0.10 even at 4096, but keep 1024 on Render."
   },
-  "live_pages_observed": {
-    "url": "https://mukesh-scs.github.io/microscientist-ai/",
-    "synthetic_workspace": true,
-    "demo_banner": true,
-    "claude_disabled": true
+  "live_deployments": {
+    "render": {
+      "url": "https://microscientist-ai.onrender.com/",
+      "verified_this_pass": false,
+      "note": "Verify after approved redeploy; keep MICROSCIENTIST_PUBLIC_CLAUDE=0 until ledger schema migrated and health shows postgres_ready_for_claude"
+    },
+    "github_pages": {
+      "url": "https://mukesh-scs.github.io/microscientist-ai/",
+      "verified_this_pass": false,
+      "offline_required": true,
+      "no_claude_no_private_backend": true
+    }
   },
-  "publication_fixes_in_tree": {
-    "public_connected_profile": true,
-    "synthetic_world_v2_shared_maps": true,
-    "judge_unlock_ui_bearer_memory": true,
-    "spend_ledger_sqlite_reservation": true,
-    "readme_publication_pass": true,
-    "onnx_numerical_script_extended": true
-  },
-  "security": {
-    "server_owned_sessions": true,
-    "afm_preview_gated": true,
-    "pages_uses_api_key": false,
-    "claude_bearer_required_for_stream": true,
-    "spend_fail_closed_without_ledger": true,
-    "judge_token_auth": "Bearer JUDGE_ACCESS_TOKEN",
-    "cors_not_auth": true,
-    "spend_ledger": "SQLite via AI_SPEND_LEDGER_PATH (optional DATABASE_URL)",
-    "rate_limits_on_claude_paths": true
-  },
-  "historical_zip_evidence": {
-    "note": "Prior release zip hashes retained for audit; not current deploy status",
-    "zip": "microscientist-ai-final-release.zip",
-    "zip_sha256": "706b80aa878cd8855e03ce6303ab0b3d943cc3e932d48453d772724b733852b1",
-    "zip_bytes": 31016312
+  "manual_neon_note": "Owner may manually ALTER spend_reservations ADD COLUMN settled_usd / overspend; app also applies ADD COLUMN IF NOT EXISTS on init without dropping data.",
+  "browser_onnx_numerical": {
+    "claimed_pass": false,
+    "note": "Script updated to use bundled app inference (no CDN) across six specimens; run after pages preview to record pass."
   },
   "push": "NOT_DONE_await_owner",
-  "render_env_required_for_claude": {
-    "MICROSCIENTIST_DEPLOYMENT_PROFILE": "public_connected",
-    "MICROSCIENTIST_AI_OFFLINE": "0",
-    "MICROSCIENTIST_PUBLIC_CLAUDE": "1",
-    "JUDGE_ACCESS_TOKEN": "secret >=16 chars",
-    "ANTHROPIC_API_KEY": "secret",
-    "AI_GLOBAL_SPEND_CAP_USD": "5",
-    "AI_SESSION_SPEND_LIMIT_USD": "0.50",
-    "AI_REQUEST_SPEND_LIMIT_USD": "0.10",
-    "AI_MAX_CONCURRENT_REQUESTS": "1",
-    "AI_MAX_TOOL_ROUNDS": "4",
-    "AI_MAX_OUTPUT_TOKENS": "1024",
-    "AI_RATE_LIMIT_PER_WINDOW": "3",
-    "AI_RATE_LIMIT_WINDOW_S": "60",
-    "AI_SPEND_LEDGER_PATH": "persistent path or attach disk",
-    "DATABASE_URL": "optional Postgres"
-  },
-  "next_gates": [
-    "Owner-approved git push to trigger Render + Pages deploy",
-    "Confirm /api/health version >= 0.7.0 and default_field_id=synthetic_demo",
-    "Confirm /api/fields lists six synthetics",
-    "Unauthorized /api/agent/stream returns 401 with zero Anthropic calls",
-    "Authorized unlock + single smoke ask under spend caps",
-    "Keep MICROSCIENTIST_PUBLIC_CLAUDE=0 until smoke passes"
-  ]
+  "experiments_and_splits_frozen": true
 }

@@ -126,7 +126,7 @@ def create_studio_session(*, owner: str = "anonymous") -> StudioSession:
         return sess
 
 
-def get_studio_session(session_id: str) -> StudioSession:
+def get_studio_session(session_id: str, *, owner: Optional[str] = None) -> StudioSession:
     with _LOCK:
         _purge()
         if not session_id or session_id in ("default", "studio"):
@@ -135,6 +135,8 @@ def get_studio_session(session_id: str) -> StudioSession:
         if session_id not in _SESSIONS:
             raise KeyError(f"unknown_session:{session_id}")
         sess = _SESSIONS[session_id]
+        if owner is not None and sess.owner and sess.owner != owner and sess.owner != "anonymous":
+            raise PermissionError("session_owner_mismatch")
         sess.touch()
         return sess
 
@@ -142,7 +144,9 @@ def get_studio_session(session_id: str) -> StudioSession:
 def get_or_create(session_id: Optional[str], *, owner: str = "anonymous") -> StudioSession:
     if session_id and session_id not in ("default", "studio"):
         try:
-            return get_studio_session(session_id)
+            return get_studio_session(session_id, owner=owner)
+        except PermissionError:
+            raise
         except KeyError:
             pass
     return create_studio_session(owner=owner)

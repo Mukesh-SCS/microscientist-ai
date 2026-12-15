@@ -107,7 +107,9 @@ def test_planner_reports_k_separately():
     assert r["status"] == "ok"
     assert r["K"] == 5
     assert r["requested_measurements"] == 5
-    assert r["available_targets"] == len(r["targets"])
+    assert r["selected_targets"] == len(r["targets"])
+    # eligible/available census is intentionally not fabricated as an exact count
+    assert r["available_targets"] is None or isinstance(r["available_targets"], int)
     assert r["completed_observations"] == 0
 
 

@@ -350,6 +350,140 @@ def test_sqlite_disallowed_without_explicit_flag(monkeypatch, tmp_path):
     assert spend_ledger.ledger_available() is False
 
 
+def test_zero_cap_disables_spending_not_unlimited(monkeypatch, tmp_path):
+    monkeypatch.setenv("AI_SPEND_ALLOW_SQLITE", "1")
+    monkeypatch.setenv("AI_SPEND_LEDGER_PATH", str(tmp_path / "z.sqlite"))
+    monkeypatch.setenv("AI_REQUEST_SPEND_LIMIT_USD", "0")
+    spend_ledger.reset_ledger_state_for_tests()
+    assert spend_ledger.spending_enabled() is False
+    with pytest.raises(RuntimeError, match="spend_disabled"):
+        spend_ledger.reserve(
+            identity="tok:z",
+            session_key="s",
+            request_id="r",
+            max_usd=0.01,
+            model="claude-sonnet-5-5",
+        )
+
+
+def test_conservative_reserve_uses_counted_tokens_not_fixed_6k():
+    from studio.api.claude_agent import estimate_conservative_round_usd, estimate_message_tokens
+
+    # 4096 max output at official Sonnet 5.5 cache-write + output rates must fit $0.10
+    # when input is a realistic counted bound, not a fixed 6000 with a 1.35 multiplier.
+    est_in = estimate_message_tokens(
+        system_prompt="You are a scientific assistant." * 20,
+        tools=[{"name": "inspect_channel"}],
+        messages=[{"role": "user", "content": "Which survey channels are available?"}],
+    )
+    assert est_in < 6000
+    cost_1024 = estimate_conservative_round_usd("claude-sonnet-5-5", est_in, 1024)
+    assert cost_1024 < 0.10
+    # Document the previous failure mode: fixed 6k + 4096 out under old $3/$15 * 1.35 ≈ $0.107
+    legacy_like = (6000 / 1e6) * 3.0 + (4096 / 1e6) * 15.0
+    assert legacy_like * 1.35 > 0.10
+
+
+def test_unlock_rejects_bad_code_before_db(monkeypatch):
+    monkeypatch.setenv("MICROSCIENTIST_AI_OFFLINE", "0")
+    monkeypatch.setenv("MICROSCIENTIST_PUBLIC_CLAUDE", "1")
+    monkeypatch.setenv("JUDGE_ACCESS_TOKEN", "judge-test-token-16chars")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-used")
+    _force_bad_database_url(
+        monkeypatch,
+        "postgresql://u:p@127.0.0.1:1/nope?sslmode=require&connect_timeout=1",
+    )
+    r = client.post("/api/auth/unlock-claude", json={"access_code": "definitely-wrong-token!!"})
+    assert r.status_code == 401
+
+
+def test_spend_error_messages_are_specific():
+    from studio.api.claude_agent import _spend_error_for_client
+
+    code, msg = _spend_error_for_client(RuntimeError("request_reserve_exceeds_cap"))
+    assert code == "budget_reserve_exceeds_request_cap"
+    assert "request" in msg.lower()
+    code2, _ = _spend_error_for_client(RuntimeError("schema_incompatible:spend_reservations:settled_usd"))
+    assert code2 == "ledger_schema_incompatible"
+
+
+@pytest.mark.integration
+def test_postgres_previous_schema_migration_isolated():
+    """Create legacy spend_reservations (no settled_usd/overspend), migrate, reserve.
+
+    Uses MICROSCIENTIST_TEST_DATABASE_URL only — never production Neon.
+    """
+    url = (os.environ.get("MICROSCIENTIST_TEST_DATABASE_URL") or "").strip()
+    if not url:
+        pytest.skip("Set MICROSCIENTIST_TEST_DATABASE_URL for previous-schema migration test")
+    import psycopg
+
+    spend_ledger.reset_ledger_state_for_tests()
+    os.environ["DATABASE_URL"] = url
+    os.environ.pop("AI_SPEND_ALLOW_SQLITE", None)
+    conninfo = spend_ledger.normalize_database_url(url)
+    with psycopg.connect(conninfo) as conn:
+        conn.execute("DROP TABLE IF EXISTS spend_ledger CASCADE")
+        conn.execute("DROP TABLE IF EXISTS spend_reservations CASCADE")
+        conn.execute("DROP TABLE IF EXISTS spend_totals CASCADE")
+        # Legacy schema (pre-settled_usd / overspend)
+        conn.execute(
+            """
+            CREATE TABLE spend_totals (key TEXT PRIMARY KEY, usd DOUBLE PRECISION NOT NULL DEFAULT 0);
+            CREATE TABLE spend_reservations (
+              reservation_id TEXT PRIMARY KEY,
+              ts DOUBLE PRECISION NOT NULL,
+              identity TEXT NOT NULL,
+              session_key TEXT NOT NULL,
+              request_id TEXT NOT NULL,
+              reserved_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+              status TEXT NOT NULL,
+              model TEXT,
+              expires_ts DOUBLE PRECISION
+            );
+            CREATE TABLE spend_ledger (
+              id BIGSERIAL PRIMARY KEY,
+              ts DOUBLE PRECISION NOT NULL,
+              identity TEXT NOT NULL,
+              session_key TEXT NOT NULL,
+              request_id TEXT NOT NULL,
+              reservation_id TEXT,
+              reserved_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+              actual_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+              status TEXT NOT NULL,
+              model TEXT,
+              input_tokens INTEGER DEFAULT 0,
+              output_tokens INTEGER DEFAULT 0,
+              note TEXT
+            );
+            INSERT INTO spend_totals(key, usd) VALUES('global', 0.42);
+            """
+        )
+        conn.commit()
+    try:
+        spend_ledger.reset_ledger_state_for_tests()
+        assert spend_ledger.ledger_available()
+        assert spend_ledger.backend_name() == "postgres"
+        # Prior totals preserved
+        assert spend_ledger.global_spent() == pytest.approx(0.42)
+        # Schema compatible after migration
+        assert spend_ledger.postgres_ready_for_claude() or spend_ledger.caps_are_valid()
+        res = spend_ledger.reserve(
+            identity="tok:mig",
+            session_key="mig-sess",
+            request_id="mig-req",
+            max_usd=0.01,
+            model="claude-sonnet-5-5",
+        )
+        charged = spend_ledger.reconcile(res, actual_usd=0.005, model="claude-sonnet-5-5")
+        assert charged == pytest.approx(0.005)
+        # Idempotent second settle
+        assert spend_ledger.reconcile(res, actual_usd=0.005, model="claude-sonnet-5-5") == pytest.approx(0.005)
+    finally:
+        spend_ledger.reset_ledger_state_for_tests()
+        os.environ.pop("DATABASE_URL", None)
+
+
 @pytest.mark.integration
 def test_neon_database_url_live_reserve_if_configured():
     """Optional isolated test DB only — never production Neon ledger."""

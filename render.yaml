@@ -34,6 +34,8 @@ services:
         value: "1"
       - key: AI_MAX_TOOL_ROUNDS
         value: "4"
+      # Keep ≤1024 so Sonnet conservative reserves fit AI_REQUEST_SPEND_LIMIT_USD=0.10
+      # Dashboard override of 4096 with the old 6k-input estimate exceeded the $0.10 request cap.
       - key: AI_MAX_OUTPUT_TOKENS
         value: "1024"
       - key: AI_RATE_LIMIT_PER_WINDOW

@@ -170,11 +170,11 @@ def synthetic_preview_array(
     ch = "gmag" if channel == "bsd" else channel
     if ch in ("gmag", "qsum", "ne", "nw", "seq", "sw") and maps.get("gmag") is None:
         raise KeyError(f"synthetic channel {channel} unavailable (missing BSD scenario)")
+    if ch == "eds":
+        # EDS is unavailable on synthetic specimens — never fabricate a preview image
+        raise KeyError("synthetic channel eds unavailable (EDS not provided on synthetic_world_v2 demos)")
     if ch not in maps or maps[ch] is None:
-        # eds/texture convenience aliases for UI
-        if ch == "eds":
-            arr = np.clip(maps["se"] * 0.6 + 0.2 * (np.arange(maps["se"].shape[1])[None, :] / maps["se"].shape[1]), 0, 1)
-        elif ch == "texture":
+        if ch == "texture":
             from scipy import ndimage as ndi
 
             arr = (maps["se"] - ndi.uniform_filter(maps["se"], size=7, mode="nearest")) ** 2
@@ -306,33 +306,45 @@ def select_synthetic_windows(
         )
         score_note = pol
 
-    # Eligible = finite window means under Chebyshev geometry (approx from selected capacity)
-    eligible = max(len(wins), requested_k) if wins else 0
+    # Do not invent an exact eligible-target census from selected capacity alone
+    selected_n = len(wins)
     rows = []
     for w in wins:
         rank = int(w["rank"])
-        evidence = {}
+        y, x = int(w["y"]), int(w["x"])
+        r0, c0, r1, c1 = int(w["r0"]), int(w["c0"]), int(w["r1"]), int(w["c1"])
+        center_evidence: Dict[str, float] = {}
+        window_evidence: Dict[str, float] = {}
         for key, arr in score_maps.items():
-            y, x = int(w["y"]), int(w["x"])
-            if arr is not None and 0 <= y < arr.shape[0] and 0 <= x < arr.shape[1]:
+            if arr is None:
+                continue
+            if 0 <= y < arr.shape[0] and 0 <= x < arr.shape[1]:
                 v = arr[y, x]
                 if np.isfinite(v):
-                    evidence[key] = float(v)
+                    center_evidence[key] = float(v)
+            patch = arr[r0:r1, c0:c1]
+            if patch.size:
+                m = float(np.nanmean(patch))
+                if np.isfinite(m):
+                    window_evidence[key] = m
+        # Pixel-center stage coordinates (µm): origin at (0,0), centers at (col+0.5)*pitch
+        stage_x_um = (x + 0.5) * PITCH_UM
+        stage_y_um = (y + 0.5) * PITCH_UM
         rows.append(
             {
                 "field": fid,
                 "policy": pol,
                 "rank": str(rank),
-                "y": str(int(w["y"])),
-                "x": str(int(w["x"])),
-                "r0": str(int(w["r0"])),
-                "c0": str(int(w["c0"])),
-                "r1": str(int(w["r1"])),
-                "c1": str(int(w["c1"])),
-                "r0_local": str(int(w["r0"])),
-                "c0_local": str(int(w["c0"])),
-                "r1_local": str(int(w["r1"])),
-                "c1_local": str(int(w["c1"])),
+                "y": str(y),
+                "x": str(x),
+                "r0": str(r0),
+                "c0": str(c0),
+                "r1": str(r1),
+                "c1": str(c1),
+                "r0_local": str(r0),
+                "c0_local": str(c0),
+                "r1_local": str(r1),
+                "c1_local": str(c1),
                 "side_px": str(SIDE_PX),
                 "score": str(float(w["score"])),
                 "region_id": f"{fid}:{pol}:r{rank}",
@@ -340,9 +352,19 @@ def select_synthetic_windows(
                 "seed": str(seed),
                 "scenario": str(maps["scenario"]),
                 "permitted_evidence": score_note,
-                "evidence_values": evidence,
+                "evidence_values": center_evidence,
+                "center_pixel_evidence": center_evidence,
+                "window_aggregated_evidence": window_evidence,
+                "evidence_kind": "center_pixel_primary; window_mean_secondary",
+                "coordinate_convention": "pixel_center",
+                "stage_x_um": str(stage_x_um),
+                "stage_y_um": str(stage_y_um),
                 "requested_budget": str(requested_k),
-                "realized_in_policy": str(len(wins)),
+                "realized_in_policy": str(selected_n),
+                "afm_reference": (
+                    "Held-out synthetic AFM relief for offline replay after lock+reveal — "
+                    "not a live instrument observation"
+                ),
             }
         )
     return {
@@ -351,13 +373,19 @@ def select_synthetic_windows(
         "status": "ok" if rows else "unavailable",
         "windows": rows,
         "requested_K": requested_k,
-        "eligible_targets": eligible,
-        "selected_targets": len(rows),
+        "eligible_targets": None,
+        "eligible_targets_note": (
+            "Exact eligible-window census is not reported; selected_targets is the realized Top-K "
+            "after spatial suppression on the scientific score map."
+        ),
+        "selected_targets": selected_n,
         "completed_observations": 0,
         "seed": seed,
         "scenario": maps["scenario"],
         "has_bsd": has_bsd,
         "score_maps_available": sorted(score_maps.keys()),
+        "coordinate_convention": "pixel_center",
+        "pitch_um": PITCH_UM,
     }
 
 
@@ -368,6 +396,7 @@ def synthetic_targets(field_id: str = "synthetic_demo", policy: Optional[str] = 
         "B1_se_contrast",
         "B2_se_gradient",
         "B3_se_texture",
+        "B4_bsd_sum",
         "B5_bsd_diffmag",
         "M1_quadrant_evidence",
         "M2_reliability_fusion",
