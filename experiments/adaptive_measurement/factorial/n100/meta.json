@@ -1,0 +1,141 @@
+{
+  "n_test": 100,
+  "protocol_sha256": "dd34c80873fbb76c90ef8ae5224814239b27240fccf7424e65166c8065aed4c0",
+  "checkpoint": "experiments/representation_learning/microencoder/mae/best_seed0.pt",
+  "checkpoint_sha256": "6651796be09232a79cab453406320e237aafa0a6d0a57b5da8ca9b1ed5134c13",
+  "patch_px_embedding": 64,
+  "note_patch": "n100 uses training-matched 64px embeddings; n40_preserved used 48px \u2014 do not pool without documenting",
+  "n40_preserved": "experiments/adaptive_measurement/factorial/n40_preserved",
+  "encoder_config_hash": "c7ed39ee01d39030",
+  "bootstrap": {
+    "B_minus_A": {
+      "mean": 0.002181830550125012,
+      "lo": -0.00948593745219411,
+      "hi": 0.014145186563162911,
+      "n": 100
+    },
+    "D_minus_C": {
+      "mean": 0.0056346548538063115,
+      "lo": -0.00019731639683876755,
+      "hi": 0.012371281750300066,
+      "n": 100
+    },
+    "B_minus_D": {
+      "mean": 0.22974037882170442,
+      "lo": 0.20457801604949907,
+      "hi": 0.251523485828259,
+      "n": 100
+    },
+    "B_minus_bsd": {
+      "mean": -0.05783538383455667,
+      "lo": -0.06891396674107693,
+      "hi": -0.046517456112761826,
+      "n": 87
+    },
+    "B_minus_spatial": {
+      "mean": 0.24532415310424516,
+      "lo": 0.2313998591199487,
+      "hi": 0.260198013881019,
+      "n": 100
+    },
+    "hybrid_minus_B": {
+      "mean": -0.05453835463187904,
+      "lo": -0.06965295212004166,
+      "hi": -0.03851191311772483,
+      "n": 100
+    }
+  },
+  "aggregate_K5": [
+    {
+      "method": "A_classical_static",
+      "mean": 0.29705382265071373,
+      "median": 0.2965197244910306,
+      "std": 0.07537043374627157,
+      "n": 100,
+      "mean_runtime_s": 0.015171799659729004,
+      "mean_unobservable": 0.02
+    },
+    {
+      "method": "B_classical_adaptive",
+      "mean": 0.2992356532008387,
+      "median": 0.2953704624995339,
+      "std": 0.05596058508345008,
+      "n": 100,
+      "mean_runtime_s": 0.029191725254058838,
+      "mean_unobservable": 0.01
+    },
+    {
+      "method": "C_learned_static",
+      "mean": 0.06386061952532804,
+      "median": 0.0,
+      "std": 0.10268596851009895,
+      "n": 100,
+      "mean_runtime_s": 0.018429477214813233,
+      "mean_unobservable": 0.0
+    },
+    {
+      "method": "D_learned_adaptive",
+      "mean": 0.06949527437913434,
+      "median": 8.09323405632891e-05,
+      "std": 0.1103463067185879,
+      "n": 100,
+      "mean_runtime_s": 0.03228676557540894,
+      "mean_unobservable": 0.0
+    },
+    {
+      "method": "bsd_magnitude",
+      "mean": 0.35194207503275404,
+      "median": 0.3578439259855189,
+      "std": 0.05232775499121479,
+      "n": 87,
+      "mean_runtime_s": 0.0003598065211855132,
+      "mean_unobservable": 0.0
+    },
+    {
+      "method": "equal_weight_fusion",
+      "mean": 0.3308722999789695,
+      "median": 0.33567287152883735,
+      "std": 0.057203462126724766,
+      "n": 87,
+      "mean_runtime_s": 0.0005750546510192169,
+      "mean_unobservable": 0.0
+    },
+    {
+      "method": "hybrid_classical_learned_adaptive",
+      "mean": 0.2446972985689597,
+      "median": 0.2641135184620079,
+      "std": 0.07504203322314563,
+      "n": 100,
+      "mean_runtime_s": 0.0345512318611145,
+      "mean_unobservable": 0.01
+    },
+    {
+      "method": "random",
+      "mean": 0.05084426430695987,
+      "median": 0.049445050321967624,
+      "std": 0.04133599235165255,
+      "n": 100,
+      "mean_runtime_s": 0.00011866807937622071,
+      "mean_unobservable": 0.0
+    },
+    {
+      "method": "se_intensity",
+      "mean": 0.29081557034821776,
+      "median": 0.31874699204648516,
+      "std": 0.12282257135981237,
+      "n": 100,
+      "mean_runtime_s": 0.0005247592926025391,
+      "mean_unobservable": 0.0
+    },
+    {
+      "method": "spatial_only_adaptive",
+      "mean": 0.05391150009659355,
+      "median": 0.04236768945046599,
+      "std": 0.051757039669079324,
+      "n": 100,
+      "mean_runtime_s": 0.02720717668533325,
+      "mean_unobservable": 0.0
+    }
+  ],
+  "label": "SYNTHETIC_FACTORIAL_N100"
+}

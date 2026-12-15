@@ -1,0 +1,4 @@
+field,n_reps,primary_seed,median_coverage,p05_coverage,p95_coverage,mean_realized_budget,min_realized_budget,max_realized_budget,n_finite,placement_label
+brass_eval,1000,20261215,0.010618966496308915,0.00034071550255536625,0.07987507098239634,5.0,5,5,1000,conditional_nominal_stage_replay
+polymer_fine,1000,20261315,0.008740000000000001,0.0,0.043067999999999974,5.0,5,5,1000,conditional_nominal_stage_replay
+wire_60um,1000,20261415,0.012580000000000001,0.00448,0.022321999999999998,5.0,5,5,1000,conditional_nominal_stage_replay

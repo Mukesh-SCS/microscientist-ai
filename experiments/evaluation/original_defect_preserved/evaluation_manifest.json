@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "ablation_results.csv": "5afff4c0935bd298e176fcdec9c37882db860085f900beb6a377944ca2ed7c3d",
+    "baseline_comparison.csv": "aa93785ad4c43374de0e00d51b99b296347d0f1d8e1f962c28e1c81dd8f37a47",
+    "budget_sensitivity.csv": "53518dfa179b89e0d54b981cfd39e0cc80f317a81a550612d99f9be8f6cb34bf",
+    "failure_cases.csv": "955d1fd5136a29ccad8f63f7b4e0b08b517a689e89e4d7a4673ecae6fe28ce0a",
+    "geometry_comparison.csv": "f0dd78ee613750cb51fe8f9d59c3e175a6aa913ce7bd65b9423d1eb6a420bfdf",
+    "proposed_vs_random.csv": "a71d152fb0f389234780fe0b0f27faa786ec0c2e8c364f293d3684a7de4128af",
+    "random_policy_results.csv": "1056cc467d2fd83578ae693936ed94837e8fa0e9872b6409023c5bb83906bb5a",
+    "registration_sensitivity.csv": "8f013f7a29c366c9fbc74cceddd786e6afde002b8dafde2917a6a6ca1962e6a3",
+    "window_metrics.csv": "a5b3541f17a36a0213a923eb363613de1ac09c09191a9d332265a1fdfd768926"
+  },
+  "eds_proxy": "NA",
+  "parameter_freeze_sha256": "9cf90d3db5eff1a88515b6a25eeadf1f7ac6017b0e94d6640a851060726a7ac7",
+  "placement": "LIMITED_conditional_nominal_stage_replay",
+  "prospective_hashes_verified": true,
+  "validated_primary_metric": "NA_LIMITED_PLACEMENT"
+}

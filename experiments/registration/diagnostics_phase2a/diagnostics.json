@@ -1,0 +1,80 @@
+{
+  "inventory": {
+    "n_inventory_records": 263,
+    "by_suffix": {
+      ".json": 110,
+      ".tif": 91,
+      ".npy": 24,
+      ".png": 19,
+      ".md": 10,
+      ".fsexp": 5,
+      ".ipynb": 3,
+      ".webp": 1
+    },
+    "by_role": {
+      "held_out_eds": 79,
+      "unknown": 29,
+      "held_out_afm": 29,
+      "bsd_quadrant": 28,
+      "held_out_fire": 28,
+      "vendor_reconstruction": 20,
+      "survey_se": 15,
+      "scoring_mask": 15,
+      "held_out_afm_aligned": 12,
+      "proprietary_container": 8
+    },
+    "by_material": {
+      "polymer": 119,
+      "brass": 92,
+      "wire": 40,
+      "unknown": 12
+    },
+    "n_unique_absolute_paths": 263,
+    "note": "263 counts files/records (tif/npy/json/png/md/ipynb/webp/fsexp), not independent scientific measurements. JSON sidecars and previews inflate the count relative to unique image planes."
+  },
+  "brass_development": {
+    "se_shape": [
+      400,
+      1000
+    ],
+    "se_pitch_nm": [
+      27.86882781982422,
+      27.86882781982422
+    ],
+    "afm_shape": [
+      500,
+      500
+    ],
+    "afm_pitch_nm": [
+      48.025657653808594,
+      48.161590576171875
+    ],
+    "afm_units": "um",
+    "n_valid_interp_on_se": 23055,
+    "n_valid_native_afm_in_dev_extent": 7843,
+    "corr_qmag_vs_afmgrad_interpolated_on_se": -0.0033450003027928315,
+    "corr_qmag_vs_afmgrad_native_afm_samples": -0.05074027087274148,
+    "n_valid_left_half": 23055,
+    "n_valid_right_half": 0,
+    "phase1_na_explanation": "Development SEM rows[0,400) only graze the AFM stage overlap (~1.5 um in y). Column-split validation support is thin; Pearson on interpolated SE-grid samples was NaN/unstable. Native-AFM sampling is the preferred diagnostic metric.",
+    "orientation_score_meaning": "Mean of signed Pearson correlations of (Gx,Gy) vs AFM (gx,gy) on fit support after candidate axis flips/swaps. Score\u226a0.05 \u21d2 AMBIGUOUS.",
+    "trace_retrace_median_abs_diff_um": 0.011536598205566406,
+    "processed_afm_exists": true,
+    "qsum_min_max": [
+      0.8022888600826263,
+      3.044815719127655
+    ],
+    "fraction_invalid_quadrant_denom": 0.005615
+  },
+  "polymer_broad_development": {
+    "se_shape": [
+      1000,
+      1000
+    ],
+    "n_valid": 415380,
+    "corr_qmag_vs_afmgrad_interp": 0.006677370713504411,
+    "fraction_invalid_quadrant_denom": 0.0,
+    "correlation_flag_note": "All polymer regionIsCorrelated flags false in package metadata"
+  },
+  "conclusion": "Weak detector-difference vs AFM-gradient association persists on development fields. Proceed with LIMITED nominal-placement replay and orientation-invariant magnitude evidence; directional geometry BLOCKED."
+}

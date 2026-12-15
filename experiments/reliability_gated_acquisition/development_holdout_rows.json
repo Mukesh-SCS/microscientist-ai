@@ -1,0 +1,82 @@
+[
+  {
+    "seed": 21,
+    "scenario": "ood_noise",
+    "A_classical_static": 0.3593225511138236,
+    "B_classical_adaptive": 0.39914555996338114,
+    "residual_adaptive": 0.39487335978028687,
+    "residual_static": 0.16432712847116265
+  },
+  {
+    "seed": 22,
+    "scenario": "standard",
+    "A_classical_static": 0.2903570338724443,
+    "B_classical_adaptive": 0.2834909978638999,
+    "residual_adaptive": 0.2898992981385414,
+    "residual_static": 0.13030210558437597
+  },
+  {
+    "seed": 23,
+    "scenario": "weak_association",
+    "A_classical_static": 0.370155630149527,
+    "B_classical_adaptive": 0.2714372902044553,
+    "residual_adaptive": 0.3004272200183094,
+    "residual_static": 0.179584986267928
+  },
+  {
+    "seed": 24,
+    "scenario": "missing_bsd",
+    "A_classical_static": 0.38114128776319806,
+    "B_classical_adaptive": 0.38114128776319806,
+    "residual_adaptive": 0.3967043027158987,
+    "residual_static": 0.31263350625572167
+  },
+  {
+    "seed": 25,
+    "scenario": "partial_afm",
+    "A_classical_static": 0.1632224733613174,
+    "B_classical_adaptive": 0.14239586696803358,
+    "residual_adaptive": 0.26751695188892477,
+    "residual_static": 0.1662899580238941
+  },
+  {
+    "seed": 26,
+    "scenario": "coord_shift",
+    "A_classical_static": 0.0878056281716131,
+    "B_classical_adaptive": 0.28832846378594496,
+    "residual_adaptive": 0.3905889589420268,
+    "residual_static": 0.12102106719975396
+  },
+  {
+    "seed": 27,
+    "scenario": "multi_scale",
+    "A_classical_static": 0.3130912419896247,
+    "B_classical_adaptive": 0.2947818126335063,
+    "residual_adaptive": 0.3130912419896247,
+    "residual_static": 0.1922490082392432
+  },
+  {
+    "seed": 28,
+    "scenario": "ood_noise",
+    "A_classical_static": 0.39441562404638386,
+    "B_classical_adaptive": 0.3881599023497101,
+    "residual_adaptive": 0.3939578883124809,
+    "residual_static": 0.2551113823619164
+  },
+  {
+    "seed": 29,
+    "scenario": "standard",
+    "A_classical_static": 0.3092767775404333,
+    "B_classical_adaptive": 0.3205675923100397,
+    "residual_adaptive": 0.3205675923100397,
+    "residual_static": 0.18080561489166921
+  },
+  {
+    "seed": 30,
+    "scenario": "weak_association",
+    "A_classical_static": 0.3793103448275862,
+    "B_classical_adaptive": 0.34803173634421725,
+    "residual_adaptive": 0.3805309734513274,
+    "residual_static": 0.20262435154104363
+  }
+]

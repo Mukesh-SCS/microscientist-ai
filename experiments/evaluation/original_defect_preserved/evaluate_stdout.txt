@@ -1,0 +1,5 @@
+Running random sensitivity (1000 reps × 3 fields)...
+{
+  "evaluation_dir": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/runs/day2/evaluation",
+  "n_baseline_rows": 24
+}

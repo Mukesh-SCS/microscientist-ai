@@ -1,0 +1,14 @@
+field,method,K,coverage_native,n_proxy_native,physical_window_um_target,physical_window_um_downsampled,physical_fair,side_survey_down_px,side_afm_native_px,step,n_candidates,n_unobservable,runtime_s,label,registration,headline_eligible,note
+brass_eval,random,5,0.00084,25000,1.393441390991211,1.393441390991211,True,25,29,2,920,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+brass_eval,se_intensity,5,0.05136,25000,1.393441390991211,1.393441390991211,True,25,29,2,920,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+brass_eval,bsd_magnitude,5,0.01508,25000,1.393441390991211,1.393441390991211,True,25,29,2,920,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+brass_eval,equal_weight_fusion,5,0.01496,25000,1.393441390991211,1.393441390991211,True,25,29,2,920,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+brass_eval,adaptive_gp,5,0.03296,25000,1.393441390991211,1.393441390991211,True,25,29,2,920,0,0.028816938400268555,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+polymer_fine,random,5,0.05432,25000,2.0,2.04,True,17,45,3,1600,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+polymer_fine,se_intensity,5,0.07348,25000,2.0,2.04,True,17,45,3,1600,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+polymer_fine,bsd_magnitude,5,0.04764,25000,2.0,2.04,True,17,45,3,1600,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+polymer_fine,equal_weight_fusion,5,0.0644,25000,2.0,2.04,True,17,45,3,1600,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+polymer_fine,adaptive_gp,5,0.0774,25000,2.0,2.04,True,17,45,3,1600,0,0.03906393051147461,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+wire_60um,random,5,0.01444,25000,3.0,2.925,True,13,25,15,1849,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+wire_60um,se_intensity,5,0.0026,25000,3.0,2.925,True,13,25,15,1849,,,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only
+wire_60um,adaptive_gp,5,0.0122,25000,3.0,2.925,True,13,25,15,1849,0,0.04375720024108887,EXPLORATORY_PHYSICAL_BUDGET,LIMITED,True,Native-grid score of physically matched windows; EXPLORATORY only

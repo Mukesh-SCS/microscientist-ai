@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "field_id": "brass_eval",
+  "label": "EXPLORATORY_PHYSICAL_BUDGET_STAGE",
+  "mode": "offline_acquisition_replay",
+  "not_live_microscope": true,
+  "budget_k": 5,
+  "steps": [
+    {
+      "step": 1,
+      "proposed": {
+        "cand_id": "brass_eval:c144_72",
+        "cy": 144,
+        "cx": 72,
+        "r0": 132,
+        "c0": 60,
+        "r1": 157,
+        "c1": 85,
+        "y_um": -247.26065798568726,
+        "x_um": 520.8787418327331,
+        "mean": 0.06923443901327726,
+        "std": 1.0,
+        "ucb": 1.5692344390132773,
+        "prior_score": 0.06923443901327726
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.0309761893004179,
+      "support_frac": 1.0,
+      "cumulative_observable": 1,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 2,
+      "proposed": {
+        "cand_id": "brass_eval:c12_12",
+        "cy": 12,
+        "cx": 12,
+        "r0": 0,
+        "c0": 0,
+        "r1": 25,
+        "c1": 25,
+        "y_um": -254.61802853012085,
+        "x_um": 517.5344824943543,
+        "mean": 0.06568224019227177,
+        "std": 1.0,
+        "ucb": 1.5656822401922719,
+        "prior_score": 0.06575350389968036
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.13344815373420715,
+      "support_frac": 1.0,
+      "cumulative_observable": 2,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 3,
+      "proposed": {
+        "cand_id": "brass_eval:c24_36",
+        "cy": 24,
+        "cx": 36,
+        "r0": 12,
+        "c0": 24,
+        "r1": 37,
+        "c1": 49,
+        "y_um": -253.94917666244507,
+        "x_um": 518.8721862297058,
+        "mean": 0.06904627139446057,
+        "std": 0.9987053929883579,
+        "ucb": 1.5671043608769974,
+        "prior_score": 0.0660391178329078
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.29987025260925293,
+      "support_frac": 1.0,
+      "cumulative_observable": 3,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 4,
+      "proposed": {
+        "cand_id": "brass_eval:c12_60",
+        "cy": 12,
+        "cx": 60,
+        "r0": 0,
+        "c0": 48,
+        "r1": 25,
+        "c1": 73,
+        "y_um": -254.61802853012085,
+        "x_um": 520.2098899650574,
+        "mean": 0.07454914529165538,
+        "std": 0.9989825164532008,
+        "ucb": 1.5730229199714565,
+        "prior_score": 0.06552312228789398
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.24180099368095398,
+      "support_frac": 1.0,
+      "cumulative_observable": 4,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 5,
+      "proposed": {
+        "cand_id": "brass_eval:c36_60",
+        "cy": 36,
+        "cx": 60,
+        "r0": 24,
+        "c0": 48,
+        "r1": 49,
+        "c1": 73,
+        "y_um": -253.28032479476929,
+        "x_um": 520.2098899650574,
+        "mean": 0.07443230944065027,
+        "std": 0.9987166584423361,
+        "ucb": 1.5725072971041545,
+        "prior_score": 0.06611248518823815
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.053047847002744675,
+      "support_frac": 1.0,
+      "cumulative_observable": 5,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    }
+  ],
+  "observed_ids": [
+    "brass_eval:c144_72",
+    "brass_eval:c12_12",
+    "brass_eval:c24_36",
+    "brass_eval:c12_60",
+    "brass_eval:c36_60"
+  ],
+  "unobservable_ids": []
+}

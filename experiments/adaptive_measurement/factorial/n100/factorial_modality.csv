@@ -1,0 +1,9 @@
+method,subset,mean,n
+bsd_magnitude,complete_modality,0.35194207503275404,87
+bsd_magnitude,missing_bsd,nan,0
+equal_weight_fusion,complete_modality,0.3308722999789695,87
+equal_weight_fusion,missing_bsd,nan,0
+B_classical_adaptive,complete_modality,0.2941066911981973,87
+B_classical_adaptive,missing_bsd,0.33356024506466986,13
+se_intensity,complete_modality,0.27607870389973643,87
+se_intensity,missing_bsd,0.3894392150419004,13

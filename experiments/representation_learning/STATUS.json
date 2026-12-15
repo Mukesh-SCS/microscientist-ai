@@ -1,0 +1,27 @@
+{
+  "deep_kernel_learning": "DEFERRED",
+  "pytorch_autoencoder": "COMPLETE_SYNTHETIC_PRETRAIN",
+  "masked_autoencoder": "COMPLETE_SYNTHETIC_PRETRAIN",
+  "hardware": {
+    "gpus": ["NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3090"],
+    "torch": "2.6.0+cu124",
+    "primary_device": "cuda:0",
+    "ablation_device": "cuda:1"
+  },
+  "param_count": 2846597,
+  "note": [
+    "Synthetic development pretraining only — not AFM/EDS/evaluation supervised",
+    "Real registration remains LIMITED; no fabricated multimodal positives",
+    "Reconstruction metrics are not evidence of scientific discovery; see factorial utility"
+  ],
+  "artifacts": {
+    "mae_seed0": "microencoder/mae/best_seed0.pt",
+    "mae_seed1": "microencoder/mae/best_seed1.pt",
+    "ae_seed2": "microencoder/ae/best_seed2.pt",
+    "mae_se": "microencoder/mae_se/best_seed0.pt",
+    "summaries": "microencoder/training_summaries.json",
+    "eval": "eval/representation_metrics.json"
+  },
+  "random_forest_gradient_boosting": "SKIPPED_UNRELIABLE_SUPERVISION",
+  "lightweight_linear_probe_synthetic": "see linear_probe_synthetic.json"
+}

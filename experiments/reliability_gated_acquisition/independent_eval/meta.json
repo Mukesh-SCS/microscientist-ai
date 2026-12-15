@@ -1,0 +1,118 @@
+{
+  "n": 40,
+  "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036,
+    2037,
+    2038,
+    2039
+  ],
+  "gate": {
+    "version": "reliability_gated_v1",
+    "min_learned_spearman": 0.15,
+    "learned_weight": 0.25,
+    "beta0": 1.5,
+    "beta_gamma": 1.0,
+    "lengthscale_um": 1.5,
+    "classical_feature_ls": 1.5,
+    "learned_feature_ls": 3.0,
+    "noise_variance": 0.05,
+    "redundancy_um": 1.2,
+    "seed": 0,
+    "go": true,
+    "go_reason": "Residual adaptive improves holdout classical adaptive with supportive bootstrap"
+  },
+  "bootstrap_residual_minus_B": {
+    "mean": 0.051371499618801844,
+    "lo": 0.03487356177121613,
+    "hi": 0.06877864496850994,
+    "n": 40
+  },
+  "aggregate_K5": [
+    {
+      "method": "A_classical_static",
+      "mean": 0.28329583144512727,
+      "median": 0.2991491537968532,
+      "std": 0.08716382860370328,
+      "n": 40
+    },
+    {
+      "method": "B_classical_adaptive",
+      "mean": 0.29384630664668554,
+      "median": 0.2962446829192845,
+      "std": 0.052342964696936035,
+      "n": 40
+    },
+    {
+      "method": "bsd_magnitude",
+      "mean": 0.3601672126429947,
+      "median": 0.3770216661580714,
+      "std": 0.04633641294256872,
+      "n": 35
+    },
+    {
+      "method": "random",
+      "mean": 0.04296567683516149,
+      "median": 0.0389982687716382,
+      "std": 0.03781997158952597,
+      "n": 40
+    },
+    {
+      "method": "residual_classical_kernel",
+      "mean": 0.34338799102137846,
+      "median": 0.3520750686603601,
+      "std": 0.04934964434751837,
+      "n": 40
+    },
+    {
+      "method": "residual_reliability_gated",
+      "mean": 0.3452178062654873,
+      "median": 0.3544555025813495,
+      "std": 0.047963737247530294,
+      "n": 40
+    },
+    {
+      "method": "se_intensity",
+      "mean": 0.30210111947489293,
+      "median": 0.3212849923576344,
+      "std": 0.10726629294134188,
+      "n": 40
+    }
+  ],
+  "note": "Independent of frozen factorial 1000-1099. Negative results retained."
+}

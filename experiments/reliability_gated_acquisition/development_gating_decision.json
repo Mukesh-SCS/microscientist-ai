@@ -1,0 +1,33 @@
+{
+  "decision": "GO",
+  "learned_features_enabled": true,
+  "learned_weight": 0.25,
+  "spearman_prior_vs_relief": 0.45208398286482343,
+  "spearman_learned_vs_residual": 0.34834962502430833,
+  "holdout_n": 10,
+  "mean_A": 0.30480985928359516,
+  "mean_B": 0.31174805101863867,
+  "mean_residual_adaptive": 0.34481577875474606,
+  "bootstrap_residual_minus_B": {
+    "mean": 0.03306772773610743,
+    "lo": 0.010772047604516333,
+    "hi": 0.06058594025999621,
+    "n": 10
+  },
+  "gate": {
+    "version": "reliability_gated_v1",
+    "min_learned_spearman": 0.15,
+    "learned_weight": 0.25,
+    "beta0": 1.5,
+    "beta_gamma": 1.0,
+    "lengthscale_um": 1.5,
+    "classical_feature_ls": 1.5,
+    "learned_feature_ls": 3.0,
+    "noise_variance": 0.05,
+    "redundancy_um": 1.2,
+    "seed": 0,
+    "go": true,
+    "go_reason": "learned_spearman_vs_residual=0.34834962502430833; threshold=0.15"
+  },
+  "reason": "Residual adaptive improves holdout classical adaptive with supportive bootstrap"
+}

@@ -1,0 +1,7 @@
+{
+  "feature_lengthscale": 1.0,
+  "lengthscale_um": 1.5,
+  "go": false,
+  "frozen_from": "development_holdout",
+  "checkpoint": "experiments/representation_learning/microencoder/mae/best_seed0.pt"
+}

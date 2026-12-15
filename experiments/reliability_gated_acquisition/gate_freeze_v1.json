@@ -1,0 +1,15 @@
+{
+  "version": "reliability_gated_v1",
+  "min_learned_spearman": 0.15,
+  "learned_weight": 0.25,
+  "beta0": 1.5,
+  "beta_gamma": 1.0,
+  "lengthscale_um": 1.5,
+  "classical_feature_ls": 1.5,
+  "learned_feature_ls": 3.0,
+  "noise_variance": 0.05,
+  "redundancy_um": 1.2,
+  "seed": 0,
+  "go": true,
+  "go_reason": "Residual adaptive improves holdout classical adaptive with supportive bootstrap"
+}

@@ -1,0 +1,1 @@
+Index-normalized SEM→AFM mapping + AFM zoom. Superseded by stage-coordinate native mapping in exploratory_real_physical/. Do not use for headline claims.

@@ -1,0 +1,42 @@
+{
+  "label": "EXPLORATORY_PHYSICAL_BUDGET_STAGE",
+  "registration": "LIMITED",
+  "independent_validation": false,
+  "headline_eligible": false,
+  "mapping": "stage_coordinate_native_afm",
+  "fields": [
+    {
+      "field": "brass_eval",
+      "physical_fair": true,
+      "physical_um_target": 1.393441390991211,
+      "physical_um_actual": 1.393441390991211,
+      "headline_eligible": false,
+      "mapping": "stage_coordinate_native_afm"
+    },
+    {
+      "field": "polymer_fine",
+      "physical_fair": true,
+      "physical_um_target": 2.0,
+      "physical_um_actual": 2.04,
+      "headline_eligible": false,
+      "mapping": "stage_coordinate_native_afm"
+    },
+    {
+      "field": "wire_60um",
+      "physical_fair": true,
+      "physical_um_target": 3.0,
+      "physical_um_actual": 2.925,
+      "headline_eligible": false,
+      "mapping": "stage_coordinate_native_afm"
+    }
+  ],
+  "headline_included": [],
+  "headline_excluded": [
+    "brass_eval",
+    "polymer_fine",
+    "wire_60um"
+  ],
+  "exclusion_reason": "Corrected stage-coordinate replay is EXPLORATORY/LIMITED only; not used for headline scientific claims. Prior index-mapped artifacts preserved under exploratory_real_physical_index_mapped/.",
+  "legacy_index_mapped": "experiments/adaptive_measurement/exploratory_real_physical_index_mapped",
+  "artifact": "physical_budget_comparison.csv"
+}

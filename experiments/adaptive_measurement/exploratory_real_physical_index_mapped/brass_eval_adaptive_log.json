@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "field_id": "brass_eval",
+  "label": "EXPLORATORY_PHYSICAL_BUDGET",
+  "mode": "offline_acquisition_replay",
+  "not_live_microscope": true,
+  "budget_k": 5,
+  "steps": [
+    {
+      "step": 1,
+      "proposed": {
+        "cand_id": "brass_eval:c144_72",
+        "cy": 144,
+        "cx": 72,
+        "r0": 132,
+        "c0": 60,
+        "r1": 157,
+        "c1": 85,
+        "y_um": 8.026222412109375,
+        "x_um": 4.013111206054687,
+        "mean": 0.06923443901327726,
+        "std": 1.0,
+        "ucb": 1.5692344390132773,
+        "prior_score": 0.06923443901327726
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.028089461848139763,
+      "support_frac": 1.0,
+      "cumulative_observable": 1,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 2,
+      "proposed": {
+        "cand_id": "brass_eval:c12_12",
+        "cy": 12,
+        "cx": 12,
+        "r0": 0,
+        "c0": 0,
+        "r1": 25,
+        "c1": 25,
+        "y_um": 0.6688518676757812,
+        "x_um": 0.6688518676757812,
+        "mean": 0.06568224019227177,
+        "std": 1.0,
+        "ucb": 1.5656822401922719,
+        "prior_score": 0.06575350389968036
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.1946287900209427,
+      "support_frac": 1.0,
+      "cumulative_observable": 2,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 3,
+      "proposed": {
+        "cand_id": "brass_eval:c60_12",
+        "cy": 60,
+        "cx": 12,
+        "r0": 48,
+        "c0": 0,
+        "r1": 73,
+        "c1": 25,
+        "y_um": 3.3442593383789063,
+        "x_um": 0.6688518676757812,
+        "mean": 0.07438476516287106,
+        "std": 0.9976058541460902,
+        "ucb": 1.5707935463820064,
+        "prior_score": 0.0655982798128265
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.029508203268051147,
+      "support_frac": 1.0,
+      "cumulative_observable": 3,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 4,
+      "proposed": {
+        "cand_id": "brass_eval:c12_60",
+        "cy": 12,
+        "cx": 60,
+        "r0": 0,
+        "c0": 48,
+        "r1": 25,
+        "c1": 73,
+        "y_um": 0.6688518676757812,
+        "x_um": 3.3442593383789063,
+        "mean": 0.06989816861877378,
+        "std": 0.9994077860841055,
+        "ucb": 1.5690098477449321,
+        "prior_score": 0.06552312228789398
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.16607427597045898,
+      "support_frac": 1.0,
+      "cumulative_observable": 4,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 5,
+      "proposed": {
+        "cand_id": "brass_eval:c24_36",
+        "cy": 24,
+        "cx": 36,
+        "r0": 12,
+        "c0": 24,
+        "r1": 37,
+        "c1": 49,
+        "y_um": 1.3377037353515624,
+        "x_um": 2.0065556030273437,
+        "mean": 0.07371401367531168,
+        "std": 0.9979596529826331,
+        "ucb": 1.5706534931492613,
+        "prior_score": 0.0660391178329078
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.060858044773340225,
+      "support_frac": 1.0,
+      "cumulative_observable": 5,
+      "notes": "local AFM relief revealed"
+    }
+  ],
+  "observed_ids": [
+    "brass_eval:c144_72",
+    "brass_eval:c12_12",
+    "brass_eval:c60_12",
+    "brass_eval:c12_60",
+    "brass_eval:c24_36"
+  ],
+  "unobservable_ids": []
+}

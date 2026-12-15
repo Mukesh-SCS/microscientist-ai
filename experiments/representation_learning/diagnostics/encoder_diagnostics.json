@@ -1,0 +1,88 @@
+{
+  "checkpoint": "experiments/representation_learning/microencoder/mae/best_seed0.pt",
+  "checkpoint_sha256": "6651796be09232a79cab453406320e237aafa0a6d0a57b5da8ca9b1ed5134c13",
+  "train_patch_px": 64,
+  "factorial_n40_patch_px_used": 48,
+  "factorial_n100_patch_px": 64,
+  "issues": [
+    {
+      "id": "patch_size_mismatch_n40",
+      "severity": "HIGH",
+      "detail": "n40 factorial used patch_px=min(64, side*2)=48 while MAE trained at 64. n100 corrected to 64."
+    },
+    {
+      "id": "gp_feature_kernel_collapse",
+      "severity": "HIGH",
+      "detail": "After z-scoring, mean pairwise embedding L2=9.67 with feature_lengthscale=1 yields RBF factor\u22484.86e-21; product kernel suppresses feature information \u2192 near spatial-only / prior."
+    },
+    {
+      "id": "global_avg_pool",
+      "severity": "MEDIUM",
+      "detail": "MicroEncoder uses AdaptiveAvgPool2d(1) before projection \u2014 spatial morphology compressed to a single vector; classical descriptors retain local mean/std/p90."
+    },
+    {
+      "id": "recon_vs_utility_mismatch",
+      "severity": "MEDIUM",
+      "detail": "MAE optimizes masked survey reconstruction, not local AFM relief ranking. Dev ridge probe compares downstream utility separately."
+    }
+  ],
+  "probes": {
+    "classical_ridge_dev": {
+      "corr": 0.8794517030035006,
+      "spearman": 0.6427774299021255,
+      "n_train": 7981,
+      "n_val": 3989
+    },
+    "mae64_ridge_dev": {
+      "corr": 0.6645903289548251,
+      "spearman": 0.5241051351711471,
+      "n_train": 7981,
+      "n_val": 3989
+    },
+    "random_enc_ridge_dev": {
+      "corr": 0.5618206134468351,
+      "spearman": 0.40571839562817325,
+      "n_train": 7981,
+      "n_val": 3989
+    },
+    "hybrid_ridge_dev": {
+      "corr": 0.9080114163675705,
+      "spearman": 0.6788128331713277,
+      "n_train": 7981,
+      "n_val": 3989
+    },
+    "raw_spearman_fit": {
+      "classical_mean_feat": 0.45133372340900163,
+      "mae_mean_embed": 0.219535658057739,
+      "prior_classical_score_proxy": 0.39153592505810614
+    }
+  },
+  "embedding_stats_64": {
+    "var_mean": 0.43329671025276184,
+    "effective_dim_99": 7.0,
+    "pairwise_feat_dist_mean": 9.67188835144043,
+    "pairwise_feat_dist_p90": 16.634767532348633,
+    "n": 7981
+  },
+  "embedding_stats_48": {
+    "var_mean": 0.37415456771850586,
+    "effective_dim_99": 8.0,
+    "pairwise_feat_dist_mean": 9.8529691696167,
+    "n": 7981
+  },
+  "gp_feature_kernel": {
+    "feature_lengthscale": 1.0,
+    "mean_pairwise_zscore_L2": 9.67188835144043,
+    "rbf_factor_at_mean_dist": 4.862604656906415e-21,
+    "rbf_factor_at_p10_dist": 1.0
+  },
+  "conditional_gpu_training": {
+    "authorized": false,
+    "reason": "No evidence that larger/longer MAE training would beat classical descriptors; primary correctable issues are (1) patch-size mismatch in n40 eval, (2) GP feature_lengthscale vs embedding dimensionality, (3) recon objective \u2260 selection utility. Prefer reliability-gated residual GP over new SSL training.",
+    "dev_spearman": {
+      "classical": 0.6427774299021255,
+      "mae": 0.5241051351711471,
+      "hybrid": 0.6788128331713277
+    }
+  }
+}

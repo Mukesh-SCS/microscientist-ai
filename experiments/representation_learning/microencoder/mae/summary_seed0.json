@@ -1,0 +1,15 @@
+{
+  "seed": 0,
+  "device": "cuda:0",
+  "param_count": 2846597,
+  "best_val_loss": 1.1227907538414001,
+  "epochs_ran": 40,
+  "duration_s": 20.31,
+  "peak_gpu_mem_mb": 1073.4,
+  "checkpoint": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/experiments/representation_learning/microencoder/mae/best_seed0.pt",
+  "config_hash": "c7ed39ee01d39030",
+  "n_train": 336,
+  "n_val": 84,
+  "masked": true,
+  "label": "synthetic_pretrain_mae"
+}

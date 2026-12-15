@@ -1,0 +1,10 @@
+field,policy,coverage,random_median,random_p05,random_p95,vs_random
+brass_eval,M1_quadrant_evidence,nan,nan,nan,nan,within_or_NA
+brass_eval,M2_reliability_fusion,nan,nan,nan,nan,within_or_NA
+brass_eval,B1_se_contrast,nan,nan,nan,nan,within_or_NA
+polymer_fine,M1_quadrant_evidence,0.071,0.008740000000000001,0.0,0.043067999999999974,above_p95
+polymer_fine,M2_reliability_fusion,0.0094,0.008740000000000001,0.0,0.043067999999999974,within_or_NA
+polymer_fine,B1_se_contrast,0.02172,0.008740000000000001,0.0,0.043067999999999974,within_or_NA
+wire_60um,M1_quadrant_evidence,nan,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA
+wire_60um,M2_reliability_fusion,0.0072,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA
+wire_60um,B1_se_contrast,0.00608,0.012580000000000001,0.00448,0.022321999999999998,within_or_NA

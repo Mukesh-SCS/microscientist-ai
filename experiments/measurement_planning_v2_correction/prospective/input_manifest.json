@@ -1,0 +1,117 @@
+{
+  "fields": [
+    {
+      "allowed_paths": [
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/sem_secondary_electron.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_NE.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_NW.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_SE.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_SW.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/sem_secondary_electron.json"
+      ],
+      "allowed_rows": null,
+      "field": "brass_eval",
+      "has_bsd": true,
+      "isolation": {
+        "afm_eds_not_passed_to_policies": true,
+        "allow_root_enforced": true,
+        "forbidden_name_check": true,
+        "symlink_rejected": true
+      },
+      "native_col_offset": 0,
+      "native_row_offset": 400,
+      "native_shape_yx": [
+        1000,
+        1000
+      ],
+      "path_sha256": {
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_NE.tif": "b0cc1602353b62c0848020580aa8e3461841c4e356eef24087ac3297a0a9ef93",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_NW.tif": "c9c911d1e160ec787729bc6d2621c33410bb900d54257c65ccbdab3d4fcff748",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_SE.tif": "cdf47efb2627d2c4634e26dd5a145db57fc2163d583706c3125d113d717a86fb",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/bsd_SW.tif": "3a07981168fd28383bb15c228dfb5c143eda82e68e8dccc765ffde4da19afb68",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202/data/Brass/SEM_BSD_AFM/sem_secondary_electron.tif": "9d34833faa1b8a2025d8fe1063aa13ce2cc6751d781f3878e502d6d8a9111c60"
+      },
+      "shape_yx": [
+        600,
+        1000
+      ],
+      "side_px": 50,
+      "split_cropped_before_features": true,
+      "unavailable_policies": []
+    },
+    {
+      "allowed_paths": [
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/sem_se_15kV.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_ne.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_nw.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_se.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_sw.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/sem_se_15kV.json"
+      ],
+      "allowed_rows": null,
+      "field": "polymer_fine",
+      "has_bsd": true,
+      "isolation": {
+        "afm_eds_not_passed_to_policies": true,
+        "allow_root_enforced": true,
+        "forbidden_name_check": true,
+        "symlink_rejected": true
+      },
+      "native_col_offset": 0,
+      "native_row_offset": 0,
+      "native_shape_yx": [
+        1000,
+        1000
+      ],
+      "path_sha256": {
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_ne.tif": "e362bda48492bff7b1d386810d8f5a268f90e5a3ef0afd73098216165db96d0a",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_nw.tif": "1a7477bac42786dd824e9cda3bdd162c73f7c22bd5e8a5b519969958eae99d03",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_se.tif": "b420830753d956e29158865f87dccdf2c2ab762ad53859b4f4cc280e470013ef",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/bsd_sw.tif": "89d306b246dea9ee4ccddf21ef66956f7f63233a2da918619d50273c6cf007f7",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202/data/Polymer/fine_area/SEM_BSD_AFM/sem_se_15kV.tif": "7a6b0121b8215e2edf6f6d1989303cb57e7ff17ea79cbdc741bb23d84eaff0fe"
+      },
+      "shape_yx": [
+        1000,
+        1000
+      ],
+      "side_px": 50,
+      "split_cropped_before_features": true,
+      "unavailable_policies": []
+    },
+    {
+      "allowed_paths": [
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Superconducting_Wire_Dataset_20261202_shortpaths/Wire_Dataset/data/Superconducting_Wire/AFM_SEM_EDS/se_60um_4000px.tif",
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Superconducting_Wire_Dataset_20261202_shortpaths/Wire_Dataset/data/Superconducting_Wire/AFM_SEM_EDS/se_60um_4000px.json"
+      ],
+      "allowed_rows": null,
+      "field": "wire_60um",
+      "has_bsd": false,
+      "isolation": {
+        "afm_eds_not_passed_to_policies": true,
+        "allow_root_enforced": true,
+        "forbidden_name_check": true,
+        "symlink_rejected": true
+      },
+      "native_col_offset": 0,
+      "native_row_offset": 0,
+      "native_shape_yx": [
+        4000,
+        4000
+      ],
+      "path_sha256": {
+        "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Superconducting_Wire_Dataset_20261202_shortpaths/Wire_Dataset/data/Superconducting_Wire/AFM_SEM_EDS/se_60um_4000px.tif": "488fe4749297bcbbc2ae437f17eb7426fb7fdad522822b41a3bceaae6358ac57"
+      },
+      "shape_yx": [
+        4000,
+        4000
+      ],
+      "side_px": 200,
+      "split_cropped_before_features": true,
+      "unavailable_policies": [
+        "B4_bsd_sum",
+        "B5_bsd_diffmag",
+        "M1_quadrant_evidence"
+      ]
+    }
+  ]
+}

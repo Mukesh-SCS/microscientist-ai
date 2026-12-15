@@ -1,0 +1,6 @@
+{
+  "patch_64_um": 3.2,
+  "patch_128_um": 6.4,
+  "note": "Pixel size \u2260 physical structure across real materials; synthetic pitch fixed at 0.05 \u00b5m",
+  "materials_synthetic": "synthetic_v2_only"
+}

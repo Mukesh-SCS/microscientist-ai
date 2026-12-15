@@ -1,0 +1,674 @@
+{
+  "generator": {
+    "h": 256,
+    "w": 256,
+    "pitch_um": 0.05,
+    "version": "synthetic_world_v2"
+  },
+  "assumptions": [
+    "Separate latent height and composition",
+    "SE/BSD simplified detector responses",
+    "Independent development/test seeds",
+    "Synthetic \u2260 real-instrument performance"
+  ],
+  "n_development": 30,
+  "n_test": 100,
+  "development": [
+    {
+      "seed": 1,
+      "scenario": "standard",
+      "split": "development"
+    },
+    {
+      "seed": 2,
+      "scenario": "weak_association",
+      "split": "development"
+    },
+    {
+      "seed": 3,
+      "scenario": "missing_bsd",
+      "split": "development"
+    },
+    {
+      "seed": 4,
+      "scenario": "partial_afm",
+      "split": "development"
+    },
+    {
+      "seed": 5,
+      "scenario": "coord_shift",
+      "split": "development"
+    },
+    {
+      "seed": 6,
+      "scenario": "multi_scale",
+      "split": "development"
+    },
+    {
+      "seed": 7,
+      "scenario": "ood_noise",
+      "split": "development"
+    },
+    {
+      "seed": 8,
+      "scenario": "standard",
+      "split": "development"
+    },
+    {
+      "seed": 9,
+      "scenario": "weak_association",
+      "split": "development"
+    },
+    {
+      "seed": 10,
+      "scenario": "missing_bsd",
+      "split": "development"
+    },
+    {
+      "seed": 11,
+      "scenario": "partial_afm",
+      "split": "development"
+    },
+    {
+      "seed": 12,
+      "scenario": "coord_shift",
+      "split": "development"
+    },
+    {
+      "seed": 13,
+      "scenario": "multi_scale",
+      "split": "development"
+    },
+    {
+      "seed": 14,
+      "scenario": "ood_noise",
+      "split": "development"
+    },
+    {
+      "seed": 15,
+      "scenario": "standard",
+      "split": "development"
+    },
+    {
+      "seed": 16,
+      "scenario": "weak_association",
+      "split": "development"
+    },
+    {
+      "seed": 17,
+      "scenario": "missing_bsd",
+      "split": "development"
+    },
+    {
+      "seed": 18,
+      "scenario": "partial_afm",
+      "split": "development"
+    },
+    {
+      "seed": 19,
+      "scenario": "coord_shift",
+      "split": "development"
+    },
+    {
+      "seed": 20,
+      "scenario": "multi_scale",
+      "split": "development"
+    },
+    {
+      "seed": 21,
+      "scenario": "ood_noise",
+      "split": "development"
+    },
+    {
+      "seed": 22,
+      "scenario": "standard",
+      "split": "development"
+    },
+    {
+      "seed": 23,
+      "scenario": "weak_association",
+      "split": "development"
+    },
+    {
+      "seed": 24,
+      "scenario": "missing_bsd",
+      "split": "development"
+    },
+    {
+      "seed": 25,
+      "scenario": "partial_afm",
+      "split": "development"
+    },
+    {
+      "seed": 26,
+      "scenario": "coord_shift",
+      "split": "development"
+    },
+    {
+      "seed": 27,
+      "scenario": "multi_scale",
+      "split": "development"
+    },
+    {
+      "seed": 28,
+      "scenario": "ood_noise",
+      "split": "development"
+    },
+    {
+      "seed": 29,
+      "scenario": "standard",
+      "split": "development"
+    },
+    {
+      "seed": 30,
+      "scenario": "weak_association",
+      "split": "development"
+    }
+  ],
+  "test": [
+    {
+      "seed": 1000,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1001,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1002,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1003,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1004,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1005,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1006,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1007,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1008,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1009,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1010,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1011,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1012,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1013,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1014,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1015,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1016,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1017,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1018,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1019,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1020,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1021,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1022,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1023,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1024,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1025,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1026,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1027,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1028,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1029,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1030,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1031,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1032,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1033,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1034,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1035,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1036,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1037,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1038,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1039,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1040,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1041,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1042,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1043,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1044,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1045,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1046,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1047,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1048,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1049,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1050,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1051,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1052,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1053,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1054,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1055,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1056,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1057,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1058,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1059,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1060,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1061,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1062,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1063,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1064,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1065,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1066,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1067,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1068,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1069,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1070,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1071,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1072,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1073,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1074,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1075,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1076,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1077,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1078,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1079,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1080,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1081,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1082,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1083,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1084,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1085,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1086,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1087,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1088,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1089,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1090,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1091,
+      "scenario": "partial_afm",
+      "split": "test"
+    },
+    {
+      "seed": 1092,
+      "scenario": "coord_shift",
+      "split": "test"
+    },
+    {
+      "seed": 1093,
+      "scenario": "multi_scale",
+      "split": "test"
+    },
+    {
+      "seed": 1094,
+      "scenario": "composition_dominant",
+      "split": "test"
+    },
+    {
+      "seed": 1095,
+      "scenario": "ood_noise",
+      "split": "test"
+    },
+    {
+      "seed": 1096,
+      "scenario": "standard",
+      "split": "test"
+    },
+    {
+      "seed": 1097,
+      "scenario": "weak_association",
+      "split": "test"
+    },
+    {
+      "seed": 1098,
+      "scenario": "missing_bsd",
+      "split": "test"
+    },
+    {
+      "seed": 1099,
+      "scenario": "partial_afm",
+      "split": "test"
+    }
+  ],
+  "budget_K": 5,
+  "primary_metric": "top_decile_afm_gradient_coverage_at_K5",
+  "online_reward": "local_afm_relief_on_valid_pixels_only",
+  "protocol_sha256": "dd34c80873fbb76c90ef8ae5224814239b27240fccf7424e65166c8065aed4c0"
+}

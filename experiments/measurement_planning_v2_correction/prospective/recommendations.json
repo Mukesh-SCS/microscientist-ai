@@ -1,0 +1,4157 @@
+[
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.4226221793875955,
+      "bsd_sum": 0.10851036139380062,
+      "se_contrast": 0.1363674241226063,
+      "se_gradient": 0.10946569744766727,
+      "se_texture": 0.08750626796324142
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B0_random:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.3041380310059,
+      "stage_y_um": -253.46147217559815
+    },
+    "window": {
+      "c0": 672,
+      "c1": 722,
+      "center_yx": [
+        65,
+        697
+      ],
+      "r0": 40,
+      "r1": 90,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.48449147715090396,
+      "bsd_sum": 0.01460732551238732,
+      "se_contrast": 0.14685185736738743,
+      "se_gradient": 0.009914253409333013,
+      "se_texture": 0.04272352423853489
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B0_random:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 523.7074278564453,
+      "stage_y_um": -249.5040986251831
+    },
+    "window": {
+      "c0": 220,
+      "c1": 270,
+      "center_yx": [
+        207,
+        245
+      ],
+      "r0": 182,
+      "r1": 232,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.2712012744597602,
+      "bsd_sum": 0.30199305057893594,
+      "se_contrast": 0.4324784648898793,
+      "se_gradient": 0.06437438995654321,
+      "se_texture": 0.2572012231925542
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "brass_eval:B0_random:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 529.0025051422119,
+      "stage_y_um": -242.2582033920288
+    },
+    "window": {
+      "c0": 410,
+      "c1": 460,
+      "center_yx": [
+        467,
+        435
+      ],
+      "r0": 442,
+      "r1": 492,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.13327777742691993,
+      "bsd_sum": 0.11191726284849833,
+      "se_contrast": 0.24453809218154335,
+      "se_gradient": 0.37619217696722207,
+      "se_texture": 0.29669716692897924
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B0_random:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 519.8336607894897,
+      "stage_y_um": -239.49918943786622
+    },
+    "window": {
+      "c0": 81,
+      "c1": 131,
+      "center_yx": [
+        566,
+        106
+      ],
+      "r0": 541,
+      "r1": 591,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.279914658381686,
+      "bsd_sum": 0.09325619641472632,
+      "se_contrast": 0.04035596968845148,
+      "se_gradient": 0.17442160350559271,
+      "se_texture": 0.08462061257392725
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B0_random:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 534.5205330505371,
+      "stage_y_um": -247.10737943267821
+    },
+    "window": {
+      "c0": 608,
+      "c1": 658,
+      "center_yx": [
+        293,
+        633
+      ],
+      "r0": 268,
+      "r1": 318,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.042464224036164615,
+      "se_contrast": 0.4398604354598473,
+      "se_gradient": 0.852917954095628,
+      "se_texture": 0.9840812444525979
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B1_se_contrast:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.8648074188233,
+      "stage_y_um": -247.10737943267821
+    },
+    "window": {
+      "c0": 118,
+      "c1": 168,
+      "center_yx": [
+        293,
+        143
+      ],
+      "r0": 268,
+      "r1": 318,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.4448078596008249,
+      "bsd_sum": 0.999469321194196,
+      "se_contrast": 0.47531836493042223,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B1_se_contrast:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.523825881958,
+      "stage_y_um": -239.55492709350585
+    },
+    "window": {
+      "c0": 34,
+      "c1": 84,
+      "center_yx": [
+        564,
+        59
+      ],
+      "r0": 539,
+      "r1": 589,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.4856945400127833,
+      "bsd_sum": 0.032568605271936855,
+      "se_contrast": 0.0,
+      "se_gradient": 0.690717923901448,
+      "se_texture": 0.5639657232768999
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B1_se_contrast:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 522.9271006774902,
+      "stage_y_um": -254.57622528839113
+    },
+    "window": {
+      "c0": 192,
+      "c1": 242,
+      "center_yx": [
+        25,
+        217
+      ],
+      "r0": 0,
+      "r1": 50,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 1.0,
+      "se_contrast": 1.0,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B1_se_contrast:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.3598756866455,
+      "stage_y_um": -252.73688265228273
+    },
+    "window": {
+      "c0": 674,
+      "c1": 724,
+      "center_yx": [
+        91,
+        699
+      ],
+      "r0": 66,
+      "r1": 116,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.26545772384043714,
+      "bsd_sum": 0.48256681637670495,
+      "se_contrast": 0.11550035696649538,
+      "se_gradient": 0.3162489807971036,
+      "se_texture": 0.25296360909559945
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B1_se_contrast:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 519.7779231338501,
+      "stage_y_um": -243.59590712738037
+    },
+    "window": {
+      "c0": 79,
+      "c1": 129,
+      "center_yx": [
+        419,
+        104
+      ],
+      "r0": 394,
+      "r1": 444,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.3967702518007547,
+      "se_contrast": 0.7333824486083523,
+      "se_gradient": 0.8828103845277929,
+      "se_texture": 0.8664252399204706
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B2_se_gradient:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.8648074188233,
+      "stage_y_um": -247.13524826049806
+    },
+    "window": {
+      "c0": 118,
+      "c1": 168,
+      "center_yx": [
+        292,
+        143
+      ],
+      "r0": 267,
+      "r1": 317,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.44834645610891005,
+      "bsd_sum": 0.24018241975124438,
+      "se_contrast": 0.40337578882864156,
+      "se_gradient": 0.566794618914446,
+      "se_texture": 0.4011318897151218
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B2_se_gradient:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 519.8893984451294,
+      "stage_y_um": -243.20574353790283
+    },
+    "window": {
+      "c0": 83,
+      "c1": 133,
+      "center_yx": [
+        433,
+        108
+      ],
+      "r0": 408,
+      "r1": 458,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.17122447726665815,
+      "bsd_sum": 1.0,
+      "se_contrast": 0.6508695936211621,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B2_se_gradient:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.5516947097778,
+      "stage_y_um": -239.66640240478517
+    },
+    "window": {
+      "c0": 35,
+      "c1": 85,
+      "center_yx": [
+        560,
+        60
+      ],
+      "r0": 535,
+      "r1": 585,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5281769806445002,
+      "bsd_sum": 0.07603282846962905,
+      "se_contrast": 0.4433054515766917,
+      "se_gradient": 0.15150744788782794,
+      "se_texture": 0.2744326352873999
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B2_se_gradient:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 521.5057904586791,
+      "stage_y_um": -251.51065422821046
+    },
+    "window": {
+      "c0": 141,
+      "c1": 191,
+      "center_yx": [
+        135,
+        166
+      ],
+      "r0": 110,
+      "r1": 160,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.6630089419432542,
+      "se_contrast": 0.800954947310075,
+      "se_gradient": 0.08595165469448236,
+      "se_texture": 0.06808101076911575
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B2_se_gradient:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.4156133422852,
+      "stage_y_um": -253.15491506958008
+    },
+    "window": {
+      "c0": 676,
+      "c1": 726,
+      "center_yx": [
+        76,
+        701
+      ],
+      "r0": 51,
+      "r1": 101,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.9484987323879814,
+      "bsd_sum": 0.6172241113090764,
+      "se_contrast": 0.23741364548836155,
+      "se_gradient": 0.6040784417418681,
+      "se_texture": 0.7066948831958643
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B3_se_texture:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.8369385910034,
+      "stage_y_um": -247.05164177703858
+    },
+    "window": {
+      "c0": 117,
+      "c1": 167,
+      "center_yx": [
+        295,
+        142
+      ],
+      "r0": 270,
+      "r1": 320,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.6822919894828897,
+      "bsd_sum": 1.0,
+      "se_contrast": 0.7407272057650036,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B3_se_texture:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.5516947097778,
+      "stage_y_um": -239.694271232605
+    },
+    "window": {
+      "c0": 35,
+      "c1": 85,
+      "center_yx": [
+        559,
+        60
+      ],
+      "r0": 534,
+      "r1": 584,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.06703180531326372,
+      "bsd_sum": 0.015029745496452078,
+      "se_contrast": 0.7012430395338315,
+      "se_gradient": 0.29951245190501813,
+      "se_texture": 0.6890333876110917
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "brass_eval:B3_se_texture:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 522.5648059158325,
+      "stage_y_um": -254.54835646057128
+    },
+    "window": {
+      "c0": 179,
+      "c1": 229,
+      "center_yx": [
+        26,
+        204
+      ],
+      "r0": 1,
+      "r1": 51,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.44834645610891005,
+      "bsd_sum": 0.24018241975124438,
+      "se_contrast": 0.40337578882864156,
+      "se_gradient": 0.566794618914446,
+      "se_texture": 0.4011318897151218
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B3_se_texture:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 519.8893984451294,
+      "stage_y_um": -243.20574353790283
+    },
+    "window": {
+      "c0": 83,
+      "c1": 133,
+      "center_yx": [
+        433,
+        108
+      ],
+      "r0": 408,
+      "r1": 458,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.07985620627922886,
+      "bsd_sum": 1.0,
+      "se_contrast": 0.6101065218600569,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B3_se_texture:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 538.2270871505738,
+      "stage_y_um": -252.95983327484132
+    },
+    "window": {
+      "c0": 741,
+      "c1": 791,
+      "center_yx": [
+        83,
+        766
+      ],
+      "r0": 58,
+      "r1": 108,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.48083808373339026,
+      "se_contrast": 0.10159350437039075,
+      "se_gradient": 0.5708508401667518,
+      "se_texture": 0.795519746501606
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B4_bsd_sum:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.8648074188233,
+      "stage_y_um": -247.05164177703858
+    },
+    "window": {
+      "c0": 118,
+      "c1": 168,
+      "center_yx": [
+        295,
+        143
+      ],
+      "r0": 270,
+      "r1": 320,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 1.0,
+      "se_contrast": 0.5174964579053163,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B4_bsd_sum:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.4156133422852,
+      "stage_y_um": -252.9319644470215
+    },
+    "window": {
+      "c0": 676,
+      "c1": 726,
+      "center_yx": [
+        84,
+        701
+      ],
+      "r0": 59,
+      "r1": 109,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.6030942771219063,
+      "bsd_sum": 0.3814511269435199,
+      "se_contrast": 0.24964387638916005,
+      "se_gradient": 0.40344376336557886,
+      "se_texture": 0.18994347522847976
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B4_bsd_sum:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.4123505706787,
+      "stage_y_um": -241.14345027923585
+    },
+    "window": {
+      "c0": 30,
+      "c1": 80,
+      "center_yx": [
+        507,
+        55
+      ],
+      "r0": 482,
+      "r1": 532,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5829409313005921,
+      "bsd_sum": 0.022278031037114877,
+      "se_contrast": 0.3593166712583562,
+      "se_gradient": 0.14153155532419437,
+      "se_texture": 0.15199454691605316
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B4_bsd_sum:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 522.2582488098144,
+      "stage_y_um": -254.57622528839113
+    },
+    "window": {
+      "c0": 168,
+      "c1": 218,
+      "center_yx": [
+        25,
+        193
+      ],
+      "r0": 0,
+      "r1": 50,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.27264697790101333,
+      "bsd_sum": 0.03226960446673508,
+      "se_contrast": 0.28459251274058145,
+      "se_gradient": 0.5486495745564471,
+      "se_texture": 0.24072533540192617
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B4_bsd_sum:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 529.2254557647705,
+      "stage_y_um": -254.24179935455322
+    },
+    "window": {
+      "c0": 418,
+      "c1": 468,
+      "center_yx": [
+        37,
+        443
+      ],
+      "r0": 12,
+      "r1": 62,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.8671191721826237,
+      "bsd_sum": 1.0,
+      "se_contrast": 1.0,
+      "se_gradient": 0.7924575033397157,
+      "se_texture": 0.4605016524154503
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "brass_eval:B5_bsd_diffmag:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.6418567962646,
+      "stage_y_um": -247.58114950561523
+    },
+    "window": {
+      "c0": 110,
+      "c1": 160,
+      "center_yx": [
+        276,
+        135
+      ],
+      "r0": 251,
+      "r1": 301,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.21348966701043193,
+      "bsd_sum": 0.29202320932892756,
+      "se_contrast": 0.34811658145749086,
+      "se_gradient": 0.2666399314673172,
+      "se_texture": 0.10517960227798122
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "brass_eval:B5_bsd_diffmag:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.0254497528076,
+      "stage_y_um": -253.21065272521975
+    },
+    "window": {
+      "c0": 662,
+      "c1": 712,
+      "center_yx": [
+        74,
+        687
+      ],
+      "r0": 49,
+      "r1": 99,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.1683654225163128,
+      "bsd_sum": 0.29898975141949463,
+      "se_contrast": 0.18607257217899179,
+      "se_gradient": 0.5517423094246372,
+      "se_texture": 0.51364098151468
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B5_bsd_diffmag:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.2730064315796,
+      "stage_y_um": -242.42541635894776
+    },
+    "window": {
+      "c0": 25,
+      "c1": 75,
+      "center_yx": [
+        461,
+        50
+      ],
+      "r0": 436,
+      "r1": 486,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.32813075791522506,
+      "bsd_sum": 0.06224164958489705,
+      "se_contrast": 0.030417550313594967,
+      "se_gradient": 0.05798789878411313,
+      "se_texture": 0.1221557893398334
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B5_bsd_diffmag:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 524.9893939361572,
+      "stage_y_um": -245.43524976348877
+    },
+    "window": {
+      "c0": 266,
+      "c1": 316,
+      "center_yx": [
+        353,
+        291
+      ],
+      "r0": 328,
+      "r1": 378,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.49164179055044105,
+      "bsd_sum": 0.0938913219775555,
+      "se_contrast": 0.14852920316305498,
+      "se_gradient": 0.7245749717625518,
+      "se_texture": 0.31280978468177284
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:B5_bsd_diffmag:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 525.4074263534546,
+      "stage_y_um": -240.11230364990234
+    },
+    "window": {
+      "c0": 281,
+      "c1": 331,
+      "center_yx": [
+        544,
+        306
+      ],
+      "r0": 519,
+      "r1": 569,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.8671191721826237,
+      "bsd_sum": 1.0,
+      "se_contrast": 1.0,
+      "se_gradient": 0.7924575033397157,
+      "se_texture": 0.4605016524154503
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "brass_eval:M1_quadrant_evidence:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.6418567962646,
+      "stage_y_um": -247.58114950561523
+    },
+    "window": {
+      "c0": 110,
+      "c1": 160,
+      "center_yx": [
+        276,
+        135
+      ],
+      "r0": 251,
+      "r1": 301,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.21348966701043193,
+      "bsd_sum": 0.29202320932892756,
+      "se_contrast": 0.34811658145749086,
+      "se_gradient": 0.2666399314673172,
+      "se_texture": 0.10517960227798122
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "brass_eval:M1_quadrant_evidence:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.0254497528076,
+      "stage_y_um": -253.21065272521975
+    },
+    "window": {
+      "c0": 662,
+      "c1": 712,
+      "center_yx": [
+        74,
+        687
+      ],
+      "r0": 49,
+      "r1": 99,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.1683654225163128,
+      "bsd_sum": 0.29898975141949463,
+      "se_contrast": 0.18607257217899179,
+      "se_gradient": 0.5517423094246372,
+      "se_texture": 0.51364098151468
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M1_quadrant_evidence:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.2730064315796,
+      "stage_y_um": -242.42541635894776
+    },
+    "window": {
+      "c0": 25,
+      "c1": 75,
+      "center_yx": [
+        461,
+        50
+      ],
+      "r0": 436,
+      "r1": 486,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.32813075791522506,
+      "bsd_sum": 0.06224164958489705,
+      "se_contrast": 0.030417550313594967,
+      "se_gradient": 0.05798789878411313,
+      "se_texture": 0.1221557893398334
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M1_quadrant_evidence:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 524.9893939361572,
+      "stage_y_um": -245.43524976348877
+    },
+    "window": {
+      "c0": 266,
+      "c1": 316,
+      "center_yx": [
+        353,
+        291
+      ],
+      "r0": 328,
+      "r1": 378,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.49164179055044105,
+      "bsd_sum": 0.0938913219775555,
+      "se_contrast": 0.14852920316305498,
+      "se_gradient": 0.7245749717625518,
+      "se_texture": 0.31280978468177284
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M1_quadrant_evidence:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 525.4074263534546,
+      "stage_y_um": -240.11230364990234
+    },
+    "window": {
+      "c0": 281,
+      "c1": 331,
+      "center_yx": [
+        544,
+        306
+      ],
+      "r0": 519,
+      "r1": 569,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.3967702518007547,
+      "se_contrast": 0.7333824486083523,
+      "se_gradient": 0.8828103845277929,
+      "se_texture": 0.8664252399204706
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M2_reliability_fusion:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 520.8648074188233,
+      "stage_y_um": -247.13524826049806
+    },
+    "window": {
+      "c0": 118,
+      "c1": 168,
+      "center_yx": [
+        292,
+        143
+      ],
+      "r0": 267,
+      "r1": 317,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 1.0,
+      "se_contrast": 1.0,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M2_reliability_fusion:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 536.4156133422852,
+      "stage_y_um": -252.90409561920166
+    },
+    "window": {
+      "c0": 676,
+      "c1": 726,
+      "center_yx": [
+        85,
+        701
+      ],
+      "r0": 60,
+      "r1": 110,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5776969694248645,
+      "bsd_sum": 0.38377011650023973,
+      "se_contrast": 0.38864922442082744,
+      "se_gradient": 1.0,
+      "se_texture": 1.0
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M2_reliability_fusion:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 518.6074323654175,
+      "stage_y_um": -239.6106647491455
+    },
+    "window": {
+      "c0": 37,
+      "c1": 87,
+      "center_yx": [
+        562,
+        62
+      ],
+      "r0": 537,
+      "r1": 587,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.48399270060738697,
+      "bsd_sum": 0.1888938947849421,
+      "se_contrast": 0.22430897044340056,
+      "se_gradient": 0.6354584479457891,
+      "se_texture": 0.47157299937293
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M2_reliability_fusion:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 522.8992318496704,
+      "stage_y_um": -254.57622528839113
+    },
+    "window": {
+      "c0": 191,
+      "c1": 241,
+      "center_yx": [
+        25,
+        216
+      ],
+      "r0": 0,
+      "r1": 50,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.3357423443066292,
+      "bsd_sum": 0.23783865617363567,
+      "se_contrast": 0.1923473918540391,
+      "se_gradient": 0.6167843265279771,
+      "se_texture": 0.6238750938175326
+    },
+    "field": "brass_eval",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "brass_eval:M2_reliability_fusion:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 519.8336607894897,
+      "stage_y_um": -243.6237759552002
+    },
+    "window": {
+      "c0": 81,
+      "c1": 131,
+      "center_yx": [
+        418,
+        106
+      ],
+      "r0": 393,
+      "r1": 443,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.28577894911742,
+      "bsd_sum": 0.5065679696130603,
+      "se_contrast": 0.2640795318103787,
+      "se_gradient": 0.1668892831862808,
+      "se_texture": 0.39451730634566506
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B0_random:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -507.5799789237976,
+      "stage_y_um": -49.29998952150345
+    },
+    "window": {
+      "c0": 650,
+      "c1": 700,
+      "center_yx": [
+        737,
+        675
+      ],
+      "r0": 712,
+      "r1": 762,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.539118010766901,
+      "bsd_sum": 0.009997851448872884,
+      "se_contrast": 0.06766780715740457,
+      "se_gradient": 0.5199635556924209,
+      "se_texture": 0.34202224234149636
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B0_random:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -524.9399789237976,
+      "stage_y_um": -66.33998952150344
+    },
+    "window": {
+      "c0": 216,
+      "c1": 266,
+      "center_yx": [
+        311,
+        241
+      ],
+      "r0": 286,
+      "r1": 336,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.009640961572153614,
+      "bsd_sum": 0.05596252355413572,
+      "se_contrast": 0.19251495980066846,
+      "se_gradient": 0.12635103194785657,
+      "se_texture": 0.3505241522673964
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B0_random:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -504.1799789237976,
+      "stage_y_um": -66.65998952150345
+    },
+    "window": {
+      "c0": 735,
+      "c1": 785,
+      "center_yx": [
+        303,
+        760
+      ],
+      "r0": 278,
+      "r1": 328,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.7852785345571379,
+      "bsd_sum": 0.10144248959796706,
+      "se_contrast": 0.13577516417121774,
+      "se_gradient": 0.584059787575519,
+      "se_texture": 0.5345057276753292
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B0_random:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -509.25997892379763,
+      "stage_y_um": -43.61998952150345
+    },
+    "window": {
+      "c0": 608,
+      "c1": 658,
+      "center_yx": [
+        879,
+        633
+      ],
+      "r0": 854,
+      "r1": 904,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.3878467696230331,
+      "bsd_sum": 0.11014653630490248,
+      "se_contrast": 0.11595569680410504,
+      "se_gradient": 0.23240068489946908,
+      "se_texture": 0.2027523745998198
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B0_random:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -510.7799789237976,
+      "stage_y_um": -66.73998952150345
+    },
+    "window": {
+      "c0": 570,
+      "c1": 620,
+      "center_yx": [
+        301,
+        595
+      ],
+      "r0": 276,
+      "r1": 326,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.21795365693864424,
+      "bsd_sum": 0.013863636871674748,
+      "se_contrast": 1.0,
+      "se_gradient": 0.35681707771314025,
+      "se_texture": 0.7983189277628103
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B1_se_contrast:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -498.2199789237976,
+      "stage_y_um": -63.57998952150345
+    },
+    "window": {
+      "c0": 884,
+      "c1": 934,
+      "center_yx": [
+        380,
+        909
+      ],
+      "r0": 355,
+      "r1": 405,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.13087900555056875,
+      "bsd_sum": 0.07059079083275079,
+      "se_contrast": 0.6377601634144328,
+      "se_gradient": 0.5915668419907829,
+      "se_texture": 0.9119991133102511
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B1_se_contrast:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -514.4199789237977,
+      "stage_y_um": -53.33998952150345
+    },
+    "window": {
+      "c0": 479,
+      "c1": 529,
+      "center_yx": [
+        636,
+        504
+      ],
+      "r0": 611,
+      "r1": 661,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.508357031219642,
+      "bsd_sum": 0.028806714320109054,
+      "se_contrast": 0.3758544239113497,
+      "se_gradient": 0.3586747603742993,
+      "se_texture": 0.3560712359310519
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B1_se_contrast:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -507.2199789237976,
+      "stage_y_um": -67.81998952150344
+    },
+    "window": {
+      "c0": 659,
+      "c1": 709,
+      "center_yx": [
+        274,
+        684
+      ],
+      "r0": 249,
+      "r1": 299,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5554860867349984,
+      "bsd_sum": 0.03147529634772415,
+      "se_contrast": 0.4595219364184306,
+      "se_gradient": 0.37080277423804564,
+      "se_texture": 0.3391204984580424
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B1_se_contrast:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -517.3799789237976,
+      "stage_y_um": -70.33998952150344
+    },
+    "window": {
+      "c0": 405,
+      "c1": 455,
+      "center_yx": [
+        211,
+        430
+      ],
+      "r0": 186,
+      "r1": 236,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.2248871028624552,
+      "bsd_sum": 0.01601943644334911,
+      "se_contrast": 0.7322509680578573,
+      "se_gradient": 0.40583237685041323,
+      "se_texture": 0.5318798252449912
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B1_se_contrast:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -520.0199789237976,
+      "stage_y_um": -53.29998952150345
+    },
+    "window": {
+      "c0": 339,
+      "c1": 389,
+      "center_yx": [
+        637,
+        364
+      ],
+      "r0": 612,
+      "r1": 662,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.08314012303716536,
+      "bsd_sum": 0.006465241714189222,
+      "se_contrast": 1.0,
+      "se_gradient": 0.5600734155452509,
+      "se_texture": 1.0
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B2_se_gradient:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -498.4999789237976,
+      "stage_y_um": -63.49998952150345
+    },
+    "window": {
+      "c0": 877,
+      "c1": 927,
+      "center_yx": [
+        382,
+        902
+      ],
+      "r0": 357,
+      "r1": 407,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.12924166224480482,
+      "bsd_sum": 0.05548691535583371,
+      "se_contrast": 0.45183550710310677,
+      "se_gradient": 0.9204321686910685,
+      "se_texture": 0.901945930141271
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B2_se_gradient:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -508.2199789237976,
+      "stage_y_um": -68.01998952150345
+    },
+    "window": {
+      "c0": 634,
+      "c1": 684,
+      "center_yx": [
+        269,
+        659
+      ],
+      "r0": 244,
+      "r1": 294,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.40976520617469825,
+      "bsd_sum": 0.020839143858424114,
+      "se_contrast": 0.3759974415936374,
+      "se_gradient": 0.4885392652124848,
+      "se_texture": 0.4353321115406437
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B2_se_gradient:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -517.3399789237976,
+      "stage_y_um": -70.21998952150345
+    },
+    "window": {
+      "c0": 406,
+      "c1": 456,
+      "center_yx": [
+        214,
+        431
+      ],
+      "r0": 189,
+      "r1": 239,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.27937515968798576,
+      "bsd_sum": 0.03069797412834869,
+      "se_contrast": 0.634856652507297,
+      "se_gradient": 0.5327688280223843,
+      "se_texture": 0.5990141459079441
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B2_se_gradient:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -514.4999789237976,
+      "stage_y_um": -53.25998952150345
+    },
+    "window": {
+      "c0": 477,
+      "c1": 527,
+      "center_yx": [
+        638,
+        502
+      ],
+      "r0": 613,
+      "r1": 663,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5057825184700245,
+      "bsd_sum": 0.019262922708171534,
+      "se_contrast": 1.0,
+      "se_gradient": 0.6342167733740249,
+      "se_texture": 0.4473963090481778
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B2_se_gradient:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -507.9799789237976,
+      "stage_y_um": -75.45998952150345
+    },
+    "window": {
+      "c0": 640,
+      "c1": 690,
+      "center_yx": [
+        83,
+        665
+      ],
+      "r0": 58,
+      "r1": 108,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.30607176134161035,
+      "bsd_sum": 0.024895208433993527,
+      "se_contrast": 0.43754832959123224,
+      "se_gradient": 1.0,
+      "se_texture": 0.546881262210545
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B3_se_texture:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -498.5399789237976,
+      "stage_y_um": -63.25998952150345
+    },
+    "window": {
+      "c0": 876,
+      "c1": 926,
+      "center_yx": [
+        388,
+        901
+      ],
+      "r0": 363,
+      "r1": 413,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.13292977302884276,
+      "bsd_sum": 0.057139268132322854,
+      "se_contrast": 1.0,
+      "se_gradient": 1.0,
+      "se_texture": 0.9943354507718452
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B3_se_texture:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -508.1399789237976,
+      "stage_y_um": -67.97998952150346
+    },
+    "window": {
+      "c0": 636,
+      "c1": 686,
+      "center_yx": [
+        270,
+        661
+      ],
+      "r0": 245,
+      "r1": 295,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.4082610831167823,
+      "bsd_sum": 0.0004321774796551732,
+      "se_contrast": 0.7824570122219834,
+      "se_gradient": 0.452675796208921,
+      "se_texture": 0.42260605519755406
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B3_se_texture:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -514.5399789237977,
+      "stage_y_um": -53.099989521503446
+    },
+    "window": {
+      "c0": 476,
+      "c1": 526,
+      "center_yx": [
+        642,
+        501
+      ],
+      "r0": 617,
+      "r1": 667,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.43531705076629645,
+      "bsd_sum": 0.05587566868715015,
+      "se_contrast": 0.06446155683977219,
+      "se_gradient": 0.25759290844207244,
+      "se_texture": 0.4446988241835774
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B3_se_texture:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -518.2999789237977,
+      "stage_y_um": -70.25998952150344
+    },
+    "window": {
+      "c0": 382,
+      "c1": 432,
+      "center_yx": [
+        213,
+        407
+      ],
+      "r0": 188,
+      "r1": 238,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.3898346087262813,
+      "bsd_sum": 0.08758567022627897,
+      "se_contrast": 0.02443131543984311,
+      "se_gradient": 0.32842828971787513,
+      "se_texture": 0.46413708483065375
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B3_se_texture:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -503.2199789237976,
+      "stage_y_um": -77.77998952150345
+    },
+    "window": {
+      "c0": 759,
+      "c1": 809,
+      "center_yx": [
+        25,
+        784
+      ],
+      "r0": 0,
+      "r1": 50,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.15861183853432717,
+      "bsd_sum": 0.09137506797266268,
+      "se_contrast": 0.06046244889694021,
+      "se_gradient": 0.23963250674761125,
+      "se_texture": 0.689525747326454
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B4_bsd_sum:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -529.6599789237976,
+      "stage_y_um": -67.33998952150344
+    },
+    "window": {
+      "c0": 98,
+      "c1": 148,
+      "center_yx": [
+        286,
+        123
+      ],
+      "r0": 261,
+      "r1": 311,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.4746793778874326,
+      "bsd_sum": 0.8210147409767308,
+      "se_contrast": 0.07636234763261096,
+      "se_gradient": 0.3785762338833628,
+      "se_texture": 0.5823301327470715
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B4_bsd_sum:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -504.0199789237976,
+      "stage_y_um": -54.57998952150345
+    },
+    "window": {
+      "c0": 739,
+      "c1": 789,
+      "center_yx": [
+        605,
+        764
+      ],
+      "r0": 580,
+      "r1": 630,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5731616373010741,
+      "bsd_sum": 0.8476278149774921,
+      "se_contrast": 0.021596687543977443,
+      "se_gradient": 0.1682962216479614,
+      "se_texture": 0.5263985740354201
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B4_bsd_sum:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -526.0999789237976,
+      "stage_y_um": -44.499989521503444
+    },
+    "window": {
+      "c0": 187,
+      "c1": 237,
+      "center_yx": [
+        857,
+        212
+      ],
+      "r0": 832,
+      "r1": 882,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.49401148883291285,
+      "bsd_sum": 0.5983773123913941,
+      "se_contrast": 0.4093925988424457,
+      "se_gradient": 0.3717026315489199,
+      "se_texture": 0.26580513648007004
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B4_bsd_sum:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -499.5799789237976,
+      "stage_y_um": -64.05998952150345
+    },
+    "window": {
+      "c0": 850,
+      "c1": 900,
+      "center_yx": [
+        368,
+        875
+      ],
+      "r0": 343,
+      "r1": 393,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.12690906744444005,
+      "bsd_sum": 0.3327959295155163,
+      "se_contrast": 0.027962158056387795,
+      "se_gradient": 0.17019285939253861,
+      "se_texture": 0.6460422186872746
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B4_bsd_sum",
+    "potential_scientific_explanation": "Ambiguous between compositional and topographic hypotheses.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Survey metadata or channel agreement insufficient to prefer AFM vs EDS.",
+    "recommended_measurement": "verification",
+    "region_id": "polymer_fine:B4_bsd_sum:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -533.5799789237976,
+      "stage_y_um": -48.37998952150345
+    },
+    "window": {
+      "c0": 0,
+      "c1": 50,
+      "center_yx": [
+        760,
+        25
+      ],
+      "r0": 735,
+      "r1": 785,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.15948771978819912,
+      "bsd_sum": 0.06911589189330634,
+      "se_contrast": 0.26794207644219026,
+      "se_gradient": 0.22197590517666224,
+      "se_texture": 0.2771300386109235
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:B5_bsd_diffmag:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -509.69997892379763,
+      "stage_y_um": -66.33998952150344
+    },
+    "window": {
+      "c0": 597,
+      "c1": 647,
+      "center_yx": [
+        311,
+        622
+      ],
+      "r0": 286,
+      "r1": 336,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.5758001704975271,
+      "se_contrast": 0.014831922399970214,
+      "se_gradient": 0.305747311306167,
+      "se_texture": 0.48847577946566356
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B5_bsd_diffmag:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -531.0999789237976,
+      "stage_y_um": -44.25998952150345
+    },
+    "window": {
+      "c0": 62,
+      "c1": 112,
+      "center_yx": [
+        863,
+        87
+      ],
+      "r0": 838,
+      "r1": 888,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.28428525496118456,
+      "bsd_sum": 0.046470795856836396,
+      "se_contrast": 0.11773768086469773,
+      "se_gradient": 0.37035767493693234,
+      "se_texture": 0.6499380178890528
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B5_bsd_diffmag:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -533.5799789237976,
+      "stage_y_um": -49.93998952150345
+    },
+    "window": {
+      "c0": 0,
+      "c1": 50,
+      "center_yx": [
+        721,
+        25
+      ],
+      "r0": 696,
+      "r1": 746,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5876059246070882,
+      "bsd_sum": 0.3404432116753994,
+      "se_contrast": 0.11493303913685411,
+      "se_gradient": 0.11024164676786785,
+      "se_texture": 0.31152128615330255
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B5_bsd_diffmag:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -506.6599789237976,
+      "stage_y_um": -48.93998952150345
+    },
+    "window": {
+      "c0": 673,
+      "c1": 723,
+      "center_yx": [
+        746,
+        698
+      ],
+      "r0": 721,
+      "r1": 771,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.3478866998880351,
+      "bsd_sum": 0.15613887792026465,
+      "se_contrast": 0.03051260237524705,
+      "se_gradient": 0.06176262467070113,
+      "se_texture": 0.09773999741895859
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B5_bsd_diffmag",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:B5_bsd_diffmag:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -498.0599789237976,
+      "stage_y_um": -67.49998952150345
+    },
+    "window": {
+      "c0": 888,
+      "c1": 938,
+      "center_yx": [
+        282,
+        913
+      ],
+      "r0": 257,
+      "r1": 307,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.15948771978819912,
+      "bsd_sum": 0.06911589189330634,
+      "se_contrast": 0.26794207644219026,
+      "se_gradient": 0.22197590517666224,
+      "se_texture": 0.2771300386109235
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:M1_quadrant_evidence:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -509.69997892379763,
+      "stage_y_um": -66.33998952150344
+    },
+    "window": {
+      "c0": 597,
+      "c1": 647,
+      "center_yx": [
+        311,
+        622
+      ],
+      "r0": 286,
+      "r1": 336,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 1.0,
+      "bsd_sum": 0.5758001704975271,
+      "se_contrast": 0.014831922399970214,
+      "se_gradient": 0.305747311306167,
+      "se_texture": 0.48847577946566356
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:M1_quadrant_evidence:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -531.0999789237976,
+      "stage_y_um": -44.25998952150345
+    },
+    "window": {
+      "c0": 62,
+      "c1": 112,
+      "center_yx": [
+        863,
+        87
+      ],
+      "r0": 838,
+      "r1": 888,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.28428525496118456,
+      "bsd_sum": 0.046470795856836396,
+      "se_contrast": 0.11773768086469773,
+      "se_gradient": 0.37035767493693234,
+      "se_texture": 0.6499380178890528
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:M1_quadrant_evidence:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -533.5799789237976,
+      "stage_y_um": -49.93998952150345
+    },
+    "window": {
+      "c0": 0,
+      "c1": 50,
+      "center_yx": [
+        721,
+        25
+      ],
+      "r0": 696,
+      "r1": 746,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.5876059246070882,
+      "bsd_sum": 0.3404432116753994,
+      "se_contrast": 0.11493303913685411,
+      "se_gradient": 0.11024164676786785,
+      "se_texture": 0.31152128615330255
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:M1_quadrant_evidence:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -506.6599789237976,
+      "stage_y_um": -48.93998952150345
+    },
+    "window": {
+      "c0": 673,
+      "c1": 723,
+      "center_yx": [
+        746,
+        698
+      ],
+      "r0": 721,
+      "r1": 771,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.3478866998880351,
+      "bsd_sum": 0.15613887792026465,
+      "se_contrast": 0.03051260237524705,
+      "se_gradient": 0.06176262467070113,
+      "se_texture": 0.09773999741895859
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M1_quadrant_evidence",
+    "potential_scientific_explanation": "Potential surface-relief or topographic slope contrast (uncalibrated detector proxy).",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated orientation-invariant BSD detector-difference magnitude relative to SE evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:M1_quadrant_evidence:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -498.0599789237976,
+      "stage_y_um": -67.49998952150345
+    },
+    "window": {
+      "c0": 888,
+      "c1": 938,
+      "center_yx": [
+        282,
+        913
+      ],
+      "r0": 257,
+      "r1": 307,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.13502375413360782,
+      "bsd_sum": 0.48309625171615456,
+      "se_contrast": 0.7270256039550704,
+      "se_gradient": 0.6183379972273222,
+      "se_texture": 0.8930980267855403
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:M2_reliability_fusion:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -499.3799789237976,
+      "stage_y_um": -64.05998952150345
+    },
+    "window": {
+      "c0": 855,
+      "c1": 905,
+      "center_yx": [
+        368,
+        880
+      ],
+      "r0": 343,
+      "r1": 393,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.26582076354070566,
+      "bsd_sum": 0.0046433992422459285,
+      "se_contrast": 0.5094676537172581,
+      "se_gradient": 0.11250669337236355,
+      "se_texture": 0.19343237872541527
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:M2_reliability_fusion:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -533.5799789237976,
+      "stage_y_um": -49.69998952150345
+    },
+    "window": {
+      "c0": 0,
+      "c1": 50,
+      "center_yx": [
+        727,
+        25
+      ],
+      "r0": 702,
+      "r1": 752,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.463659713444097,
+      "bsd_sum": 0.061189397857168516,
+      "se_contrast": 0.5675653691076284,
+      "se_gradient": 0.459463234124928,
+      "se_texture": 0.8449695035322871
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "polymer_fine:M2_reliability_fusion:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -531.2999789237977,
+      "stage_y_um": -44.65998952150345
+    },
+    "window": {
+      "c0": 57,
+      "c1": 107,
+      "center_yx": [
+        853,
+        82
+      ],
+      "r0": 828,
+      "r1": 878,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.3218959454837024,
+      "bsd_sum": 0.004915546629420685,
+      "se_contrast": 0.5112261409500175,
+      "se_gradient": 0.6962974300172229,
+      "se_texture": 0.5428838316846234
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:M2_reliability_fusion:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -506.81997892379763,
+      "stage_y_um": -67.53998952150344
+    },
+    "window": {
+      "c0": 669,
+      "c1": 719,
+      "center_yx": [
+        281,
+        694
+      ],
+      "r0": 256,
+      "r1": 306,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "evidence_values": {
+      "bsd_diffmag": 0.23901939026636276,
+      "bsd_sum": 0.11080893247054927,
+      "se_contrast": 0.2011490496285077,
+      "se_gradient": 0.7104320020259924,
+      "se_texture": 0.5625832407380267
+    },
+    "field": "polymer_fine",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "polymer_fine:M2_reliability_fusion:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -529.6199789237976,
+      "stage_y_um": -67.21998952150345
+    },
+    "window": {
+      "c0": 99,
+      "c1": 149,
+      "center_yx": [
+        289,
+        124
+      ],
+      "r0": 264,
+      "r1": 314,
+      "side_px": 50
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.13521139215936226,
+      "se_gradient": 0.10808199714852086,
+      "se_texture": 0.04507378200025917
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B0_random:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 9.799840259253976,
+      "stage_y_um": -23.961313184499744
+    },
+    "window": {
+      "c0": 2870,
+      "c1": 3070,
+      "center_yx": [
+        2856,
+        2970
+      ],
+      "r0": 2756,
+      "r1": 2956,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.28310156106741485,
+      "se_gradient": 0.3708265367258062,
+      "se_texture": 0.127358018622838
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "wire_60um:B0_random:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -10.36015974074602,
+      "stage_y_um": -30.486313184499743
+    },
+    "window": {
+      "c0": 1526,
+      "c1": 1726,
+      "center_yx": [
+        2421,
+        1626
+      ],
+      "r0": 2321,
+      "r1": 2521,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.5805875148041989,
+      "se_gradient": 0.2383765703351002,
+      "se_texture": 0.043193451852097636
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B0_random:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 2.7948402592539807,
+      "stage_y_um": -32.31631318449974
+    },
+    "window": {
+      "c0": 2403,
+      "c1": 2603,
+      "center_yx": [
+        2299,
+        2503
+      ],
+      "r0": 2199,
+      "r1": 2399,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.28699427502974606,
+      "se_gradient": 0.23366245117702164,
+      "se_texture": 0.04993862081665472
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B0_random:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -8.995159740746022,
+      "stage_y_um": -57.98131318449974
+    },
+    "window": {
+      "c0": 1617,
+      "c1": 1817,
+      "center_yx": [
+        588,
+        1717
+      ],
+      "r0": 488,
+      "r1": 688,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.46671669338747934,
+      "se_gradient": 0.3608445516013365,
+      "se_texture": 0.10029601394357904
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B0_random",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B0_random:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -19.885159740746023,
+      "stage_y_um": -57.14131318449974
+    },
+    "window": {
+      "c0": 891,
+      "c1": 1091,
+      "center_yx": [
+        644,
+        991
+      ],
+      "r0": 544,
+      "r1": 744,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.02597765706252934,
+      "se_gradient": 0.15709794474752845,
+      "se_texture": 0.06387427236799528
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Ambiguous between compositional and topographic hypotheses.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Survey metadata or channel agreement insufficient to prefer AFM vs EDS.",
+    "recommended_measurement": "verification",
+    "region_id": "wire_60um:B1_se_contrast:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -22.990159740746023,
+      "stage_y_um": -32.91631318449974
+    },
+    "window": {
+      "c0": 684,
+      "c1": 884,
+      "center_yx": [
+        2259,
+        784
+      ],
+      "r0": 2159,
+      "r1": 2359,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.2220520559526006,
+      "se_gradient": 0.21052935991741822,
+      "se_texture": 0.032377322985008145
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B1_se_contrast:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -33.25015974074602,
+      "stage_y_um": -15.546313184499745
+    },
+    "window": {
+      "c0": 0,
+      "c1": 200,
+      "center_yx": [
+        3417,
+        100
+      ],
+      "r0": 3317,
+      "r1": 3517,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.7375258666827409,
+      "se_gradient": 0.13215160365418285,
+      "se_texture": 0.03502866637977719
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B1_se_contrast:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -10.300159740746022,
+      "stage_y_um": -43.866313184499745
+    },
+    "window": {
+      "c0": 1530,
+      "c1": 1730,
+      "center_yx": [
+        1529,
+        1630
+      ],
+      "r0": 1429,
+      "r1": 1629,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.40912794471292946,
+      "se_gradient": 0.09762146481352026,
+      "se_texture": 0.08803663624172171
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B1_se_contrast:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 6.049840259253976,
+      "stage_y_um": -54.89131318449974
+    },
+    "window": {
+      "c0": 2620,
+      "c1": 2820,
+      "center_yx": [
+        794,
+        2720
+      ],
+      "r0": 694,
+      "r1": 894,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.4277802705945234,
+      "se_gradient": 0.12031406720427627,
+      "se_texture": 0.04820409026271404
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B1_se_contrast",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B1_se_contrast:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 14.044840259253974,
+      "stage_y_um": -46.70131318449974
+    },
+    "window": {
+      "c0": 3153,
+      "c1": 3353,
+      "center_yx": [
+        1340,
+        3253
+      ],
+      "r0": 1240,
+      "r1": 1440,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.38241597966066654,
+      "se_gradient": 0.055257973063709415,
+      "se_texture": 0.1090751042648438
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B2_se_gradient:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 12.70984025925398,
+      "stage_y_um": -46.086313184499744
+    },
+    "window": {
+      "c0": 3064,
+      "c1": 3264,
+      "center_yx": [
+        1381,
+        3164
+      ],
+      "r0": 1281,
+      "r1": 1481,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.14697277049068702,
+      "se_gradient": 0.10396707483752224,
+      "se_texture": 0.04770545051230932
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B2_se_gradient:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -33.25015974074602,
+      "stage_y_um": -17.51131318449974
+    },
+    "window": {
+      "c0": 0,
+      "c1": 200,
+      "center_yx": [
+        3286,
+        100
+      ],
+      "r0": 3186,
+      "r1": 3386,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.22397883683424077,
+      "se_gradient": 0.30711359757234014,
+      "se_texture": 0.09441196887291282
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "wire_60um:B2_se_gradient:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 17.02984025925398,
+      "stage_y_um": -65.30131318449975
+    },
+    "window": {
+      "c0": 3352,
+      "c1": 3552,
+      "center_yx": [
+        100,
+        3452
+      ],
+      "r0": 0,
+      "r1": 200,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.06511601452664771,
+      "se_gradient": 0.2525041518334495,
+      "se_texture": 0.04896155853033122
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "wire_60um:B2_se_gradient:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -20.29015974074602,
+      "stage_y_um": -47.586313184499744
+    },
+    "window": {
+      "c0": 864,
+      "c1": 1064,
+      "center_yx": [
+        1281,
+        964
+      ],
+      "r0": 1181,
+      "r1": 1381,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.35919737621010756,
+      "se_gradient": 0.20932460201527506,
+      "se_texture": 0.0803964107818679
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B2_se_gradient",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B2_se_gradient:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 1.1598402592539756,
+      "stage_y_um": -55.64131318449974
+    },
+    "window": {
+      "c0": 2294,
+      "c1": 2494,
+      "center_yx": [
+        744,
+        2394
+      ],
+      "r0": 644,
+      "r1": 844,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.33320601980412656,
+      "se_gradient": 0.2572734102022812,
+      "se_texture": 0.10373267896956737
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B3_se_texture:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 12.979840259253976,
+      "stage_y_um": -46.65631318449974
+    },
+    "window": {
+      "c0": 3082,
+      "c1": 3282,
+      "center_yx": [
+        1343,
+        3182
+      ],
+      "r0": 1243,
+      "r1": 1443,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.10782838611823407,
+      "se_gradient": 0.18901345496440916,
+      "se_texture": 0.05320139671221449
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Ambiguous between compositional and topographic hypotheses.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Survey metadata or channel agreement insufficient to prefer AFM vs EDS.",
+    "recommended_measurement": "verification",
+    "region_id": "wire_60um:B3_se_texture:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -33.25015974074602,
+      "stage_y_um": -17.541313184499742
+    },
+    "window": {
+      "c0": 0,
+      "c1": 200,
+      "center_yx": [
+        3284,
+        100
+      ],
+      "r0": 3184,
+      "r1": 3384,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.27735345512320386,
+      "se_gradient": 0.15578365744104394,
+      "se_texture": 0.061939862983769675
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B3_se_texture:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 17.089840259253975,
+      "stage_y_um": -65.30131318449975
+    },
+    "window": {
+      "c0": 3356,
+      "c1": 3556,
+      "center_yx": [
+        100,
+        3456
+      ],
+      "r0": 0,
+      "r1": 200,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.09737138265520326,
+      "se_gradient": 0.3247445826373357,
+      "se_texture": 0.11040179463705498
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential edge/relief structure in secondary-electron channel.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE gradient magnitude without stronger BSD magnitude evidence.",
+    "recommended_measurement": "AFM",
+    "region_id": "wire_60um:B3_se_texture:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -21.02515974074602,
+      "stage_y_um": -53.91631318449974
+    },
+    "window": {
+      "c0": 815,
+      "c1": 1015,
+      "center_yx": [
+        859,
+        915
+      ],
+      "r0": 759,
+      "r1": 959,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.9314007384827884,
+      "se_gradient": 0.3040996273453372,
+      "se_texture": 0.12609535826606857
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "B3_se_texture",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:B3_se_texture:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 1.6398402592539796,
+      "stage_y_um": -41.45131318449974
+    },
+    "window": {
+      "c0": 2326,
+      "c1": 2526,
+      "center_yx": [
+        1690,
+        2426
+      ],
+      "r0": 1590,
+      "r1": 1790,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.09830951841395003,
+      "se_gradient": 0.030689523270529557,
+      "se_texture": 0.0409852780094289
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 1,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:M2_reliability_fusion:r1",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -33.25015974074602,
+      "stage_y_um": -16.35631318449974
+    },
+    "window": {
+      "c0": 0,
+      "c1": 200,
+      "center_yx": [
+        3363,
+        100
+      ],
+      "r0": 3263,
+      "r1": 3463,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.5949975119376253,
+      "se_gradient": 0.27811621247187235,
+      "se_texture": 0.12813492144379154
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 2,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:M2_reliability_fusion:r2",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 12.949840259253975,
+      "stage_y_um": -46.086313184499744
+    },
+    "window": {
+      "c0": 3080,
+      "c1": 3280,
+      "center_yx": [
+        1381,
+        3180
+      ],
+      "r0": 1281,
+      "r1": 1481,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.2222732048199809,
+      "se_gradient": 0.19000069291696875,
+      "se_texture": 0.07893225471623697
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 3,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:M2_reliability_fusion:r3",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -9.775159740746023,
+      "stage_y_um": -43.01131318449974
+    },
+    "window": {
+      "c0": 1565,
+      "c1": 1765,
+      "center_yx": [
+        1586,
+        1665
+      ],
+      "r0": 1486,
+      "r1": 1686,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.2620051008900982,
+      "se_gradient": 0.16972215725685807,
+      "se_texture": 0.054589009251487734
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Potential compositional or yield contrast; EDS recommended for investigation only.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 4,
+    "reason": "Elevated SE intensity contrast; compositional contrast is a hypothesis, not confirmed.",
+    "recommended_measurement": "EDS",
+    "region_id": "wire_60um:M2_reliability_fusion:r4",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": 17.104840259253976,
+      "stage_y_um": -65.30131318449975
+    },
+    "window": {
+      "c0": 3357,
+      "c1": 3557,
+      "center_yx": [
+        100,
+        3457
+      ],
+      "r0": 0,
+      "r1": 200,
+      "side_px": 200
+    }
+  },
+  {
+    "available_survey_channels": [
+      "survey_se"
+    ],
+    "evidence_values": {
+      "se_contrast": 0.05113021915013537,
+      "se_gradient": 0.18296572805845343,
+      "se_texture": 0.03388565726540203
+    },
+    "field": "wire_60um",
+    "limitations": "Not calibrated modality accuracy; no AFM/EDS seen at recommendation time; BSD magnitude is not physical slope; placement LIMITED for replay scoring.",
+    "policy": "M2_reliability_fusion",
+    "potential_scientific_explanation": "Ambiguous between compositional and topographic hypotheses.",
+    "provenance": "prospective_survey_only_v1",
+    "rank": 5,
+    "reason": "Survey metadata or channel agreement insufficient to prefer AFM vs EDS.",
+    "recommended_measurement": "verification",
+    "region_id": "wire_60um:M2_reliability_fusion:r5",
+    "reliability_state": "LIMITED",
+    "stage_coordinates_um": {
+      "stage_x_um": -22.93015974074602,
+      "stage_y_um": -32.81131318449974
+    },
+    "window": {
+      "c0": 688,
+      "c1": 888,
+      "center_yx": [
+        2266,
+        788
+      ],
+      "r0": 2166,
+      "r1": 2366,
+      "side_px": 200
+    }
+  }
+]

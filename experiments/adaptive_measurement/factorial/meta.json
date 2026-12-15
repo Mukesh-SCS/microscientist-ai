@@ -1,0 +1,84 @@
+{
+  "n_test_used": 40,
+  "n_test_protocol": 100,
+  "encoder_loaded": true,
+  "bootstrap_B_minus_A": {
+    "mean": 0.0055455132788366,
+    "lo": -0.010460259771379444,
+    "hi": 0.022843422355239947,
+    "n": 40
+  },
+  "aggregate": [
+    {
+      "method": "A_classical_static",
+      "mean": 0.3000895076328567,
+      "median": 0.3034933032588633,
+      "std": 0.07363497761229874,
+      "n": 40
+    },
+    {
+      "method": "B_classical_adaptive",
+      "mean": 0.30563502091169326,
+      "median": 0.30111382361916383,
+      "std": 0.057319982899697045,
+      "n": 40
+    },
+    {
+      "method": "C_learned_static",
+      "mean": 0.07080252320731324,
+      "median": 0.0,
+      "std": 0.103513546085592,
+      "n": 40
+    },
+    {
+      "method": "D_learned_adaptive",
+      "mean": 0.08012094420944663,
+      "median": 0.0024412572474824534,
+      "std": 0.11668221127044608,
+      "n": 40
+    },
+    {
+      "method": "bsd_magnitude",
+      "mean": 0.35405217059684746,
+      "median": 0.3578439259855189,
+      "std": 0.05457440507771564,
+      "n": 35
+    },
+    {
+      "method": "equal_weight_fusion",
+      "mean": 0.3359371389843112,
+      "median": 0.341227125941873,
+      "std": 0.050177784145332305,
+      "n": 35
+    },
+    {
+      "method": "hybrid_classical_learned_adaptive",
+      "mean": 0.24378374241258333,
+      "median": 0.25785779676533416,
+      "std": 0.07781880003283882,
+      "n": 40
+    },
+    {
+      "method": "random",
+      "mean": 0.04636247536905885,
+      "median": 0.04379005187671651,
+      "std": 0.03744195408087549,
+      "n": 40
+    },
+    {
+      "method": "se_intensity",
+      "mean": 0.2917558407451363,
+      "median": 0.3179737564845896,
+      "std": 0.11707655077255841,
+      "n": 40
+    },
+    {
+      "method": "spatial_only_adaptive",
+      "mean": 0.0540905410273478,
+      "median": 0.04790967348184315,
+      "std": 0.04489376137402436,
+      "n": 40
+    }
+  ],
+  "note": "Synthetic factorial; not real-instrument performance. Learned arms skipped if no checkpoint."
+}

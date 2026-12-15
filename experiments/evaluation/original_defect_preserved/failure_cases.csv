@@ -1,0 +1,23 @@
+field,policy,issue,n_zero_overlap_windows,validated_primary,detail
+brass_eval,B0_random,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,B1_se_contrast,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,B2_se_gradient,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,B3_se_texture,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,B4_bsd_sum,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,B5_bsd_diffmag,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,M1_quadrant_evidence,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+brass_eval,M2_reliability_fusion,empty_proxy,0,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,B0_random,OK_NOMINAL_PLACEMENT,1,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,B1_se_contrast,OK_NOMINAL_PLACEMENT,1,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,B2_se_gradient,OK_NOMINAL_PLACEMENT,2,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,B3_se_texture,OK_NOMINAL_PLACEMENT,2,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,B4_bsd_sum,OK_NOMINAL_PLACEMENT,4,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,B5_bsd_diffmag,OK_NOMINAL_PLACEMENT,3,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,M1_quadrant_evidence,OK_NOMINAL_PLACEMENT,3,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+polymer_fine,M2_reliability_fusion,OK_NOMINAL_PLACEMENT,4,NA_LIMITED_PLACEMENT,See baseline_comparison; placement LIMITED
+wire_60um,B4_bsd_sum,missing_quadrants,,BLOCKED,See baseline_comparison; placement LIMITED
+wire_60um,B5_bsd_diffmag,missing_quadrants,,BLOCKED,See baseline_comparison; placement LIMITED
+wire_60um,M1_quadrant_evidence,missing_quadrants,,BLOCKED,See baseline_comparison; placement LIMITED
+brass_eval,geometry_signed,orientation_AMBIGUOUS,,BLOCKED,Directional geometry refused
+brass,EDS_CuZn_proxy,insufficient_development_support,,NA,Quantitative EDS hit rule not frozen; development inclusion support inadequate
+all,placement,LIMITED_nominal_only,,NA_LIMITED_PLACEMENT,No validated quantitative registration for primary metric

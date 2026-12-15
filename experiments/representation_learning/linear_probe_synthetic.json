@@ -1,0 +1,10 @@
+{
+  "model": "ridge_linear_probe",
+  "n_train": 483,
+  "n_test": 484,
+  "rmse": 0.11995778691638558,
+  "corr": 0.9677558477765001,
+  "param_count": 11,
+  "gpu": false,
+  "note": "Synthetic only \u2014 classical features; deep models stopped (see STATUS.json)"
+}

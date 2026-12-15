@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "field_id": "polymer_fine",
+  "label": "EXPLORATORY_PHYSICAL_BUDGET",
+  "mode": "offline_acquisition_replay",
+  "not_live_microscope": true,
+  "budget_k": 5,
+  "steps": [
+    {
+      "step": 1,
+      "proposed": {
+        "cand_id": "polymer_fine:c128_296",
+        "cy": 128,
+        "cx": 296,
+        "r0": 120,
+        "c0": 288,
+        "r1": 137,
+        "c1": 305,
+        "y_um": 15.36,
+        "x_um": 35.519999999999996,
+        "mean": 0.21145702687333207,
+        "std": 1.0,
+        "ucb": 1.711457026873332,
+        "prior_score": 0.21145702687333207
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.012047833763062954,
+      "support_frac": 1.0,
+      "cumulative_observable": 1,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 2,
+      "proposed": {
+        "cand_id": "polymer_fine:c8_8",
+        "cy": 8,
+        "cx": 8,
+        "r0": 0,
+        "c0": 0,
+        "r1": 17,
+        "c1": 17,
+        "y_um": 0.96,
+        "x_um": 0.96,
+        "mean": 0.20486068397263668,
+        "std": 1.0,
+        "ucb": 1.7048606839726368,
+        "prior_score": 0.20520636817209414
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.09153701364994049,
+      "support_frac": 1.0,
+      "cumulative_observable": 2,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 3,
+      "proposed": {
+        "cand_id": "polymer_fine:c8_144",
+        "cy": 8,
+        "cx": 144,
+        "r0": 0,
+        "c0": 136,
+        "r1": 17,
+        "c1": 153,
+        "y_um": 0.96,
+        "x_um": 17.28,
+        "mean": 0.20486068397263668,
+        "std": 1.0,
+        "ucb": 1.7048606839726368,
+        "prior_score": 0.2055577168303961
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.08074099570512772,
+      "support_frac": 1.0,
+      "cumulative_observable": 3,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 4,
+      "proposed": {
+        "cand_id": "polymer_fine:c8_184",
+        "cy": 8,
+        "cx": 184,
+        "r0": 0,
+        "c0": 176,
+        "r1": 17,
+        "c1": 193,
+        "y_um": 0.96,
+        "x_um": 22.08,
+        "mean": 0.20486068397263668,
+        "std": 1.0,
+        "ucb": 1.7048606839726368,
+        "prior_score": 0.2043336862802106
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.08994660526514053,
+      "support_frac": 1.0,
+      "cumulative_observable": 4,
+      "notes": "local AFM relief revealed"
+    },
+    {
+      "step": 5,
+      "proposed": {
+        "cand_id": "polymer_fine:c8_288",
+        "cy": 8,
+        "cx": 288,
+        "r0": 0,
+        "c0": 280,
+        "r1": 17,
+        "c1": 297,
+        "y_um": 0.96,
+        "x_um": 34.56,
+        "mean": 0.20486068397263668,
+        "std": 1.0,
+        "ucb": 1.7048606839726368,
+        "prior_score": 0.20653478090545743
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.05265187844634056,
+      "support_frac": 1.0,
+      "cumulative_observable": 5,
+      "notes": "local AFM relief revealed"
+    }
+  ],
+  "observed_ids": [
+    "polymer_fine:c128_296",
+    "polymer_fine:c8_8",
+    "polymer_fine:c8_144",
+    "polymer_fine:c8_184",
+    "polymer_fine:c8_288"
+  ],
+  "unobservable_ids": []
+}

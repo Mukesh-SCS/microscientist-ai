@@ -1,0 +1,11 @@
+{
+  "base_seed": 20261215,
+  "field_offsets": {
+    "brass_eval": 0,
+    "polymer_fine": 100,
+    "wire_60um": 200
+  },
+  "n_reps": 1000,
+  "note": "Complete deterministic schedule frozen before evaluation references",
+  "seed_for_rep": "SEED + field_offset + rep_index"
+}

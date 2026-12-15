@@ -1,0 +1,49 @@
+[
+  {
+    "label": "random_init",
+    "val_mae": 1.033134615669648,
+    "val_grad_mae": 1.296878419816494,
+    "embed_var_mean": 6.730170891075526e-13,
+    "effective_dim_99": 8.0,
+    "noise_cosine_mean": 1.0,
+    "n": 48,
+    "note": "Reconstruction quality \u2260 scientific discovery; see factorial for utility"
+  },
+  {
+    "label": "masked_ae",
+    "val_mae": 0.742598369717598,
+    "val_grad_mae": 0.6697439594815174,
+    "embed_var_mean": 0.2751913070678711,
+    "effective_dim_99": 9.0,
+    "noise_cosine_mean": 0.9999976698309183,
+    "n": 48,
+    "note": "Reconstruction quality \u2260 scientific discovery; see factorial for utility"
+  },
+  {
+    "label": "standard_ae",
+    "val_mae": 1.0350174270570278,
+    "val_grad_mae": 1.1678747547169526,
+    "embed_var_mean": 0.581372857093811,
+    "effective_dim_99": 2.0,
+    "noise_cosine_mean": 0.999999638646841,
+    "n": 48,
+    "note": "Reconstruction quality \u2260 scientific discovery; see factorial for utility"
+  },
+  {
+    "label": "mae_se_only",
+    "val_mae": 1.0256443197528522,
+    "val_grad_mae": 1.2887274747093518,
+    "embed_var_mean": 2.6488572620053663e-12,
+    "effective_dim_99": 11.0,
+    "noise_cosine_mean": 0.9999999832361937,
+    "n": 48,
+    "note": "Reconstruction quality \u2260 scientific discovery; see factorial for utility"
+  },
+  {
+    "label": "classical_descriptor_proxy",
+    "val_mae": null,
+    "embed_var_mean": 2.317077398300171,
+    "effective_dim_99": 42.0,
+    "note": "Classical feature proxy for collapse comparison only"
+  }
+]

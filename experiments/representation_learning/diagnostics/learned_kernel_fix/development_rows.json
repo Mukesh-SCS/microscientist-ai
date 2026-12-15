@@ -1,0 +1,82 @@
+[
+  {
+    "seed": 21,
+    "scenario": "ood_noise",
+    "classical_adaptive": 0.39914555996338114,
+    "learned_ls_orig": 0.09963381141287764,
+    "learned_ls_dev": 0.055538602380225816,
+    "learned_ls_composite": 0.09963381141287764
+  },
+  {
+    "seed": 22,
+    "scenario": "standard",
+    "classical_adaptive": 0.2834909978638999,
+    "learned_ls_orig": 0.0,
+    "learned_ls_dev": 0.10192249008239243,
+    "learned_ls_composite": 0.040891058895331095
+  },
+  {
+    "seed": 23,
+    "scenario": "weak_association",
+    "classical_adaptive": 0.2714372902044553,
+    "learned_ls_orig": 0.00274641440341776,
+    "learned_ls_dev": 0.01281660054928288,
+    "learned_ls_composite": 0.1098565761367104
+  },
+  {
+    "seed": 24,
+    "scenario": "missing_bsd",
+    "classical_adaptive": 0.38114128776319806,
+    "learned_ls_orig": 0.0,
+    "learned_ls_dev": 0.0,
+    "learned_ls_composite": 0.026701251144339334
+  },
+  {
+    "seed": 25,
+    "scenario": "partial_afm",
+    "classical_adaptive": 0.14239586696803358,
+    "learned_ls_orig": 0.17161769454310624,
+    "learned_ls_dev": 0.1486922828543752,
+    "learned_ls_composite": 0.10703907006780755
+  },
+  {
+    "seed": 26,
+    "scenario": "coord_shift",
+    "classical_adaptive": 0.28832846378594496,
+    "learned_ls_orig": 0.0,
+    "learned_ls_dev": 0.0,
+    "learned_ls_composite": 0.0
+  },
+  {
+    "seed": 27,
+    "scenario": "multi_scale",
+    "classical_adaptive": 0.2947818126335063,
+    "learned_ls_orig": 0.0,
+    "learned_ls_dev": 0.061489166920964296,
+    "learned_ls_composite": 0.00640830027464144
+  },
+  {
+    "seed": 28,
+    "scenario": "ood_noise",
+    "classical_adaptive": 0.3881599023497101,
+    "learned_ls_orig": 0.3710711016173329,
+    "learned_ls_dev": 0.2891364052487031,
+    "learned_ls_composite": 0.35230393652731157
+  },
+  {
+    "seed": 29,
+    "scenario": "standard",
+    "classical_adaptive": 0.3205675923100397,
+    "learned_ls_orig": 0.0,
+    "learned_ls_dev": 0.04531583765639304,
+    "learned_ls_composite": 0.047757094903875495
+  },
+  {
+    "seed": 30,
+    "scenario": "weak_association",
+    "classical_adaptive": 0.34803173634421725,
+    "learned_ls_orig": 0.005340250228867867,
+    "learned_ls_dev": 0.1455599633811413,
+    "learned_ls_composite": 0.01968263655782728
+  }
+]

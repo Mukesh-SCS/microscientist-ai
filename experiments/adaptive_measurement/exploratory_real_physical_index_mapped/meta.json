@@ -1,0 +1,36 @@
+{
+  "label": "EXPLORATORY_PHYSICAL_BUDGET",
+  "registration": "LIMITED",
+  "independent_validation": false,
+  "fields": [
+    {
+      "field": "brass_eval",
+      "physical_fair": true,
+      "physical_um_target": 1.393441390991211,
+      "physical_um_actual": 1.393441390991211,
+      "headline_eligible": true
+    },
+    {
+      "field": "polymer_fine",
+      "physical_fair": true,
+      "physical_um_target": 2.0,
+      "physical_um_actual": 2.04,
+      "headline_eligible": true
+    },
+    {
+      "field": "wire_60um",
+      "physical_fair": true,
+      "physical_um_target": 3.0,
+      "physical_um_actual": 2.925,
+      "headline_eligible": true
+    }
+  ],
+  "headline_included": [
+    "brass_eval",
+    "polymer_fine",
+    "wire_60um"
+  ],
+  "headline_excluded": [],
+  "exclusion_reason": null,
+  "artifact": "physical_budget_comparison.csv"
+}

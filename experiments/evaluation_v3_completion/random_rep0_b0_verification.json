@@ -1,0 +1,26 @@
+{
+  "brass_eval": {
+    "b0_coverage": 0.014196479273140262,
+    "coverage_match": true,
+    "match": true,
+    "n_b0": 5,
+    "n_expected": 5,
+    "rep0_coverage": 0.014196479273140262
+  },
+  "polymer_fine": {
+    "b0_coverage": 0.07772,
+    "coverage_match": true,
+    "match": true,
+    "n_b0": 5,
+    "n_expected": 5,
+    "rep0_coverage": 0.07772
+  },
+  "wire_60um": {
+    "b0_coverage": 0.01884,
+    "coverage_match": true,
+    "match": true,
+    "n_b0": 5,
+    "n_expected": 5,
+    "rep0_coverage": 0.01884
+  }
+}

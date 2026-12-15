@@ -1,0 +1,28 @@
+{
+  "decision": "NO-GO",
+  "median_pairwise_l2": 11.450861930847168,
+  "ls_original": 1.0,
+  "ls_development": 11.450861930847168,
+  "ls_composite": 4.144429139974618,
+  "rbf_at_median_orig": 3.3664144521331985e-29,
+  "rbf_at_median_dev": 0.6065306597126334,
+  "holdout_means": {
+    "classical_adaptive": 0.31174805101863867,
+    "learned_ls_orig": 0.06504092722056024,
+    "learned_ls_dev": 0.0860471349073478,
+    "learned_ls_composite": 0.08102737359207218
+  },
+  "bootstrap_dev_minus_orig": {
+    "mean": 0.021006207686787563,
+    "lo": -0.01588843680512577,
+    "hi": 0.0624393985428327,
+    "n": 10
+  },
+  "bootstrap_dev_minus_classical": {
+    "mean": -0.22570091611129078,
+    "lo": -0.29041499132509957,
+    "hi": -0.15732638590501855,
+    "n": 10
+  },
+  "reason": "Scaled kernel does not clear development GO threshold vs collapsed baseline; retain classical methods as primary."
+}

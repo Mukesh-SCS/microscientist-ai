@@ -1,0 +1,125 @@
+{
+  "name": "MicroEncoder MAE (synthetic development pretrain)",
+  "scientific_status": "EXPERIMENTAL_RESEARCH_MODEL",
+  "claim": "Do not claim learned embeddings outperform classical descriptors. Negative factorial result retained.",
+  "architecture": {
+    "type": "MicroAutoEncoder",
+    "encoder": "MicroEncoder CNN + AdaptiveAvgPool + Linear",
+    "decoder": "MicroDecoder with skip connections",
+    "param_count": 2846597,
+    "base": 32,
+    "embed_dim": 64,
+    "in_channels": 5,
+    "use_skip": true,
+    "masked_pretrain": true,
+    "mask_ratio": 0.5
+  },
+  "input": {
+    "patch_px": 64,
+    "physical_um_at_0p05": 3.2,
+    "channel_order": [
+      "se",
+      "bsd_ne",
+      "bsd_nw",
+      "bsd_se",
+      "bsd_sw"
+    ],
+    "x_shape": [
+      1,
+      5,
+      64,
+      64
+    ],
+    "avail_shape": [
+      1,
+      5
+    ],
+    "mask_shape": [
+      1,
+      1,
+      64,
+      64
+    ],
+    "dtype": "float32",
+    "missing_modality": "Set avail[c]=0 and zero the corresponding channel plane",
+    "normalization": {
+      "method": "robust median / (1.4826*MAD), clip [-5, 5]",
+      "channel_stats": {
+        "se": {
+          "median": 0.5552693605422974,
+          "scale": 0.26898312318923717
+        },
+        "bsd_ne": {
+          "median": 0.48907729983329773,
+          "scale": 0.15007791595461617
+        },
+        "bsd_nw": {
+          "median": 0.4877246022224426,
+          "scale": 0.1483720244407917
+        },
+        "bsd_se": {
+          "median": 0.487656831741333,
+          "scale": 0.14831990832391032
+        },
+        "bsd_sw": {
+          "median": 0.4865901470184326,
+          "scale": 0.14757689465585003
+        }
+      }
+    }
+  },
+  "outputs": {
+    "encoder": {
+      "embedding": [
+        1,
+        64
+      ]
+    },
+    "reconstruction": {
+      "recon": [
+        1,
+        5,
+        64,
+        64
+      ],
+      "embedding": [
+        1,
+        64
+      ]
+    }
+  },
+  "files": {
+    "encoder_onnx": "microencoder_encoder.onnx",
+    "reconstruction_onnx": "microencoder_recon.onnx",
+    "encoder_bytes": 7914884,
+    "reconstruction_bytes": 11414508
+  },
+  "hashes": {
+    "checkpoint_sha256": "6651796be09232a79cab453406320e237aafa0a6d0a57b5da8ca9b1ed5134c13",
+    "encoder_onnx_sha256": "3ba78ad20874e6d78c32cbf54289083dc6713fea7a3e67e042e9a5b034bf9daf",
+    "reconstruction_onnx_sha256": "1644416dd8b3fc15f57edcd47d48db5f04e2e8735f9f35f54b66d47940403a22"
+  },
+  "source_checkpoint": "experiments/representation_learning/microencoder/mae/best_seed0.pt",
+  "limitations": [
+    "Trained on synthetic development only \u2014 not sponsor microscopy",
+    "Reconstruction objective \u2260 AFM-relief ranking utility",
+    "Factorial n=100: learned embeddings underperform classical descriptors",
+    "Browser ONNX is experimental inference for demonstration",
+    "Public model weights are downloadable; not a security boundary"
+  ],
+  "verification": {
+    "encoder_allclose": true,
+    "reconstruction_allclose": true,
+    "embedding_from_recon_allclose": true,
+    "encoder_max_abs_diff": 2.6226043701171875e-06,
+    "encoder_mean_abs_diff": 2.1508458303287625e-07,
+    "recon_max_abs_diff": 8.344650268554688e-07,
+    "recon_mean_abs_diff": 1.1001170463487142e-07,
+    "embedding_max_abs_diff": 1.1920928955078125e-06,
+    "rtol": 0.0001,
+    "atol": 1e-05,
+    "n_dev_batches": 4,
+    "pass": true
+  },
+  "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+}

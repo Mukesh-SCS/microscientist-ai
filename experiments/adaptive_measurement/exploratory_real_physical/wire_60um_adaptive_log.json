@@ -1,0 +1,143 @@
+{
+  "status": "ok",
+  "field_id": "wire_60um",
+  "label": "EXPLORATORY_PHYSICAL_BUDGET_STAGE",
+  "mode": "offline_acquisition_replay",
+  "not_live_microscope": true,
+  "budget_k": 5,
+  "steps": [
+    {
+      "step": 1,
+      "proposed": {
+        "cand_id": "wire_60um:c132_54",
+        "cy": 132,
+        "cx": 54,
+        "r0": 126,
+        "c0": 48,
+        "r1": 139,
+        "c1": 61,
+        "y_um": -37.108813184499745,
+        "x_um": -22.607659740746023,
+        "mean": 0.21498896476961452,
+        "std": 1.0,
+        "ucb": 1.7149889647696146,
+        "prior_score": 0.21498896476961452
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.018889395520091057,
+      "support_frac": 1.0,
+      "cumulative_observable": 1,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 2,
+      "proposed": {
+        "cand_id": "wire_60um:c6_6",
+        "cy": 6,
+        "cx": 6,
+        "r0": 0,
+        "c0": 0,
+        "r1": 13,
+        "c1": 13,
+        "y_um": -65.45881318449975,
+        "x_um": -33.40765974074602,
+        "mean": 0.20034309233922507,
+        "std": 1.0,
+        "ucb": 1.700343092339225,
+        "prior_score": 0.20292919076229693
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.09267108142375946,
+      "support_frac": 1.0,
+      "cumulative_observable": 2,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 3,
+      "proposed": {
+        "cand_id": "wire_60um:c6_114",
+        "cy": 6,
+        "cx": 114,
+        "r0": 0,
+        "c0": 108,
+        "r1": 13,
+        "c1": 121,
+        "y_um": -65.45881318449975,
+        "x_um": -9.107659740746023,
+        "mean": 0.20034309233922507,
+        "std": 1.0,
+        "ucb": 1.700343092339225,
+        "prior_score": 0.19347410516802377
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.1124291643500328,
+      "support_frac": 1.0,
+      "cumulative_observable": 3,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 4,
+      "proposed": {
+        "cand_id": "wire_60um:c6_216",
+        "cy": 6,
+        "cx": 216,
+        "r0": 0,
+        "c0": 210,
+        "r1": 13,
+        "c1": 223,
+        "y_um": -65.45881318449975,
+        "x_um": 13.842340259253973,
+        "mean": 0.20034309233922507,
+        "std": 1.0,
+        "ucb": 1.700343092339225,
+        "prior_score": 0.1979496030236137
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.04036780819296837,
+      "support_frac": 1.0,
+      "cumulative_observable": 4,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    },
+    {
+      "step": 5,
+      "proposed": {
+        "cand_id": "wire_60um:c84_210",
+        "cy": 84,
+        "cx": 210,
+        "r0": 78,
+        "c0": 204,
+        "r1": 91,
+        "c1": 217,
+        "y_um": -47.90881318449974,
+        "x_um": 12.492340259253972,
+        "mean": 0.20034309233922504,
+        "std": 1.0,
+        "ucb": 1.700343092339225,
+        "prior_score": 0.20656246290757105
+      },
+      "locked": true,
+      "revealed": true,
+      "observable": true,
+      "relief": 0.11010736972093582,
+      "support_frac": 1.0,
+      "cumulative_observable": 5,
+      "notes": "local AFM relief revealed; native_stage_map=ok"
+    }
+  ],
+  "observed_ids": [
+    "wire_60um:c132_54",
+    "wire_60um:c6_6",
+    "wire_60um:c6_114",
+    "wire_60um:c6_216",
+    "wire_60um:c84_210"
+  ],
+  "unobservable_ids": []
+}

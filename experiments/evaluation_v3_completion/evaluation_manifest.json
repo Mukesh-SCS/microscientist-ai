@@ -1,0 +1,52 @@
+{
+  "artifacts": {
+    "ablation_results.csv": "ec985bbf4ec8110f5a89ac4ca2c1c2ae07c1f10261852a69c69e11bf62b2617b",
+    "baseline_comparison.csv": "f3b9270467c591190dd261a7f60d09591eb9ba78eb479cfb3fc777582d21eb32",
+    "budget_sensitivity.csv": "719a6ae2de2142887ada1d57446f82603e0e6ac4f1df558d170d18bad5c52b8e",
+    "failure_cases.csv": "44e0cabe15efd8c73b3ddbf03a8ac65edccba13c8c01470dd0c60e5ab8dc1c28",
+    "geometry_comparison.csv": "0d2cb76f5abebcda5fb991eeef2de0b7355f895a19b9d00189ce645e12772862",
+    "proposed_vs_random.csv": "1b3640c29c15e0df10a8d7e40e756ff135493518a1dc5f2384c8faae94b02b7c",
+    "random_policy_results.csv": "043f5999c7d511b444798f109f327f7ea65326d584eebeedbcf8d0a011f01757",
+    "registration_sensitivity.csv": "6af086e0cfb54ca3d6778e08967f8f55536032bfdb9c8109a6041374690ef3bd",
+    "window_metrics.csv": "7436ce15ec1f43539992642d839615e217fde0d5a326852490f74269c7d7a5c4"
+  },
+  "directional_geometry": "BLOCKED",
+  "eds_proxy": "NA",
+  "placement": "LIMITED_conditional_nominal_stage_replay",
+  "prospective_hashes_verified": true,
+  "prospective_source": "experiments/measurement_planning_v2_correction/prospective",
+  "random_npy": {
+    "random_coverages_brass_eval.npy": "3d68cfb4f6dcefaa1653419bb4ca137f4076327f092f8f9d84c321f2bc8ae2ba",
+    "random_coverages_polymer_fine.npy": "82c6b967624b07b40cf00b692ea15052bd466b934387cd77fe781f289558d8bf",
+    "random_coverages_wire_60um.npy": "9af8e2cf7cf3de8e4a8f5bf8e3832174d1641b635676eb99fc912f9142d55c0d"
+  },
+  "rep0_b0_verification": {
+    "brass_eval": {
+      "b0_coverage": 0.014196479273140262,
+      "coverage_match": true,
+      "match": true,
+      "n_b0": 5,
+      "n_expected": 5,
+      "rep0_coverage": 0.014196479273140262
+    },
+    "polymer_fine": {
+      "b0_coverage": 0.07772,
+      "coverage_match": true,
+      "match": true,
+      "n_b0": 5,
+      "n_expected": 5,
+      "rep0_coverage": 0.07772
+    },
+    "wire_60um": {
+      "b0_coverage": 0.01884,
+      "coverage_match": true,
+      "match": true,
+      "n_b0": 5,
+      "n_expected": 5,
+      "rep0_coverage": 0.01884
+    }
+  },
+  "run_id": "correction_v3",
+  "v2_targets_preserved": true,
+  "validated_primary_metric": "NA_LIMITED_PLACEMENT"
+}
