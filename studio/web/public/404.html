@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MicroScientist AI Studio</title>
+    <script>
+      // GitHub Pages SPA fallback: redirect /microscientist-ai/foo -> /microscientist-ai/?/foo
+      (function () {
+        var path = window.location.pathname;
+        var repo = "/microscientist-ai";
+        var redirect = path;
+        if (path.indexOf(repo) === 0) {
+          redirect = path.slice(repo.length) || "/";
+        }
+        var q = window.location.search || "";
+        var h = window.location.hash || "";
+        window.location.replace(repo + "/?/" + redirect.replace(/^\//, "") + q.replace(/^\?/, "&") + h);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,257 @@
+{
+  "synthetic_only": true,
+  "exploratory_real_excluded": true,
+  "factorial_n100": [
+    {
+      "method": "A_classical_static",
+      "mean": 0.29705382265071373,
+      "median": 0.2965197244910306,
+      "std": 0.07537043374627157,
+      "n": 100,
+      "mean_runtime_s": "0.015171799659729004",
+      "mean_unobservable": "0.02"
+    },
+    {
+      "method": "B_classical_adaptive",
+      "mean": 0.2992356532008387,
+      "median": 0.2953704624995339,
+      "std": 0.05596058508345008,
+      "n": 100,
+      "mean_runtime_s": "0.029191725254058838",
+      "mean_unobservable": "0.01"
+    },
+    {
+      "method": "C_learned_static",
+      "mean": 0.06386061952532804,
+      "median": 0.0,
+      "std": 0.10268596851009895,
+      "n": 100,
+      "mean_runtime_s": "0.018429477214813233",
+      "mean_unobservable": "0.0"
+    },
+    {
+      "method": "D_learned_adaptive",
+      "mean": 0.06949527437913434,
+      "median": 8.09323405632891e-05,
+      "std": 0.1103463067185879,
+      "n": 100,
+      "mean_runtime_s": "0.03228676557540894",
+      "mean_unobservable": "0.0"
+    },
+    {
+      "method": "bsd_magnitude",
+      "mean": 0.35194207503275404,
+      "median": 0.3578439259855189,
+      "std": 0.05232775499121479,
+      "n": 87,
+      "mean_runtime_s": "0.0003598065211855132",
+      "mean_unobservable": "0.0"
+    },
+    {
+      "method": "equal_weight_fusion",
+      "mean": 0.3308722999789695,
+      "median": 0.33567287152883735,
+      "std": 0.057203462126724766,
+      "n": 87,
+      "mean_runtime_s": "0.0005750546510192169",
+      "mean_unobservable": "0.0"
+    },
+    {
+      "method": "hybrid_classical_learned_adaptive",
+      "mean": 0.2446972985689597,
+      "median": 0.2641135184620079,
+      "std": 0.07504203322314563,
+      "n": 100,
+      "mean_runtime_s": "0.0345512318611145",
+      "mean_unobservable": "0.01"
+    },
+    {
+      "method": "random",
+      "mean": 0.05084426430695987,
+      "median": 0.049445050321967624,
+      "std": 0.04133599235165255,
+      "n": 100,
+      "mean_runtime_s": "0.00011866807937622071",
+      "mean_unobservable": "0.0"
+    },
+    {
+      "method": "se_intensity",
+      "mean": 0.29081557034821776,
+      "median": 0.31874699204648516,
+      "std": 0.12282257135981237,
+      "n": 100,
+      "mean_runtime_s": "0.0005247592926025391",
+      "mean_unobservable": "0.0"
+    },
+    {
+      "method": "spatial_only_adaptive",
+      "mean": 0.05391150009659355,
+      "median": 0.04236768945046599,
+      "std": 0.051757039669079324,
+      "n": 100,
+      "mean_runtime_s": "0.02720717668533325",
+      "mean_unobservable": "0.0"
+    }
+  ],
+  "residual": {
+    "aggregate": [
+      {
+        "method": "A_classical_static",
+        "mean_all": 0.28329583144512727,
+        "n_all": 40,
+        "mean_complete_modality": 0.2738429537977008,
+        "n_complete": 35,
+        "mean_missing_bsd": 0.34946597497711324,
+        "n_missing": 5
+      },
+      {
+        "method": "B_classical_adaptive",
+        "mean_all": 0.29384630664668554,
+        "n_all": 40,
+        "mean_complete_modality": 0.28621451567415784,
+        "n_complete": 35,
+        "mean_missing_bsd": 0.34726884345437903,
+        "n_missing": 5
+      },
+      {
+        "method": "bsd_magnitude",
+        "mean_all": 0.3601672126429947,
+        "n_all": 35,
+        "mean_complete_modality": 0.3601672126429947,
+        "n_complete": 35,
+        "mean_missing_bsd": null,
+        "n_missing": 0
+      },
+      {
+        "method": "prior_only_static",
+        "mean_all": 0.3509403369852768,
+        "n_all": 40,
+        "mean_complete_modality": 0.3449693480276393,
+        "n_complete": 35,
+        "mean_missing_bsd": 0.3927372596887397,
+        "n_missing": 5
+      },
+      {
+        "method": "residual_classical_kernel",
+        "mean_all": 0.34338799102137846,
+        "n_all": 40,
+        "mean_complete_modality": 0.3375979586126884,
+        "n_complete": 35,
+        "mean_missing_bsd": 0.3839182178822093,
+        "n_missing": 5
+      },
+      {
+        "method": "residual_classical_static",
+        "mean_all": 0.2067934092974156,
+        "n_all": 40,
+        "mean_complete_modality": 0.19761524121108362,
+        "n_complete": 35,
+        "mean_missing_bsd": 0.2710405859017394,
+        "n_missing": 5
+      },
+      {
+        "method": "residual_reliability_gated",
+        "mean_all": 0.3452178062654873,
+        "n_all": 40,
+        "mean_complete_modality": 0.33968917603452703,
+        "n_complete": 35,
+        "mean_missing_bsd": 0.3839182178822093,
+        "n_missing": 5
+      }
+    ],
+    "bootstrap": {
+      "residual_gated_minus_B": {
+        "mean": 0.051371499618801844,
+        "lo": 0.03487356177121613,
+        "hi": 0.06877864496850994,
+        "n": 40
+      },
+      "residual_classical_minus_B": {
+        "mean": 0.04954168437469297,
+        "lo": 0.03373238425630765,
+        "hi": 0.06628920854105214,
+        "n": 40
+      },
+      "gated_minus_classical_residual": {
+        "mean": 0.0018298152441088734,
+        "lo": -0.0006384011470640337,
+        "hi": 0.005144584850456139,
+        "n": 40
+      },
+      "residual_gated_minus_bsd": {
+        "mean": -0.02047803660846761,
+        "lo": -0.02929698309100495,
+        "hi": -0.01212682997903592,
+        "n": 35
+      },
+      "residual_gated_minus_prior_static": {
+        "mean": -0.005722530719789496,
+        "lo": -0.011659459699874196,
+        "hi": 0.0004453830113161665,
+        "n": 40
+      },
+      "B_minus_prior_static": {
+        "mean": -0.05709403033859134,
+        "lo": -0.07292580103934858,
+        "hi": -0.041802263581605895,
+        "n": 40
+      }
+    },
+    "conclusion": {
+      "learned_features_incremental": "NEGLIGIBLE",
+      "overall_superiority_vs_bsd": "NO",
+      "prior_vs_adaptation": "prior_explains_most"
+    },
+    "n_seeds": 40,
+    "gate": {
+      "version": "reliability_gated_v1",
+      "min_learned_spearman": 0.15,
+      "learned_weight": 0.25,
+      "beta0": 1.5,
+      "beta_gamma": 1.0,
+      "lengthscale_um": 1.5,
+      "classical_feature_ls": 1.5,
+      "learned_feature_ls": 3.0,
+      "noise_variance": 0.05,
+      "redundancy_um": 1.2,
+      "seed": 0,
+      "go": true,
+      "go_reason": "Residual adaptive improves holdout classical adaptive with supportive bootstrap"
+    }
+  },
+  "kernel_diagnostic": {
+    "decision": "NO-GO",
+    "median_pairwise_l2": 11.450861930847168,
+    "ls_original": 1.0,
+    "ls_development": 11.450861930847168,
+    "ls_composite": 4.144429139974618,
+    "rbf_at_median_orig": 3.3664144521331985e-29,
+    "rbf_at_median_dev": 0.6065306597126334,
+    "holdout_means": {
+      "classical_adaptive": 0.31174805101863867,
+      "learned_ls_orig": 0.06504092722056024,
+      "learned_ls_dev": 0.0860471349073478,
+      "learned_ls_composite": 0.08102737359207218
+    },
+    "bootstrap_dev_minus_orig": {
+      "mean": 0.021006207686787563,
+      "lo": -0.01588843680512577,
+      "hi": 0.0624393985428327,
+      "n": 10
+    },
+    "bootstrap_dev_minus_classical": {
+      "mean": -0.22570091611129078,
+      "lo": -0.29041499132509957,
+      "hi": -0.15732638590501855,
+      "n": 10
+    },
+    "reason": "Scaled kernel does not clear development GO threshold vs collapsed baseline; retain classical methods as primary."
+  },
+  "mae_history_epochs": 40,
+  "negative_results": [
+    "Learned MicroEncoder embeddings underperform classical descriptors on n=100 factorial",
+    "Learned-kernel lengthscale fix: development NO-GO",
+    "Learned gate incremental benefit on residual GP \u2248 0",
+    "No overall superiority of residual GP vs BSD magnitude"
+  ]
+}

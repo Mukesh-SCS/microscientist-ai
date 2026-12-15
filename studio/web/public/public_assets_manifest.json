@@ -1,0 +1,1317 @@
+{
+  "generated_by": "scripts/generate_public_manifest.py",
+  "n_files": 163,
+  "total_bytes": 42519455,
+  "total_mb": 42.519,
+  "notes": [
+    "Public browser assets are downloadable; UI-hidden reference channels are not a security boundary.",
+    "No FusionScope sponsor data, credentials, or private checkpoints.",
+    "MicroEncoder ONNX is an experimental research model."
+  ],
+  "assets": [
+    {
+      "path": "404.html",
+      "bytes": 718,
+      "sha256": "9ad28a4538318037a73ee1f685eb0282ec1250fb6cc2b8466e6983c8aa3727dc",
+      "kind": "static",
+      "source": "studio/web/public",
+      "redistribution": "PUBLIC"
+    },
+    {
+      "path": "demo/architecture_overview.png",
+      "bytes": 105299,
+      "sha256": "49a197772cec1edb8914f492199819b14ef5998de32562e0637ea95380df072b",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/catalog.json",
+      "bytes": 36943,
+      "sha256": "9212b653b6cca4c76e0c3655135d2220e336acd919ae7419c3e86dc974f99e3b",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/coverage_vs_budget.png",
+      "bytes": 66935,
+      "sha256": "2a99e43ef49aabbb38a522bca81185bbc5aa9e2418ace5abef7da0a157400564",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/factorial_K5.png",
+      "bytes": 71878,
+      "sha256": "06d00f0ba0764803d13a5ce9a70dbccf2fe49af48e57d215e11028a3ea8accd8",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/learned_kernel_diagnostic.png",
+      "bytes": 49754,
+      "sha256": "d2a7f6a9726fa90b0c17eb48319b79a6cddbb6645db11c5e077136dadfe300a6",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/mae_curve.png",
+      "bytes": 31920,
+      "sha256": "d943df8e49d13836e803f56385b2351767ab1aaed2ce9b44bf2d5da2f8cde870",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/previews/afm.png",
+      "bytes": 38731,
+      "sha256": "1e2eb5ec0ebd7245e5f601dd4f091bd32fa787a0df718f2bc8fb220f7aaf9695",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/previews/gmag.png",
+      "bytes": 57642,
+      "sha256": "3d62af549be904388c62be5e8bf523c12d55bc141152e18f09f9ccda4e3b8d54",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/previews/mae_recon.png",
+      "bytes": 4044,
+      "sha256": "873b949a949b7f1e490eb739d15ebc2ff81c7a1f225b346f6b97950a8df2203c",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/previews/mae_residual.png",
+      "bytes": 3758,
+      "sha256": "624ae8ddb6f8993fad8c45f1c4b5eb892510c618572925b97764641e3106d6bf",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/previews/se.png",
+      "bytes": 57299,
+      "sha256": "e08ff5ccb4963ca94d8ce7e40de76681edd50fb4692fd09e394784d2d76eb6e9",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/residual_K5.png",
+      "bytes": 73836,
+      "sha256": "4f7e0dcd574268610a91ad9c40e6bc8226bae20a003f22cd065fd52347fee13f",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/residual_coverage_vs_budget.png",
+      "bytes": 96515,
+      "sha256": "b43828828e609ff81ea6fe1a16950a521cfa6c82bc1b6c05b151d4cf60c8891d",
+      "kind": "figure_or_preview",
+      "source": "recorded experimental artifacts / synthetic previews",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/results/factorial_n100.json",
+      "bytes": 2665,
+      "sha256": "5fe325173efbdbc6fabcd0d3bf25ee359d04ef9f878d0fca133be68d8372ff30",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/results/learned_kernel_diagnostic.json",
+      "bytes": 892,
+      "sha256": "5a0744da1d8a89c7beb7c2dd88c3c637704fecda9bf12c3969eda43bd61cf5e4",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/results/mae_training_curve.json",
+      "bytes": 6927,
+      "sha256": "dbca1a4c9605483ad68b25cded7aa1f50a6a1b2c5c587bbbb3c805d107ba3114",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/results/residual_complete_validation.json",
+      "bytes": 3394,
+      "sha256": "76bdeb9e2b862d6f7f9b86847df8d2cf31901fb957cf216bafcd0cd5ed0e1ed4",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/results/summary.json",
+      "bytes": 7572,
+      "sha256": "f49b5338e4476f4d77779ba84609a97b5caecbc8d7a524121acad8f2bb9d593a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/adaptive_replay.json",
+      "bytes": 56053,
+      "sha256": "25f6a2356ee181bb81f7a0e72f643eb7ef5e0d6fb5b30523ad7d2d81e5b083fa",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/afm.f16.bin",
+      "bytes": 131072,
+      "sha256": "875dc91758ba84130feea9717176dc7fd7aaf101dfb428cfa19c721bbbdb2f88",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/bsd_ne.f16.bin",
+      "bytes": 131072,
+      "sha256": "e526ae9df81bb2c5ec8aa325b900ae5a6d05e42054b8507dbb682361b22aedd5",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/bsd_nw.f16.bin",
+      "bytes": 131072,
+      "sha256": "a6743d204397e8fd2f49bef1700e4072550ae46dd024b3e2cd107fd535a464a0",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/bsd_se.f16.bin",
+      "bytes": 131072,
+      "sha256": "b0159b231fea51d3a26f5de628588c82ad632ba1d8ef4990c2cbb4c741b4c385",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/bsd_sw.f16.bin",
+      "bytes": 131072,
+      "sha256": "202ef53c3056e5a77a746c70ae0b951276034e0e7bc6273b0cb43bc2c6b3abcc",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/gmag.f16.bin",
+      "bytes": 131072,
+      "sha256": "9b0c3ee136b5beec83680344cc5cdd73efb4a1442d7e7538cc3fb6a8f846e919",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/onnx_patch_avail.f32.bin",
+      "bytes": 20,
+      "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/onnx_patch_x.f16.bin",
+      "bytes": 40960,
+      "sha256": "ad5da7634894982fa19f789bf72c58109313bfb9aefd1d79f99e351aa28d6ece",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/qsum.f16.bin",
+      "bytes": 131072,
+      "sha256": "3943d54221a8fa30a52a0b4e70d12e653ca9ca59485555b9204f5c708789677e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/se.f16.bin",
+      "bytes": 131072,
+      "sha256": "af9e801b4ebebb3890f8b67b309c03739c6ac22d61aeb51e3debe0d9447d906c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/se_grad.f16.bin",
+      "bytes": 131072,
+      "sha256": "d3a4e53d1fad2fb0c6921026fd0f05c09d8a3529d589771b27aea1cf9045c8b0",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/locked_targets.json",
+      "bytes": 3081,
+      "sha256": "9d554ee3274fca615d4f1c58fe18e8a1c84d96a8f55f45278834f6bd39423054",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/afm.png",
+      "bytes": 40857,
+      "sha256": "08a5b9cb515ed7e4d8d3bd5151a5b1b7291461f134f26aca16cecc9890d0f542",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/bsd_ne.png",
+      "bytes": 63734,
+      "sha256": "29251b248a793994052229507034ae25b3965e3d19c56558d250a5745753d0e3",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/bsd_nw.png",
+      "bytes": 63605,
+      "sha256": "fff25a7149762484415277aa6dc3caa0f39c4375258bd78676ae3f60f996731b",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/bsd_se.png",
+      "bytes": 63615,
+      "sha256": "5e03092569949f1f2cf835704ae55e02f286fb836b5e3190c2afb0630fa93fe8",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/bsd_sw.png",
+      "bytes": 63679,
+      "sha256": "1666b73fd166d11ce56b9e4a17406e7caf600e825682a8c126cab5618e1b3137",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/gmag.png",
+      "bytes": 62482,
+      "sha256": "c405809e2143c3f7fd2e339ea6087e43305ef4ed8b8fdf80fb019a58e632df53",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/mae_recon_se.png",
+      "bytes": 3690,
+      "sha256": "fafc774cc91fcfd980d4ca435a022a2b96244ca18bc7e2757ad094b6ab1f960d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/mae_residual_se.png",
+      "bytes": 3714,
+      "sha256": "ec8aea1b6aca9b4d3de657b91fd5d55dc652ead6e3da32fb653f73de415a4d39",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/qsum.png",
+      "bytes": 63365,
+      "sha256": "28de8b2e0880b7ecc40896b39329f1b7f87dee457e44bdb9b0f1ea40d408e17e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/se.png",
+      "bytes": 49250,
+      "sha256": "538cb08a5527656062736f00af38a93cb2cf7f1bcdecb5b7062f253654e38ed0",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/previews/se_grad.png",
+      "bytes": 64629,
+      "sha256": "f13da6dfaf8ce28bbebed50dffa8878c6cd36caa0b787721c54c4f6fb1fad88d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/specimen.json",
+      "bytes": 5706,
+      "sha256": "3b485f141a212d2521a0d638e82bb0dafc25a7f8f299648827d5f3fc7ae23d6c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/adaptive_replay.json",
+      "bytes": 56180,
+      "sha256": "91e19684df77cece6cf8a3a9248bda7ee179af26c9815413d847a0e8a94c8346",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/arrays/afm.f16.bin",
+      "bytes": 131072,
+      "sha256": "c751f7e6fdcf131179cfbdd459edb3d351731d26e629686d712b285ea5b69133",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/arrays/onnx_patch_avail.f32.bin",
+      "bytes": 20,
+      "sha256": "3cacca20c14cefa6cc256425458d97bb5ab035dc2be35e997061ca92d9d2fed1",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/arrays/onnx_patch_x.f16.bin",
+      "bytes": 40960,
+      "sha256": "301147f5e3b4d7da64188ce27f4a61a0db569fb3113ac374dddde8c8f3288b1b",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/arrays/se.f16.bin",
+      "bytes": 131072,
+      "sha256": "014393ef70453a091edfd97781133cbab5a1eb6f1de5d2c8087ca5d1625b1eeb",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/arrays/se_grad.f16.bin",
+      "bytes": 131072,
+      "sha256": "6d0a991af97b04d2a632ad223fe68b9dea227f8399d3013cf840471e47ce4476",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/locked_targets.json",
+      "bytes": 2621,
+      "sha256": "71caa368af7f077e6b0ff6917d4ce4579297789b0898e3848a9af650d2c18f62",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/previews/afm.png",
+      "bytes": 42670,
+      "sha256": "573a448e6bd31aa8a686f7ff048fd0b9bdf852c91536c68383a6bdc57d825b03",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/previews/mae_recon_se.png",
+      "bytes": 3699,
+      "sha256": "42e57654380c0571135d2068d7c00a9f1312ac8f6a4af7faa02f4ea4326e2f2c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/previews/mae_residual_se.png",
+      "bytes": 4044,
+      "sha256": "1a69358ad14b3fbdc761d3deac04b6437ce1cbefdee27b173f9657ec990ff763",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/previews/se.png",
+      "bytes": 62489,
+      "sha256": "ae472869931dd1524df2498ea9f8588617c52aa7da7fe2843b2b18db8dd7e871",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/previews/se_grad.png",
+      "bytes": 65546,
+      "sha256": "60a13946c98bbdd7943e8aeb1e16f30fefefc34ac17819197796012afdbea9f1",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/specimen.json",
+      "bytes": 3742,
+      "sha256": "7a77f7871ac67dfd4e5d08e51d5db5fc80386447193a38f5e0b4267dddee7828",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/adaptive_replay.json",
+      "bytes": 55210,
+      "sha256": "ff5e3c3d2911fce1d0a7c68d8b2423d0f38240efad777cc47a102060ff698d9f",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/afm.f16.bin",
+      "bytes": 131072,
+      "sha256": "836ac7accc2ea01ba88961cd554c2fc62076b37275b7fa1e11cc1ada9f826c97",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/bsd_ne.f16.bin",
+      "bytes": 131072,
+      "sha256": "761668c705ab1a3ee94f9bf19207238b147d685249544d75fb34339e14d06ca3",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/bsd_nw.f16.bin",
+      "bytes": 131072,
+      "sha256": "e42a4d081a54ef4947a94296c7382549346aede2687597fe0b46a8c10e5c6178",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/bsd_se.f16.bin",
+      "bytes": 131072,
+      "sha256": "1025a7d15c8f8c24d47e5ee7df20f327ab2ded0caa589e69f36e631f62907c74",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/bsd_sw.f16.bin",
+      "bytes": 131072,
+      "sha256": "55805cbef97c383316ee4189a35f4f94a3b759e407704559ff36e9629f247413",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/gmag.f16.bin",
+      "bytes": 131072,
+      "sha256": "ae53b71d2b3e8782b42f2d0b09f9743249a8405970ab41de8cb554d3630a35f2",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/onnx_patch_avail.f32.bin",
+      "bytes": 20,
+      "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/onnx_patch_x.f16.bin",
+      "bytes": 40960,
+      "sha256": "60d71e3c66c1e7e39b4a50deb9a27e0354ce81c205732fe179dbacd43572f45e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/qsum.f16.bin",
+      "bytes": 131072,
+      "sha256": "5f7860a1a7f507d0c86613b76226d9a43b77fd9e993eb8949cfca8881a96e218",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/se.f16.bin",
+      "bytes": 131072,
+      "sha256": "8c11d563251c78bfa7661a339954291a6d970ab93a67e08bdbf476fbfcdc9086",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/se_grad.f16.bin",
+      "bytes": 131072,
+      "sha256": "0a55463340a5cea3f2c36c24df22253fdaa295116efaf8f2f9eb41b49dff7ea5",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/locked_targets.json",
+      "bytes": 3064,
+      "sha256": "53cbe4506442136bcbff388d8122277ae367a61c67a5ec8db7cef1eba318a7fa",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/afm.png",
+      "bytes": 38788,
+      "sha256": "71d2519efe031a2ae32989f573115823289db4eba02ad2e628248871c80b662d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/bsd_ne.png",
+      "bytes": 59527,
+      "sha256": "af3b773e067b1e8ceb339d99566fe4ddae2f25cbb4e514f3036a9f68101dda26",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/bsd_nw.png",
+      "bytes": 61585,
+      "sha256": "64f8f6d85c06972ad398b256701727bc75617017c7ef22b785ca96cb0dbd374c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/bsd_se.png",
+      "bytes": 61528,
+      "sha256": "55687a5d718635bb6fffdef54abfab35fc35b032af7d9ef991cc9ff17c36d6b8",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/bsd_sw.png",
+      "bytes": 59198,
+      "sha256": "0e8b604319cdac2667bbe3ec6d3fa8ed3c4fd559030e16c23465975d62efdb7d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/gmag.png",
+      "bytes": 58704,
+      "sha256": "726dab46ac45a5aaf2f8d45af6eb4ea64c2a26cf09ba940af92ce60bab81b45d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/mae_recon_se.png",
+      "bytes": 3823,
+      "sha256": "6aae50269828ded7fedda2234728853dbe46c876dce70c1228c926ad34dc15cb",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/mae_residual_se.png",
+      "bytes": 3944,
+      "sha256": "e23c1aa366a122e0eac2de2b01daa224a49a07c31e69940a489cf7f091151fb8",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/qsum.png",
+      "bytes": 60947,
+      "sha256": "f6297cd4f01f57953935a480f0460a2c6e1d430760cf6d42f8fc07cc8c217045",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/se.png",
+      "bytes": 58734,
+      "sha256": "a6a56afc4b76503a5354856a5fae7e52ecd33a044fbb19d2b2ad930edfffbd17",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/previews/se_grad.png",
+      "bytes": 64437,
+      "sha256": "e700402bbc67ad02fd6b995c17b21132ec17625d89556663d31d44f57a4c1a30",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/specimen.json",
+      "bytes": 5655,
+      "sha256": "dff4c2f26f51770fed454f6cb7d390fd524abd7a3001abf60e8a3d1c5faf6092",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/adaptive_replay.json",
+      "bytes": 54982,
+      "sha256": "472435c277a706b2bc38bf2f679dd0854c6613f913454d8aba103f3cf27a1253",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/afm.f16.bin",
+      "bytes": 131072,
+      "sha256": "21d7e6005313ed659cfcc008115e76e3d1f2c54e61cb0a98d0fea9ad9305ecaa",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/bsd_ne.f16.bin",
+      "bytes": 131072,
+      "sha256": "482af7c589af6a39395a32ce221183980e2f1fb8b5d39a287885b3cbf57be202",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/bsd_nw.f16.bin",
+      "bytes": 131072,
+      "sha256": "f69e80e118c7711134fb252f34f9fdd4c615fd02ed0ff016c85bb29e664641ce",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/bsd_se.f16.bin",
+      "bytes": 131072,
+      "sha256": "bfb56fd738e6b3a8b84f667d35e5e7f77b1b50926cc733b1cdcc00ff7b2c47ed",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/bsd_sw.f16.bin",
+      "bytes": 131072,
+      "sha256": "41acdd291ff2949b0b6882d45bb1bf885aa7ae04f6a768c6ed38493601dcb2af",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/gmag.f16.bin",
+      "bytes": 131072,
+      "sha256": "d2b2f096b2dc365783cf11059f293c69cdc5d224d6f4bb5af8e2dee3782a8764",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/onnx_patch_avail.f32.bin",
+      "bytes": 20,
+      "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/onnx_patch_x.f16.bin",
+      "bytes": 40960,
+      "sha256": "a7af6428e461e6a4059b810415076e0b7266ecaaf9ac605d5b6a766c16bc56d7",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/qsum.f16.bin",
+      "bytes": 131072,
+      "sha256": "7850a1fef9bed2fc3efdcf59c50e56df426862ae9684672b0746b15bd01ffe12",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/se.f16.bin",
+      "bytes": 131072,
+      "sha256": "14b656c614f6b4f5a20a96f9299e44cd942c1df5b30c51790453e34b6d9cfe33",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/se_grad.f16.bin",
+      "bytes": 131072,
+      "sha256": "2e835b5f435b1c427434d7279ea0e90480c786f62d916364ad496deff12f8038",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/locked_targets.json",
+      "bytes": 3070,
+      "sha256": "5a3009da1a3e16df99fe7912dc2bcf8e461ac535d0af05aaecd41ac0012050b3",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/afm.png",
+      "bytes": 42578,
+      "sha256": "b63a15252771e021cff3bf4257b1d2f3d4400a39f9e1cf278188ea3785af6c33",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/bsd_ne.png",
+      "bytes": 65178,
+      "sha256": "79b8112222259c6f734b40bac22e1d53cd88e5bc34f4464ed4583a75b2949638",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/bsd_nw.png",
+      "bytes": 65152,
+      "sha256": "761a8111ab83ef48837f0bd82391ad8a1315007e1ae1824fa8651aae7550c4e7",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/bsd_se.png",
+      "bytes": 65289,
+      "sha256": "f94b02aa68f7aca026f9d72fe4b5cf8af7a617c96c9ba55bc14724e5a1cf737c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/bsd_sw.png",
+      "bytes": 65169,
+      "sha256": "19128ebdcd185e9eda08f567cc19f5ed8e043ba78c8f35d92c2a356f92ab58e1",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/gmag.png",
+      "bytes": 63092,
+      "sha256": "ed1f44a4e13f800898225fef2fbed84a8e61960ec59d7ca4b446ad8c336d8bea",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/mae_recon_se.png",
+      "bytes": 4121,
+      "sha256": "aa4d6dd366ab2f99f422e3b01353ca873defcec5d7ddf179aad02eef184530fd",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/mae_residual_se.png",
+      "bytes": 4038,
+      "sha256": "336e526ab828ccea57cca917caaa51ff710319e8ad4c5d7a984450d456aa87ca",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/qsum.png",
+      "bytes": 65525,
+      "sha256": "7df6b2fc0895a9988f357f84afa668d45bad57610222fb338042290e563e639e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/se.png",
+      "bytes": 64128,
+      "sha256": "fcd1e361c21614b0a8c00cf51feab8870ceff2931dcdac8ae6ea7c2af9fedff2",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/previews/se_grad.png",
+      "bytes": 65790,
+      "sha256": "916300c7b1ddab259fbfae1bdb0f4aab7515f04734901db846d6b425552741da",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/specimen.json",
+      "bytes": 5616,
+      "sha256": "90d6a9f55211d85760c3a6ce63d178169b9c562fd1445f8fa1babb1cc7dbd6e5",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/adaptive_replay.json",
+      "bytes": 56973,
+      "sha256": "4b686399044c7bc3b5fc9431b739e9c50338e1f2380f47f99698d22c9bc6cc70",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/afm.f16.bin",
+      "bytes": 131072,
+      "sha256": "3783c603a93702e456629d721e37639790df25824fe9ff7b70ed3053bdf11b20",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/bsd_ne.f16.bin",
+      "bytes": 131072,
+      "sha256": "4d4a3385a61c28523afa850936569660512871c31c91d5a35ee28d151194a8f9",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/bsd_nw.f16.bin",
+      "bytes": 131072,
+      "sha256": "54c87759337ffdc078e57a28ac84d4eb3d06a0b64f4d0e830f82560bfc5b25d6",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/bsd_se.f16.bin",
+      "bytes": 131072,
+      "sha256": "2f7bca27f0000b4ceb871dfc58080b5ae24c16da5746fcf1b2b5442a31b61515",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/bsd_sw.f16.bin",
+      "bytes": 131072,
+      "sha256": "da3ade72fdea29ca6bc0a515ae56c19b00e6d966ef03befccdaf34ba5196eea6",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/gmag.f16.bin",
+      "bytes": 131072,
+      "sha256": "9e73f2cdc247dffa992caf9decb503bb146371cce97cf63a2779b7fd713440f3",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/onnx_patch_avail.f32.bin",
+      "bytes": 20,
+      "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/onnx_patch_x.f16.bin",
+      "bytes": 40960,
+      "sha256": "a80565885146275cd72fdde0866253ae8a298715c181a80300dc07b71600902f",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/qsum.f16.bin",
+      "bytes": 131072,
+      "sha256": "d69b31a9d5caa326e526bb9f186287cfa32b5f62e1bc56a3dabf8e43677bec1a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/se.f16.bin",
+      "bytes": 131072,
+      "sha256": "a570f02b0b51a5aad8ab215168c68b43a133e6a4c0def10aa18292631b881688",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/se_grad.f16.bin",
+      "bytes": 131072,
+      "sha256": "5553c69e5fe04d9f7652614eda951a10849ffdeb80bf22aaac3498720bb34166",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/locked_targets.json",
+      "bytes": 3098,
+      "sha256": "4213a2bc6f00b218cf3d5b8f3808a219b51d94003712628a356b2a242f42c1ca",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/afm.png",
+      "bytes": 42049,
+      "sha256": "3fab65d95c8bcb35a36e1804278dc97a3750945d7423b9ee988c9b4c1e413a0e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/bsd_ne.png",
+      "bytes": 61873,
+      "sha256": "9390feda805ba75a97470164a612ca61965a9e8573a23c142ae37dc393ffb835",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/bsd_nw.png",
+      "bytes": 58955,
+      "sha256": "ea5274a308c2188f9d674aab4fdcb2037b352bdd10eba6958f27c774ad1a4535",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/bsd_se.png",
+      "bytes": 58397,
+      "sha256": "72c579c8e2a261a6a0854d5cef5aa53749d3677284b6a99d070092a4943178f2",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/bsd_sw.png",
+      "bytes": 61664,
+      "sha256": "695bd2393707f2cb7f411a493d8af4383430740be18e7060e827605c700c765c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/gmag.png",
+      "bytes": 57852,
+      "sha256": "400938e85f20ca44e970958b8c7dd026adadba641188f2a550d3d369517600f2",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/mae_recon_se.png",
+      "bytes": 3800,
+      "sha256": "60efea0369a7885f458e9cff20892d9ee3de7d908cf1b90c8f9eccb48dd32296",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/mae_residual_se.png",
+      "bytes": 3804,
+      "sha256": "ed1d67d948304fe63849ee01d97fd37eaf9fdaac7548e56ca5e66e9598de264d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/qsum.png",
+      "bytes": 60668,
+      "sha256": "ce0acc88ea3015cb3f7a90452a365e4f580e072e03e2cc35eb23bbf17030c471",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/se.png",
+      "bytes": 56696,
+      "sha256": "783eb6a6f9e9b55da7aed3f426d2c7ecea338efa7087405eccd0c9fed0bef29d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/previews/se_grad.png",
+      "bytes": 63283,
+      "sha256": "1af99df16f258efa33db48d6776bbeef674113e69160a0ede51a948f3a0bcf56",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/specimen.json",
+      "bytes": 5701,
+      "sha256": "a59c907fa934494e1c6be0d3a83c785f94b9b10f023d24df61e816088532641c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/adaptive_replay.json",
+      "bytes": 54901,
+      "sha256": "740e1150e9def72c34f0a5a6bd0b4393303a35b6983a270b241fd935f1fd8f4d",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/afm.f16.bin",
+      "bytes": 131072,
+      "sha256": "e3f43fc3decb256f0c2d88abdfc20a44b6cbc7b98c1fe117dc2b2ca5c972b7b5",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/bsd_ne.f16.bin",
+      "bytes": 131072,
+      "sha256": "323e3b78cfaa118347a220532ede2900b4f9723a3e1f21bf67b09ce95fc133f5",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/bsd_nw.f16.bin",
+      "bytes": 131072,
+      "sha256": "ac468565158cb7734b8e0b4c668db647338f7872451b6d538d6cac4fb64d608e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/bsd_se.f16.bin",
+      "bytes": 131072,
+      "sha256": "eb2048d50e0b8195d864066d760b2ddba96a9a6e41b0f2e4ddecc7da887fd802",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/bsd_sw.f16.bin",
+      "bytes": 131072,
+      "sha256": "52a36019e9e24932bdc3a2f0488d843d368277a84328035f0c8511a9d4ac3b74",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/gmag.f16.bin",
+      "bytes": 131072,
+      "sha256": "313ec727bfb03f7621bbc75658b2346f752b8d8a4dc4021b8473bbdcc9c82315",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/onnx_patch_avail.f32.bin",
+      "bytes": 20,
+      "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/onnx_patch_x.f16.bin",
+      "bytes": 40960,
+      "sha256": "99af2238d8c73627cd810b4e90f087cb2cdf49319b2972460062f1877ad21e40",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/qsum.f16.bin",
+      "bytes": 131072,
+      "sha256": "6f150c8d57c16a5fea0c3e4ca90c45e6d8120845a12b639b13e3824241834e20",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/se.f16.bin",
+      "bytes": 131072,
+      "sha256": "95ea2374457297103449c95831b8c1cb85bf3c1d9a4b74a9e219107de1e669f2",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/se_grad.f16.bin",
+      "bytes": 131072,
+      "sha256": "e3ce1c3c0298503d2cbfe9d6a9cd532c37e109b6db5b388ef7cb23b5df58a03b",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/locked_targets.json",
+      "bytes": 3069,
+      "sha256": "91ac14375f031c165abe8806c2030f0651ad6f4bb8aeee8e0d6e8c9dbee41e03",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/afm.png",
+      "bytes": 38731,
+      "sha256": "1e2eb5ec0ebd7245e5f601dd4f091bd32fa787a0df718f2bc8fb220f7aaf9695",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/bsd_ne.png",
+      "bytes": 61001,
+      "sha256": "a07b533bccec097f1b4863862d31c6fde95af5ed6dbb6a9f924c18ceffadfd30",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/bsd_nw.png",
+      "bytes": 60720,
+      "sha256": "61426aa4e6b1593a1df6f5d34f20589591bf73c2ca0aaa6b4ca25bacab9a370e",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/bsd_se.png",
+      "bytes": 59225,
+      "sha256": "b51d9d3cbb71ba520c37c5fced2d35d4a7fa16666abe6db61756ca9fdbdf8583",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/bsd_sw.png",
+      "bytes": 58935,
+      "sha256": "425e021d651e206df7eade8862d6c1f2a58aeb54060fc766dc0dda9cb49401b1",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/gmag.png",
+      "bytes": 57642,
+      "sha256": "3d62af549be904388c62be5e8bf523c12d55bc141152e18f09f9ccda4e3b8d54",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/mae_recon_se.png",
+      "bytes": 4044,
+      "sha256": "873b949a949b7f1e490eb739d15ebc2ff81c7a1f225b346f6b97950a8df2203c",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/mae_residual_se.png",
+      "bytes": 3758,
+      "sha256": "624ae8ddb6f8993fad8c45f1c4b5eb892510c618572925b97764641e3106d6bf",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/qsum.png",
+      "bytes": 59750,
+      "sha256": "efea4b0edd6591d4231f527b7c930674e3929d06b40848f63a2b0229c774da93",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/se.png",
+      "bytes": 57299,
+      "sha256": "e08ff5ccb4963ca94d8ce7e40de76681edd50fb4692fd09e394784d2d76eb6e9",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/previews/se_grad.png",
+      "bytes": 64006,
+      "sha256": "3aecdfecf917455279a5aa4cd7815fab9c46001cd64238f8fe4bf4a592a7c57b",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/specimen.json",
+      "bytes": 5666,
+      "sha256": "2be17a2dba16a669e84b92f2e28b8bfd9f3e401e7e5ce1c37548179144f95a53",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 237,
+      "sha256": "8b8e430aa25e39b8baa82857ef9bf7b8f06fe33bb27b7e1853c4271e3218bd15",
+      "kind": "static",
+      "source": "studio/web/public",
+      "redistribution": "PUBLIC"
+    },
+    {
+      "path": "icons.svg",
+      "bytes": 5031,
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+      "kind": "static",
+      "source": "studio/web/public",
+      "redistribution": "PUBLIC"
+    },
+    {
+      "path": "models/microencoder_encoder.onnx",
+      "bytes": 7914884,
+      "sha256": "3ba78ad20874e6d78c32cbf54289083dc6713fea7a3e67e042e9a5b034bf9daf",
+      "kind": "model",
+      "source": "exported from experiments/representation_learning/microencoder/mae/best_seed0.pt",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "models/microencoder_recon.onnx",
+      "bytes": 11414508,
+      "sha256": "1644416dd8b3fc15f57edcd47d48db5f04e2e8735f9f35f54b66d47940403a22",
+      "kind": "model",
+      "source": "exported from experiments/representation_learning/microencoder/mae/best_seed0.pt",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "models/model_config.json",
+      "bytes": 3427,
+      "sha256": "57d95fe980721b4408eb64d454df78e0016408d4e5a025a5d1632350b6668865",
+      "kind": "model",
+      "source": "exported from experiments/representation_learning/microencoder/mae/best_seed0.pt",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "ort/ort-wasm-simd-threaded.wasm",
+      "bytes": 12666427,
+      "sha256": "06b3f98e5aa2fffec1e3ac57a48bf1073828c6624e14d210750bc596c2e35d65",
+      "kind": "runtime",
+      "source": "onnxruntime-web WASM",
+      "redistribution": "THIRD_PARTY_LICENSE_ONNXRUNTIME"
+    }
+  ]
+}

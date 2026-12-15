@@ -1,0 +1,221 @@
+{
+  "id": "synth_relief",
+  "label": "Surface relief (synthetic)",
+  "theme": "surface_relief",
+  "seed": 9001,
+  "scenario": "standard",
+  "synthetic": true,
+  "scientific_benchmark": false,
+  "note": "Approved synthetic demonstration specimen \u2014 not FusionScope sponsor data",
+  "shape": [
+    256,
+    256
+  ],
+  "pitch_um": 0.05,
+  "has_bsd": true,
+  "has_afm": true,
+  "registration": "SYNTHETIC / recorded demo",
+  "channels": [
+    "se",
+    "gmag",
+    "qsum",
+    "bsd_ne",
+    "bsd_nw",
+    "bsd_se",
+    "bsd_sw",
+    "afm",
+    "se_grad"
+  ],
+  "arrays": {
+    "se": {
+      "path": "specimens/synth_relief/arrays/se.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "95ea2374457297103449c95831b8c1cb85bf3c1d9a4b74a9e219107de1e669f2",
+      "bytes": 131072
+    },
+    "gmag": {
+      "path": "specimens/synth_relief/arrays/gmag.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "313ec727bfb03f7621bbc75658b2346f752b8d8a4dc4021b8473bbdcc9c82315",
+      "bytes": 131072
+    },
+    "qsum": {
+      "path": "specimens/synth_relief/arrays/qsum.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "6f150c8d57c16a5fea0c3e4ca90c45e6d8120845a12b639b13e3824241834e20",
+      "bytes": 131072
+    },
+    "bsd_ne": {
+      "path": "specimens/synth_relief/arrays/bsd_ne.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "323e3b78cfaa118347a220532ede2900b4f9723a3e1f21bf67b09ce95fc133f5",
+      "bytes": 131072
+    },
+    "bsd_nw": {
+      "path": "specimens/synth_relief/arrays/bsd_nw.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "ac468565158cb7734b8e0b4c668db647338f7872451b6d538d6cac4fb64d608e",
+      "bytes": 131072
+    },
+    "bsd_se": {
+      "path": "specimens/synth_relief/arrays/bsd_se.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "eb2048d50e0b8195d864066d760b2ddba96a9a6e41b0f2e4ddecc7da887fd802",
+      "bytes": 131072
+    },
+    "bsd_sw": {
+      "path": "specimens/synth_relief/arrays/bsd_sw.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "52a36019e9e24932bdc3a2f0488d843d368277a84328035f0c8511a9d4ac3b74",
+      "bytes": 131072
+    },
+    "afm": {
+      "path": "specimens/synth_relief/arrays/afm.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "e3f43fc3decb256f0c2d88abdfc20a44b6cbc7b98c1fe117dc2b2ca5c972b7b5",
+      "bytes": 131072
+    },
+    "se_grad": {
+      "path": "specimens/synth_relief/arrays/se_grad.f16.bin",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "float16",
+      "sha256": "e3ce1c3c0298503d2cbfe9d6a9cd532c37e109b6db5b388ef7cb23b5df58a03b",
+      "bytes": 131072
+    }
+  },
+  "previews": {
+    "se": "previews/se.png",
+    "gmag": "previews/gmag.png",
+    "qsum": "previews/qsum.png",
+    "bsd_ne": "previews/bsd_ne.png",
+    "bsd_nw": "previews/bsd_nw.png",
+    "bsd_se": "previews/bsd_se.png",
+    "bsd_sw": "previews/bsd_sw.png",
+    "afm": "previews/afm.png",
+    "se_grad": "previews/se_grad.png"
+  },
+  "locked_targets": "locked_targets.json",
+  "adaptive_replay": "adaptive_replay.json",
+  "onnx_patch": {
+    "cy": 124,
+    "cx": 172,
+    "r0": 92,
+    "c0": 140,
+    "patch_px": 64,
+    "x": "arrays/onnx_patch_x.f16.bin",
+    "avail": "arrays/onnx_patch_avail.f32.bin",
+    "channel_order": [
+      "se",
+      "bsd_ne",
+      "bsd_nw",
+      "bsd_se",
+      "bsd_sw"
+    ],
+    "recorded_embedding": [
+      -0.7812088131904602,
+      0.14402419328689575,
+      0.45402026176452637,
+      0.45337530970573425,
+      -0.14845211803913116,
+      0.8345710039138794,
+      -1.0081005096435547,
+      0.3360903859138489,
+      -0.020320609211921692,
+      -0.4988667368888855,
+      0.33970746397972107,
+      0.005876865237951279,
+      0.49414584040641785,
+      -0.03339691460132599,
+      0.7625913023948669,
+      -0.7850492000579834,
+      0.26131319999694824,
+      -0.046383798122406006,
+      0.47554945945739746,
+      0.38998451828956604,
+      -0.1322340965270996,
+      -0.1266186237335205,
+      -0.35356032848358154,
+      -0.4101521074771881,
+      0.5806576013565063,
+      -0.012696441262960434,
+      0.08393681049346924,
+      0.9846833944320679,
+      0.009191777557134628,
+      -0.010524865239858627,
+      -0.2924196720123291,
+      -0.7386882305145264,
+      -0.7809894680976868,
+      -0.12410411238670349,
+      -0.14383333921432495,
+      0.21236145496368408,
+      0.569180428981781,
+      0.2282380759716034,
+      0.06673651933670044,
+      -0.5626800656318665,
+      0.2223089188337326,
+      -0.21301445364952087,
+      0.2950176000595093,
+      -0.18479076027870178,
+      -0.8817181587219238,
+      -0.5436119437217712,
+      -0.5451295971870422,
+      -0.02300858125090599,
+      -0.17014054954051971,
+      -0.4079468846321106,
+      -0.2492186725139618,
+      -0.8320622444152832,
+      -0.03827960044145584,
+      -0.0018517542630434036,
+      0.03373021259903908,
+      -0.2304222136735916,
+      -0.9678384065628052,
+      0.5997097492218018,
+      -0.7610118389129639,
+      -0.5008101463317871,
+      -0.012367572635412216,
+      0.5969001054763794,
+      0.02379469946026802,
+      -0.44227638840675354
+    ],
+    "recon_preview": "previews/mae_recon_se.png"
+  },
+  "window_side_px": 24,
+  "sync_navigation": false,
+  "locked_targets_policy": "M2_reliability_fusion",
+  "locked_targets_method": "recorded_prior_score"
+}

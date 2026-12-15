@@ -1,0 +1,126 @@
+{
+  "aggregate": [
+    {
+      "method": "A_classical_static",
+      "mean_all": 0.28329583144512727,
+      "n_all": 40,
+      "mean_complete_modality": 0.2738429537977008,
+      "n_complete": 35,
+      "mean_missing_bsd": 0.34946597497711324,
+      "n_missing": 5
+    },
+    {
+      "method": "B_classical_adaptive",
+      "mean_all": 0.29384630664668554,
+      "n_all": 40,
+      "mean_complete_modality": 0.28621451567415784,
+      "n_complete": 35,
+      "mean_missing_bsd": 0.34726884345437903,
+      "n_missing": 5
+    },
+    {
+      "method": "bsd_magnitude",
+      "mean_all": 0.3601672126429947,
+      "n_all": 35,
+      "mean_complete_modality": 0.3601672126429947,
+      "n_complete": 35,
+      "mean_missing_bsd": null,
+      "n_missing": 0
+    },
+    {
+      "method": "prior_only_static",
+      "mean_all": 0.3509403369852768,
+      "n_all": 40,
+      "mean_complete_modality": 0.3449693480276393,
+      "n_complete": 35,
+      "mean_missing_bsd": 0.3927372596887397,
+      "n_missing": 5
+    },
+    {
+      "method": "residual_classical_kernel",
+      "mean_all": 0.34338799102137846,
+      "n_all": 40,
+      "mean_complete_modality": 0.3375979586126884,
+      "n_complete": 35,
+      "mean_missing_bsd": 0.3839182178822093,
+      "n_missing": 5
+    },
+    {
+      "method": "residual_classical_static",
+      "mean_all": 0.2067934092974156,
+      "n_all": 40,
+      "mean_complete_modality": 0.19761524121108362,
+      "n_complete": 35,
+      "mean_missing_bsd": 0.2710405859017394,
+      "n_missing": 5
+    },
+    {
+      "method": "residual_reliability_gated",
+      "mean_all": 0.3452178062654873,
+      "n_all": 40,
+      "mean_complete_modality": 0.33968917603452703,
+      "n_complete": 35,
+      "mean_missing_bsd": 0.3839182178822093,
+      "n_missing": 5
+    }
+  ],
+  "bootstrap": {
+    "residual_gated_minus_B": {
+      "mean": 0.051371499618801844,
+      "lo": 0.03487356177121613,
+      "hi": 0.06877864496850994,
+      "n": 40
+    },
+    "residual_classical_minus_B": {
+      "mean": 0.04954168437469297,
+      "lo": 0.03373238425630765,
+      "hi": 0.06628920854105214,
+      "n": 40
+    },
+    "gated_minus_classical_residual": {
+      "mean": 0.0018298152441088734,
+      "lo": -0.0006384011470640337,
+      "hi": 0.005144584850456139,
+      "n": 40
+    },
+    "residual_gated_minus_bsd": {
+      "mean": -0.02047803660846761,
+      "lo": -0.02929698309100495,
+      "hi": -0.01212682997903592,
+      "n": 35
+    },
+    "residual_gated_minus_prior_static": {
+      "mean": -0.005722530719789496,
+      "lo": -0.011659459699874196,
+      "hi": 0.0004453830113161665,
+      "n": 40
+    },
+    "B_minus_prior_static": {
+      "mean": -0.05709403033859134,
+      "lo": -0.07292580103934858,
+      "hi": -0.041802263581605895,
+      "n": 40
+    }
+  },
+  "conclusion": {
+    "learned_features_incremental": "NEGLIGIBLE",
+    "overall_superiority_vs_bsd": "NO",
+    "prior_vs_adaptation": "prior_explains_most"
+  },
+  "n_seeds": 40,
+  "gate": {
+    "version": "reliability_gated_v1",
+    "min_learned_spearman": 0.15,
+    "learned_weight": 0.25,
+    "beta0": 1.5,
+    "beta_gamma": 1.0,
+    "lengthscale_um": 1.5,
+    "classical_feature_ls": 1.5,
+    "learned_feature_ls": 3.0,
+    "noise_variance": 0.05,
+    "redundancy_um": 1.2,
+    "seed": 0,
+    "go": true,
+    "go_reason": "Residual adaptive improves holdout classical adaptive with supportive bootstrap"
+  }
+}
