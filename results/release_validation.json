@@ -1,119 +1,89 @@
 {
-  "release_decision": "GO_WITH_LIMITATIONS",
-  "decision_rationale": "Publication + Render packaging ready. Pages offline demo preserved. Public Claude disabled by default; judge Bearer prepared. Docker daemon unavailable here. Registration LIMITED. No push/deploy until owner approval.",
+  "release_decision": "NO_GO_PENDING_DEPLOY",
+  "decision_rationale": "Local P0 fixes implemented and unit-tested (public connected synthetic profile, Claude unlock + Authorization header, durable spend reservation ledger). Live Render still serves pre-fix code (v0.6.0): defaults to brass without imagery; Claude public enabled without judge token. Do not enable paid Claude until deploy + spend smoke tests pass. No push until owner approval.",
   "algorithm_expansion": "STOPPED",
   "gpu_training": "STOPPED",
-  "final_release_patch": {
-    "archive": "microscientist-final-release-patch.zip",
-    "files_merged": 31,
-    "merge_mode": "SAFE_OVERLAY_hash_verified"
+  "as_of": "2026-04-15Tlocal",
+  "local_validation": {
+    "pytest_focused_public_connected": 41,
+    "pytest_full_public": {
+      "passed": 121,
+      "failed_windows_symlink_privilege": 2,
+      "note": "test_symlink_rejected / test_forbidden_reference_access require symlink privilege on Windows; not regressions from this patch"
+    },
+    "unittest_baseline": "OK",
+    "synthetic_preview_adaptive_identity": true,
+    "six_approved_specimens": true,
+    "spend_ledger_reserve_reconcile": true,
+    "stream_requires_authorization": true
   },
-  "publication_fixes": {
-    "viewer_fit_to_view": true,
-    "viewer_actual_size": true,
-    "generate_log_removed": true,
-    "public_manifest_n": 163,
-    "npy_gitignore_allowlist": true,
-    "repro_scripts_allowlisted": [
-      "experiments/adaptive_measurement/run_registration_feasibility.py",
-      "experiments/adaptive_measurement/run_synthetic_benchmark.py",
-      "experiments/adaptive_measurement/run_factorial_benchmark.py",
-      "experiments/adaptive_measurement/run_exploratory_real.py"
-    ],
-    "claude_disabled_on_pages": true
+  "live_render_observed_pre_deploy": {
+    "url": "https://microscientist-ai.onrender.com/",
+    "health_version": "0.6.0",
+    "private_datasets_mounted": false,
+    "fields_include_six_synthetics": false,
+    "default_still_lists_brass_first": true,
+    "brass_preview": "HTTP 404",
+    "claude_configured": true,
+    "public_claude_enabled": true,
+    "judge_token_configured": false,
+    "note": "Misconfiguration risk: public Claude without judge token on live host until redeployed with this patch and secrets"
   },
-  "pytest_public": {
-    "passed": 115,
-    "deselected_integration": 2
+  "live_pages_observed": {
+    "url": "https://mukesh-scs.github.io/microscientist-ai/",
+    "synthetic_workspace": true,
+    "demo_banner": true,
+    "claude_disabled": true
   },
-  "unittest_baseline": "OK",
-  "protocol_freeze": "OK",
-  "tsc_via_production_build": "OK",
-  "build_production": "OK",
-  "build_pages": "OK",
-  "public_demo_adapter": "OK",
-  "verify_public_demo": true,
-  "public_assets_manifest_n": 163,
-  "git_track_public_assets": "OK_163_not_ignored",
-  "browser_onnx_wasm": {
-    "encode_max_abs_vs_recorded": 1.811981201171875e-05,
-    "reconstruct_max_abs_vs_recorded_embedding": 1.811981201171875e-05,
-    "reconstruct_canvas": true,
-    "recon_se_len": 4096,
-    "chromium": true,
-    "firefox": true,
-    "api_hits_localhost": 0,
-    "pass": true,
-    "artifact": "results/browser_validation/onnx_recon.json"
-  },
-  "clean_temp_validation": {
-    "stage": "/tmp/msa-clean-I4CgyX",
-    "pytest_public": 115,
-    "unittest": 5,
-    "verify_public_demo": true,
-    "build_production": true,
-    "build_pages": true,
-    "adapter": true,
-    "browser_smoke_fit_control": true,
-    "browser_smoke_api_hits": 0,
-    "generate_log_absent": true,
-    "repro_scripts_present": true,
-    "frozen_npy_present": true
-  },
-  "physical_budget": {
-    "mapping": "stage_coordinate_native_afm",
-    "headline_eligible": false,
-    "registration": "LIMITED",
-    "legacy_preserved": true
+  "publication_fixes_in_tree": {
+    "public_connected_profile": true,
+    "synthetic_world_v2_shared_maps": true,
+    "judge_unlock_ui_bearer_memory": true,
+    "spend_ledger_sqlite_reservation": true,
+    "readme_publication_pass": true,
+    "onnx_numerical_script_extended": true
   },
   "security": {
     "server_owned_sessions": true,
     "afm_preview_gated": true,
     "pages_uses_api_key": false,
-    "claude_not_public": true,
-    "generate_log_absent": true,
+    "claude_bearer_required_for_stream": true,
+    "spend_fail_closed_without_ledger": true,
     "judge_token_auth": "Bearer JUDGE_ACCESS_TOKEN",
     "cors_not_auth": true,
-    "spend_ledger": "/tmp/microscientist_ai_spend.json",
-    "rate_limits": true
+    "spend_ledger": "SQLite via AI_SPEND_LEDGER_PATH (optional DATABASE_URL)",
+    "rate_limits_on_claude_paths": true
   },
-  "ci": {
-    "no_private_datasets": true,
-    "no_credentials": true,
-    "no_gpu": true,
-    "no_fastapi_required": true,
-    "pages_claude_disabled": true
+  "historical_zip_evidence": {
+    "note": "Prior release zip hashes retained for audit; not current deploy status",
+    "zip": "microscientist-ai-final-release.zip",
+    "zip_sha256": "706b80aa878cd8855e03ce6303ab0b3d943cc3e932d48453d772724b733852b1",
+    "zip_bytes": 31016312
   },
-  "docker_build": "BLOCKED_no_docker_daemon",
-  "zip": "microscientist-ai-final-release.zip",
-  "zip_abs": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/microscientist-ai-final-release.zip",
   "push": "NOT_DONE_await_owner",
-  "zip_sha256": "706b80aa878cd8855e03ce6303ab0b3d943cc3e932d48453d772724b733852b1",
-  "zip_bytes": 31016312,
-  "zip_files": 589,
-  "zip_mb": 31.02,
-  "zip_sha256_sidecar": "microscientist-ai-final-release.zip.sha256",
-  "render": {
-    "dockerfile_port": true,
-    "bind_0_0_0_0": true,
-    "requirements_prod": true,
-    "render_yaml": true,
-    "health_check": "/api/health",
-    "claude_public_default": false,
-    "judge_bearer_prepared": true,
-    "docker_build_this_host": "BLOCKED_no_docker_daemon"
+  "render_env_required_for_claude": {
+    "MICROSCIENTIST_DEPLOYMENT_PROFILE": "public_connected",
+    "MICROSCIENTIST_AI_OFFLINE": "0",
+    "MICROSCIENTIST_PUBLIC_CLAUDE": "1",
+    "JUDGE_ACCESS_TOKEN": "secret >=16 chars",
+    "ANTHROPIC_API_KEY": "secret",
+    "AI_GLOBAL_SPEND_CAP_USD": "5",
+    "AI_SESSION_SPEND_LIMIT_USD": "0.50",
+    "AI_REQUEST_SPEND_LIMIT_USD": "0.10",
+    "AI_MAX_CONCURRENT_REQUESTS": "1",
+    "AI_MAX_TOOL_ROUNDS": "4",
+    "AI_MAX_OUTPUT_TOKENS": "1024",
+    "AI_RATE_LIMIT_PER_WINDOW": "3",
+    "AI_RATE_LIMIT_WINDOW_S": "60",
+    "AI_SPEND_LEDGER_PATH": "persistent path or attach disk",
+    "DATABASE_URL": "optional Postgres"
   },
-  "memory_probe": {
-    "artifact": "results/render_memory_probe.json",
-    "peak_mb": 93.75,
-    "render_free_512mb_sufficient_estimated": true,
-    "note": "In-process TestClient RSS; Docker+uvicorn may add ~50\u2013120 MB; single worker required"
-  },
-  "api_smoke": {
-    "health": true,
-    "synthetic_adaptive": true,
-    "agent_offline_fallback": true,
-    "stream_blocked_without_judge": true,
-    "pages_public_assets_present": true
-  }
+  "next_gates": [
+    "Owner-approved git push to trigger Render + Pages deploy",
+    "Confirm /api/health version >= 0.7.0 and default_field_id=synthetic_demo",
+    "Confirm /api/fields lists six synthetics",
+    "Unauthorized /api/agent/stream returns 401 with zero Anthropic calls",
+    "Authorized unlock + single smoke ask under spend caps",
+    "Keep MICROSCIENTIST_PUBLIC_CLAUDE=0 until smoke passes"
+  ]
 }

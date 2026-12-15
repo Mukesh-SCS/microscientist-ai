@@ -44,7 +44,17 @@ VALID_PAGES = {
     "/reports",
     "/settings",
 }
-VALID_FIELDS = {"brass_eval", "polymer_fine", "wire_60um", "synthetic_demo"}
+VALID_FIELDS = {
+    "brass_eval",
+    "polymer_fine",
+    "wire_60um",
+    "synthetic_demo",
+    "synth_composition",
+    "synth_mixed",
+    "synth_noise",
+    "synth_missing_bsd",
+    "synth_partial_afm",
+}
 VALID_POLICIES = {
     "B0_random",
     "B1_se_contrast",
@@ -140,30 +150,30 @@ def resolve_model(requested: Optional[str], *, review: bool = False, light: bool
 
 def max_tool_rounds() -> int:
     try:
-        return max(1, min(10, int(os.environ.get("AI_MAX_TOOL_ROUNDS", "6"))))
+        return max(1, min(10, int(os.environ.get("AI_MAX_TOOL_ROUNDS", "4"))))
     except ValueError:
-        return 6
+        return 4
 
 
 def max_output_tokens() -> int:
     try:
-        return max(256, min(8192, int(os.environ.get("AI_MAX_OUTPUT_TOKENS", "2048"))))
+        return max(256, min(8192, int(os.environ.get("AI_MAX_OUTPUT_TOKENS", "1024"))))
     except ValueError:
-        return 2048
+        return 1024
 
 
 def session_spend_limit_usd() -> float:
     try:
-        return max(0.0, float(os.environ.get("AI_SESSION_SPEND_LIMIT_USD", "2.0")))
+        return max(0.0, float(os.environ.get("AI_SESSION_SPEND_LIMIT_USD", "0.50")))
     except ValueError:
-        return 2.0
+        return 0.50
 
 
 def request_spend_limit_usd() -> float:
     try:
-        return max(0.0, float(os.environ.get("AI_REQUEST_SPEND_LIMIT_USD", "0.50")))
+        return max(0.0, float(os.environ.get("AI_REQUEST_SPEND_LIMIT_USD", "0.10")))
     except ValueError:
-        return 0.50
+        return 0.10
 
 
 def _rates_for(model: str) -> Tuple[float, float]:
@@ -1017,6 +1027,28 @@ def _check_spend(session: det.AgentSession, usage: UsageAccumulator) -> Optional
     return None
 
 
+def _reserve_round(
+    *,
+    identity: str,
+    session_key: str,
+    request_id: str,
+    model_id: str,
+):
+    """Reserve conservative max cost before each billable provider call. Fail-closed."""
+    from studio.api import spend_ledger
+
+    if not spend_ledger.ledger_available():
+        raise RuntimeError("spend_ledger_unavailable")
+    amount = spend_ledger.conservative_request_reserve_usd(model_id, max_output_tokens())
+    return spend_ledger.reserve(
+        identity=identity or "anonymous",
+        session_key=session_key or "default",
+        request_id=request_id,
+        max_usd=amount,
+        model=model_id,
+    )
+
+
 def _build_messages(question: str, session: det.AgentSession, workspace_note: str) -> List[Dict[str, Any]]:
     messages: List[Dict[str, Any]] = []
     for turn in list(session.history)[-13:-1]:
@@ -1112,7 +1144,7 @@ def _prepare_ctx(
     run, tables = det._load_run_tables(run_id)
     ctx = ToolContext(
         run_id=run_id,
-        field=field or "brass_eval",
+        field=field or "synthetic_demo",
         policy=policy,
         region_id=region_id,
         replay_state=replay_state if replay_state in VALID_REPLAY else "survey",
@@ -1140,10 +1172,15 @@ def claude_answer(
     target_lock_verified: bool = False,
     planning_mode: bool = False,
     request_id: Optional[str] = None,
+    identity: str = "anonymous",
 ) -> Dict[str, Any]:
+    from studio.api import spend_ledger
+
     load_project_dotenv()
     if not claude_configured():
         raise RuntimeError("Claude not configured")
+    if not spend_ledger.ledger_available():
+        raise RuntimeError("spend_ledger_unavailable")
 
     rid = register_request(request_id)
     session, ctx, messages = _prepare_ctx(
@@ -1162,10 +1199,14 @@ def claude_answer(
         raise RuntimeError("Session spend limit already reached")
 
     model_id = resolve_model(model, review=review, light=light)
+    if model_id not in APPROVED_MODELS:
+        clear_request(rid)
+        raise RuntimeError("model_not_allowlisted")
     usage = UsageAccumulator()
     client = _client()
     thinking_all: List[str] = []
     cancelled = False
+    last_reservation = None
 
     try:
         for _round in range(max_tool_rounds()):
@@ -1176,14 +1217,52 @@ def claude_answer(
             if spend_err and usage.input_tokens > 0:
                 break
 
-            resp = client.messages.create(
-                model=model_id,
-                max_tokens=max_output_tokens(),
-                system=SYSTEM_PROMPT,
-                tools=TOOL_DEFINITIONS,
-                messages=messages,
-            )
+            # Atomic reservation BEFORE the billable provider call
+            try:
+                last_reservation = _reserve_round(
+                    identity=identity,
+                    session_key=session_id,
+                    request_id=rid,
+                    model_id=model_id,
+                )
+            except RuntimeError as exc:
+                if usage.input_tokens > 0:
+                    break
+                clear_request(rid)
+                raise RuntimeError(f"spend_reserve_failed:{exc}") from exc
+
+            try:
+                resp = client.messages.create(
+                    model=model_id,
+                    max_tokens=max_output_tokens(),
+                    system=SYSTEM_PROMPT,
+                    tools=TOOL_DEFINITIONS,
+                    messages=messages,
+                )
+            except Exception:
+                spend_ledger.release(last_reservation, reason="provider_error")
+                last_reservation = None
+                raise
+
+            round_usage = UsageAccumulator()
+            round_usage.add(resp.usage, model_id)
             usage.add(resp.usage, model_id)
+            spend_ledger.reconcile(
+                last_reservation,
+                actual_usd=round_usage.cost(),
+                input_tokens=round_usage.input_tokens,
+                output_tokens=round_usage.output_tokens,
+                model=model_id,
+                status="settled",
+            )
+            last_reservation = None
+            # Mirror into studio session spend tracker
+            try:
+                from studio.api.studio_sessions import record_spend_global
+
+                record_spend_global(round_usage.cost(), session_key=session_id)
+            except Exception:
+                pass
             thinking_all.extend(extract_thinking_from_content(resp.content))
 
             if _check_spend(session, usage):
@@ -1255,6 +1334,11 @@ def claude_answer(
             cancelled=cancelled,
         )
     finally:
+        if last_reservation is not None:
+            try:
+                spend_ledger.release(last_reservation, reason="cancelled_or_error")
+            except Exception:
+                pass
         clear_request(rid)
 
 
@@ -1273,7 +1357,10 @@ def claude_stream(
     target_lock_verified: bool = False,
     planning_mode: bool = False,
     request_id: Optional[str] = None,
+    identity: str = "anonymous",
 ) -> Generator[Dict[str, Any], None, None]:
+    from studio.api import spend_ledger
+
     load_project_dotenv()
     t0 = time.time()
     rid = register_request(request_id)
@@ -1285,6 +1372,11 @@ def claude_stream(
             question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
         )
         yield {"event": "final", "data": reply}
+        clear_request(rid)
+        return
+
+    if not spend_ledger.ledger_available():
+        yield {"event": "error", "data": {"message": "Spend ledger unavailable — Claude disabled (fail-closed)."}}
         clear_request(rid)
         return
 
@@ -1301,22 +1393,27 @@ def claude_stream(
             planning_mode=planning_mode,
         )
     except Exception as exc:  # noqa: BLE001
-        yield {"event": "error", "data": {"message": str(exc)}}
+        yield {"event": "error", "data": {"message": str(exc)[:200]}}
         clear_request(rid)
         return
 
     if session.estimated_cost_usd >= session_spend_limit_usd() > 0:
-        yield {"event": "error", "data": {"message": "Session spend limit already reached"}}
+        yield {"event": "error", "data": {"message": "Session spend limit already reached", "code": "usage_limit"}}
         if session.history and session.history[-1].role == "user":
             session.history.pop()
         clear_request(rid)
         return
 
     model_id = resolve_model(model, review=review, light=light)
+    if model_id not in APPROVED_MODELS:
+        yield {"event": "error", "data": {"message": "Model not on public allowlist"}}
+        clear_request(rid)
+        return
     usage = UsageAccumulator()
     thinking_all: List[str] = []
     final_text = ""
     cancelled = False
+    last_reservation = None
 
     try:
         client = _client()
@@ -1328,43 +1425,84 @@ def claude_stream(
                 "event": "status",
                 "data": {"phase": "model", "round": round_i + 1, "model": model_id, "request_id": rid},
             }
-            with client.messages.stream(
-                model=model_id,
-                max_tokens=max_output_tokens(),
-                system=SYSTEM_PROMPT,
-                tools=TOOL_DEFINITIONS,
-                messages=messages,
-            ) as stream:
-                for event in stream:
-                    if is_cancelled(rid):
-                        cancelled = True
-                        break
-                    et = getattr(event, "type", None)
-                    if et == "content_block_delta":
-                        delta = getattr(event, "delta", None)
-                        dtype = getattr(delta, "type", None) if delta else None
-                        if dtype == "text_delta":
-                            chunk = getattr(delta, "text", "") or ""
-                            if chunk:
-                                yield {"event": "text_delta", "data": {"text": chunk}}
-                        elif dtype == "thinking_delta":
-                            # Keep thinking internal — do not stream to clients
-                            pass
-                    elif et == "content_block_start":
-                        block = getattr(event, "content_block", None)
-                        if block is not None and _block_type(block) == "tool_use":
-                            yield {
-                                "event": "tool_start",
-                                "data": {
-                                    "name": getattr(block, "name", None),
-                                    "id": getattr(block, "id", None),
-                                },
-                            }
-                if cancelled:
-                    break
-                resp = stream.get_final_message()
+            try:
+                last_reservation = _reserve_round(
+                    identity=identity,
+                    session_key=session_id,
+                    request_id=rid,
+                    model_id=model_id,
+                )
+            except RuntimeError as exc:
+                yield {
+                    "event": "error",
+                    "data": {
+                        "message": f"Budget reservation failed: {exc}",
+                        "code": "usage_limit" if "cap" in str(exc) or "limit" in str(exc) else "reserve_failed",
+                    },
+                }
+                break
 
+            try:
+                with client.messages.stream(
+                    model=model_id,
+                    max_tokens=max_output_tokens(),
+                    system=SYSTEM_PROMPT,
+                    tools=TOOL_DEFINITIONS,
+                    messages=messages,
+                ) as stream:
+                    for event in stream:
+                        if is_cancelled(rid):
+                            cancelled = True
+                            break
+                        et = getattr(event, "type", None)
+                        if et == "content_block_delta":
+                            delta = getattr(event, "delta", None)
+                            dtype = getattr(delta, "type", None) if delta else None
+                            if dtype == "text_delta":
+                                chunk = getattr(delta, "text", "") or ""
+                                if chunk:
+                                    yield {"event": "text_delta", "data": {"text": chunk}}
+                            elif dtype == "thinking_delta":
+                                pass
+                        elif et == "content_block_start":
+                            block = getattr(event, "content_block", None)
+                            if block is not None and _block_type(block) == "tool_use":
+                                yield {
+                                    "event": "tool_start",
+                                    "data": {
+                                        "name": getattr(block, "name", None),
+                                        "id": getattr(block, "id", None),
+                                    },
+                                }
+                    if cancelled:
+                        spend_ledger.release(last_reservation, reason="cancelled")
+                        last_reservation = None
+                        break
+                    resp = stream.get_final_message()
+            except Exception:
+                if last_reservation is not None:
+                    spend_ledger.release(last_reservation, reason="provider_error")
+                    last_reservation = None
+                raise
+
+            round_usage = UsageAccumulator()
+            round_usage.add(resp.usage, model_id)
             usage.add(resp.usage, model_id)
+            spend_ledger.reconcile(
+                last_reservation,
+                actual_usd=round_usage.cost(),
+                input_tokens=round_usage.input_tokens,
+                output_tokens=round_usage.output_tokens,
+                model=model_id,
+                status="settled",
+            )
+            last_reservation = None
+            try:
+                from studio.api.studio_sessions import record_spend_global
+
+                record_spend_global(round_usage.cost(), session_key=session_id)
+            except Exception:
+                pass
             thinking_all.extend(extract_thinking_from_content(resp.content))
             if _check_spend(session, usage):
                 final_text = extract_text_from_content(resp.content) or (
@@ -1414,6 +1552,10 @@ def claude_stream(
         if cancelled and not final_text:
             final_text = "Investigation cancelled by user."
 
+        if not final_text and usage.input_tokens == 0:
+            yield {"event": "error", "data": {"message": "No billable response (budget or cancellation).", "code": "usage_limit"}}
+            return
+
         reply = _finalize_reply(
             text=final_text,
             ctx=ctx,
@@ -1440,6 +1582,11 @@ def claude_stream(
         reply["claude_fallback_reason"] = str(exc)[:500]
         yield {"event": "final", "data": reply}
     finally:
+        if last_reservation is not None:
+            try:
+                spend_ledger.release(last_reservation, reason="cancelled_or_error")
+            except Exception:
+                pass
         clear_request(rid)
 
 
@@ -1468,6 +1615,7 @@ def answer_with_claude_or_fallback(
     target_lock_verified: bool = False,
     planning_mode: bool = False,
     request_id: Optional[str] = None,
+    identity: str = "anonymous",
 ) -> Dict[str, Any]:
     load_project_dotenv()
     if force_offline or not claude_configured():
@@ -1475,6 +1623,7 @@ def answer_with_claude_or_fallback(
             question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
         )
         reply["claude_enabled"] = False
+        reply["engine"] = reply.get("engine") or "deterministic_offline_assistant"
         return reply
     try:
         return claude_answer(
@@ -1491,6 +1640,7 @@ def answer_with_claude_or_fallback(
             target_lock_verified=target_lock_verified,
             planning_mode=planning_mode,
             request_id=request_id,
+            identity=identity,
         )
     except Exception as exc:  # noqa: BLE001
         reply = _offline_context_answer(
@@ -1498,5 +1648,10 @@ def answer_with_claude_or_fallback(
         )
         reply["claude_enabled"] = False
         reply["claude_fallback_reason"] = str(exc)[:500]
-        reply["engine"] = "deterministic_scientific_tools_v3_fallback"
+        code = str(exc)
+        if "spend" in code or "cap" in code or "ledger" in code:
+            reply["engine"] = "spend_limit_guard"
+            reply["reliability_status"] = "USAGE_LIMIT"
+        else:
+            reply["engine"] = "deterministic_scientific_tools_v3_fallback"
         return reply

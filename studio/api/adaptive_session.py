@@ -11,8 +11,8 @@ import numpy as np
 
 from microscientist_core.adaptive.gp_planner import AdaptiveGPConfig
 from microscientist_core.adaptive.replay import AdaptiveInvestigation
-from microscientist_core.adaptive.synthetic_benchmark import SyntheticWorld
 from microscientist_core.coordinates import GridSpec
+from studio.api.synthetic_demo import adaptive_arrays, is_synthetic_field, resolve_specimen
 
 _SESSIONS: Dict[str, Dict[str, Any]] = {}
 _DISPATCH_LOCK = threading.RLock()
@@ -41,29 +41,32 @@ def _purge_expired() -> None:
         _SESSIONS.pop(sid, None)
 
 
-def _from_synthetic(seed: int = 101, budget_k: int = 5) -> AdaptiveInvestigation:
-    world = SyntheticWorld(seed=seed)
-    maps = world.generate()
-    pitch = float(world.pitch_um)
-    h, w = maps["se"].shape
+def _from_synthetic(field_id: str = "synthetic_demo", budget_k: int = 5) -> AdaptiveInvestigation:
+    """Use the same synthetic_world_v2 maps as preview / planner (approved demo seeds)."""
+    arrays = adaptive_arrays(field_id)
+    pitch = float(arrays["pitch_um"])
+    se = arrays["se"]
+    h, w = se.shape
+    side = int(arrays["side"])
+    seed = int(arrays["seed"])
     grid = GridSpec((h, w), 0.0, 0.0, w * pitch, h * pitch)
     return AdaptiveInvestigation(
-        field_id=f"synthetic_bench_{seed}",
-        se=maps["se"],
-        afm=maps["afm"],
-        gmag=maps["gmag"],
-        qsum=maps["qsum"],
+        field_id=arrays["field_id"],
+        se=se,
+        afm=arrays["afm"],
+        gmag=arrays["gmag"],
+        qsum=arrays["qsum"],
         pitch_y_um=pitch,
         pitch_x_um=pitch,
-        side=world.side,
+        side=side,
         budget_k=budget_k,
-        stride=6,
+        stride=max(4, side // 2),
         config=AdaptiveGPConfig(seed=seed),
-        label="SYNTHETIC_BENCHMARK",
+        label=arrays["label"],
         survey_grid=grid,
-        afm_native=maps["afm"],
+        afm_native=arrays["afm"],
         afm_grid=grid,
-        physical_window_um=world.side * pitch,
+        physical_window_um=side * pitch,
     )
 
 
@@ -145,13 +148,21 @@ def create_session(
             _SESSIONS.pop(oldest, None)
         sid = str(uuid4())
         try:
-            if field_id in ("synthetic_demo", "synthetic_bench") or field_id.startswith("synthetic"):
-                inv = _from_synthetic(seed=seed, budget_k=budget_k)
+            if is_synthetic_field(field_id):
+                # Ignore client seed for approved specimens — identity is field_id → demo seed.
+                # Legacy callers may pass seed=101; still bind the approved specimen.
+                try:
+                    resolve_specimen(field_id)
+                    syn_field = field_id
+                except KeyError:
+                    syn_field = "synthetic_demo"
+                inv = _from_synthetic(field_id=syn_field, budget_k=budget_k)
             else:
                 inv = _from_real(field_id, budget_k=budget_k)
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, KeyError) as exc:
             raise FileNotFoundError(
-                f"Private dataset for {field_id!r} is not mounted. Use synthetic_demo on Render/public hosts."
+                f"Private dataset for {field_id!r} is not mounted. Use an approved synthetic specimen "
+                f"(synthetic_demo / synth_*) on Render/public hosts. detail={exc}"
             ) from exc
         _SESSIONS[sid] = {
             "inv": inv,
@@ -159,6 +170,7 @@ def create_session(
             "owner": owner,
             "field_id": inv.field_id,
             "budget_k": budget_k,
+            "seed": getattr(inv, "config", None).seed if getattr(inv, "config", None) else seed,
             "reference_reveal_allowed": False,  # server-owned; never from client body
         }
         start = inv.start_investigation()

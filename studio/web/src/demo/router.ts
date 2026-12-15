@@ -179,11 +179,20 @@ export async function handleDemoRequest(path: string, init?: RequestInit): Promi
       note: "Public demo session is a local UI correlation id — reference hiding is a replay convention, not secure isolation",
     });
   }
+  if (p === "/api/auth/unlock-claude" || p === "/api/auth/lock-claude") {
+    return json({
+      status: "unavailable",
+      demo: true,
+      unlocked: false,
+      message: "GitHub Pages demo never unlocks Claude and never sends Claude API requests.",
+    }, 403);
+  }
   if (p === "/api/agent/ask" || p === "/api/agent/stream" || p === "/api/agent/cancel") {
     return json({
       status: "unavailable",
       demo: true,
       live_agent: false,
+      claude_enabled: false,
       answer:
         "Public demo mode has no Claude API and does not use funded API keys. Scientific findings are shown from recorded synthetic tables. Connected Studio keeps keys server-side only.",
       engine: "demo_offline",

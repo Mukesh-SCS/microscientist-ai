@@ -37,16 +37,16 @@ def _ttl_s() -> float:
 
 def _global_cap() -> float:
     try:
-        return max(0.0, float(os.environ.get("AI_GLOBAL_SPEND_CAP_USD", "25")))
+        return max(0.0, float(os.environ.get("AI_GLOBAL_SPEND_CAP_USD", "5")))
     except ValueError:
-        return 25.0
+        return 5.0
 
 
 def _session_cap() -> float:
     try:
-        return max(0.0, float(os.environ.get("AI_SESSION_SPEND_LIMIT_USD", "5")))
+        return max(0.0, float(os.environ.get("AI_SESSION_SPEND_LIMIT_USD", "0.50")))
     except ValueError:
-        return 5.0
+        return 0.50
 
 
 _MAX_HISTORY = 40
@@ -55,7 +55,16 @@ _SPEND_PATH = Path(os.environ.get("AI_SPEND_LEDGER_PATH", "/tmp/microscientist_a
 
 
 def _load_global_spend() -> None:
+    """Prefer durable spend_ledger totals; fall back to legacy JSON mirror."""
     global _GLOBAL_SPEND_USD
+    try:
+        from studio.api import spend_ledger
+
+        if spend_ledger.ledger_available():
+            _GLOBAL_SPEND_USD = spend_ledger.global_spent()
+            return
+    except Exception:
+        pass
     try:
         if _SPEND_PATH.is_file():
             data = json.loads(_SPEND_PATH.read_text())
@@ -220,14 +229,40 @@ def record_spend(sess: StudioSession, usd: float) -> bool:
         return True
 
 
+def record_spend_global(usd: float, *, session_key: str = "") -> bool:
+    """Record reconciled spend after a billable Claude round (ledger is source of truth)."""
+    global _GLOBAL_SPEND_USD
+    with _LOCK:
+        try:
+            from studio.api import spend_ledger
+
+            _GLOBAL_SPEND_USD = spend_ledger.global_spent()
+        except Exception:
+            _GLOBAL_SPEND_USD += max(0.0, float(usd))
+            _persist_global_spend()
+        if session_key and session_key in _SESSIONS:
+            _SESSIONS[session_key].spend_usd += max(0.0, float(usd))
+        return True
+
+
 def spending_status() -> Dict[str, Any]:
+    try:
+        from studio.api import spend_ledger
+
+        ledger = spend_ledger.spending_status()
+    except Exception as exc:  # noqa: BLE001
+        ledger = {"ledger_available": False, "ledger_error": str(exc)[:200]}
     return {
-        "global_spend_usd": round(_GLOBAL_SPEND_USD, 4),
+        "global_spend_usd": round(ledger.get("global_spend_usd", _GLOBAL_SPEND_USD), 4),
         "global_cap_usd": _global_cap(),
         "session_cap_usd": _session_cap(),
         "active_sessions": len(_SESSIONS),
         "max_sessions": _max_sessions(),
         "ttl_s": _ttl_s(),
         "ledger_path": str(_SPEND_PATH),
-        "ledger_persistent_note": "Ephemeral on free Render disk unless a persistent disk is attached",
+        "ledger_persistent_note": (
+            "Prefer Neon DATABASE_URL for durable spend across Render restarts. "
+            "SQLite is local/dev only when DATABASE_URL is unset."
+        ),
+        **ledger,
     }

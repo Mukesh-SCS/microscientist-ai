@@ -82,9 +82,9 @@ class RateLimiter:
 
     def _limit(self) -> Tuple[int, float]:
         try:
-            n = max(1, int(os.environ.get("AI_RATE_LIMIT_PER_WINDOW", "20")))
+            n = max(1, int(os.environ.get("AI_RATE_LIMIT_PER_WINDOW", "3")))
         except ValueError:
-            n = 20
+            n = 3
         try:
             window = max(10.0, float(os.environ.get("AI_RATE_LIMIT_WINDOW_S", "60")))
         except ValueError:
@@ -120,14 +120,16 @@ def require_claude_access(
 
     When strict=True (SSE stream), missing/invalid judge auth raises 401/403.
     When strict=False (/ask), missing auth yields claude_allowed=False for offline fallback.
+    Rate limits apply only to Claude-bound traffic (not deterministic offline asks).
     """
-    _RATE.check(identity_key(request, authorization))
     if force_offline or not public_claude_enabled():
         return {
             "claude_allowed": False,
             "reason": "force_offline" if force_offline else "public_claude_disabled",
             "judge_authenticated": False,
         }
+    # Rate-limit Claude paths before expensive work
+    _RATE.check(identity_key(request, authorization))
     if not judge_token_configured():
         if strict:
             raise HTTPException(403, "Judge token not configured; Claude stream unavailable.")
@@ -156,6 +158,25 @@ def access_status() -> Dict[str, Any]:
         "ai_offline_forced": _env_bool("MICROSCIENTIST_AI_OFFLINE", default=True),
         "judge_token_configured": judge_token_configured(),
         "auth_mechanism": "bearer_judge_token",
+        "unlock_endpoint": "/api/auth/unlock-claude",
         "cors_is_not_auth": True,
         "frontend_storage_is_not_auth": True,
+        "rate_limit_per_window": int(os.environ.get("AI_RATE_LIMIT_PER_WINDOW", "3") or 3),
+        "rate_limit_window_s": float(os.environ.get("AI_RATE_LIMIT_WINDOW_S", "60") or 60),
     }
+
+
+def verify_access_code(code: str) -> bool:
+    """Verify a raw judge access code (not necessarily Bearer-prefixed)."""
+    expected = (os.environ.get("JUDGE_ACCESS_TOKEN") or "").strip()
+    if not expected or len(expected) < 16:
+        return False
+    got = (code or "").strip()
+    if got.lower().startswith("bearer "):
+        got = got[7:].strip()
+    if len(got) != len(expected):
+        return False
+    result = 0
+    for a, b in zip(got.encode(), expected.encode()):
+        result |= a ^ b
+    return result == 0

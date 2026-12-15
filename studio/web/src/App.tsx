@@ -32,6 +32,11 @@ import { WorkspaceProvider, useWorkspace } from "./lib/store";
 import { experimentLabel, fieldLabel, friendlyToolName, channelLabel, policyLabel } from "./lib/naming";
 import { Badge, Button, Card, ErrorBanner, Stat } from "./components/ui";
 import { MicroscopeViewer, type RoiBox } from "./components/MicroscopeViewer";
+import {
+  clearJudgeAccessToken,
+  getJudgeAccessToken,
+  setJudgeAccessToken,
+} from "./lib/judgeAuth";
 
 type Field = {
   id: string;
@@ -43,6 +48,13 @@ type Field = {
   pitch_nm_approx: number;
   sync_navigation: boolean;
   synthetic?: boolean;
+  available?: boolean;
+  imagery_available?: boolean;
+  measurements_enabled?: boolean;
+  section?: string;
+  unavailable_reason?: string | null;
+  seed?: number;
+  scenario?: string;
 };
 
 type Policy = {
@@ -135,9 +147,20 @@ function Shell({
   }, []);
 
   const activeField = fields.find(f => f.id === ws.fieldId);
+  // Prefer an available workspace specimen when the current selection lacks imagery
+  useEffect(() => {
+    if (!fields.length) return;
+    const current = fields.find((f) => f.id === ws.fieldId);
+    if (current && current.available !== false && current.imagery_available !== false) return;
+    const fallback =
+      fields.find((f) => f.id === "synthetic_demo" && f.available !== false) ||
+      fields.find((f) => f.synthetic && f.available !== false) ||
+      fields.find((f) => f.available !== false);
+    if (fallback && fallback.id !== ws.fieldId) ws.setFieldId(fallback.id);
+  }, [fields, ws.fieldId]);
   const visiblePolicies = DEMO_MODE && activeField
     ? policies.filter(p => p.id === (activeField.has_bsd ? "M2_reliability_fusion" : "B4_se_contrast"))
-    : policies.filter(p => !p.needs_bsd || activeField?.has_bsd);
+    : policies.filter(p => !p.needs_bsd || activeField?.has_bsd !== false);
   useEffect(() => {
     if (visiblePolicies.length && !visiblePolicies.some(p => p.id === ws.policyId)) ws.setPolicyId(visiblePolicies[0].id);
   }, [ws.fieldId, ws.policyId, policies, fields]);
@@ -195,13 +218,22 @@ function Shell({
               Specimen
               <select
                 className="mt-0.5 block min-w-[10rem] rounded border border-line bg-canvas px-2 py-1.5 text-xs text-ink"
-                value={fields.some((f) => f.id === ws.fieldId) ? ws.fieldId : fields[0]?.id || ""}
+                value={fields.some((f) => f.id === ws.fieldId) ? ws.fieldId : fields.find((f) => f.available !== false)?.id || fields[0]?.id || ""}
                 disabled={!fields.length}
                 onChange={(e) => ws.setFieldId(e.target.value)}
               >
-                {fields.map((f) => (
+                {fields.filter((f) => f.section !== "research_results").map((f) => (
                   <option key={f.id} value={f.id}>{f.label}</option>
                 ))}
+                {fields.some((f) => f.section === "research_results") && (
+                  <optgroup label="Research Results (frozen)">
+                    {fields.filter((f) => f.section === "research_results").map((f) => (
+                      <option key={f.id} value={f.id} disabled={f.available === false}>
+                        {f.label}{f.available === false ? " — imagery unavailable" : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </label>
             <label className="block text-[10px] uppercase tracking-wide text-muted">
@@ -405,18 +437,30 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
       })
     : [];
 
+  const imageryUnavailable = meta && meta.available === false;
+
   return (
     <div className="space-y-3">
       <ErrorBanner message={error} />
+      {imageryUnavailable && (
+        <div className="rounded border border-line bg-panel-2 p-3 text-sm text-muted">
+          <p className="font-medium text-ink">Imagery unavailable on this deployment</p>
+          <p className="mt-1">{meta?.unavailable_reason || "Private sponsor imagery is not mounted. Frozen evaluation tables remain under Research Results / Scientific Evaluation."}</p>
+          <p className="mt-2 text-xs">Select a synthetic specimen in the workspace to run live survey previews and adaptive measurement. Synthetic imagery is never substituted for sponsor data.</p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-semibold">{meta?.label}</h2>
         <Badge>{meta?.note}</Badge>
+        {meta?.seed != null && <Badge tone="ok">seed {meta.seed}</Badge>}
         <div className="ml-auto flex gap-1">
           {(["se", "gmag", "qsum", "afm"] as const).map((m) => {
             const noBsd = (m === "gmag" || m === "qsum") && !meta?.has_bsd;
             const afmHeld = m === "afm" && hideRef;
-            const disabled = noBsd || afmHeld;
-            const title = noBsd
+            const disabled = imageryUnavailable || noBsd || afmHeld || meta?.measurements_enabled === false;
+            const title = imageryUnavailable
+              ? "Imagery unavailable"
+              : noBsd
               ? "BSD unavailable for this specimen"
               : afmHeld
                 ? "AFM held out until measurement lock → reveal (survey isolation)"
@@ -440,6 +484,11 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
       </div>
 
       <div className={cn("grid gap-3", evidenceOpen ? "xl:grid-cols-[minmax(0,2fr)_minmax(18rem,0.9fr)]" : "grid-cols-1")}>
+        {imageryUnavailable ? (
+          <div className="flex min-h-[20rem] items-center justify-center rounded border border-dashed border-line bg-canvas p-6 text-center text-sm text-muted">
+            No microscopy panel for unavailable real imagery. Choose an approved synthetic specimen to continue.
+          </div>
+        ) : (
         <MicroscopeViewer
           title={`${channelLabel(modality)} · select region`}
           src={mediaUrl(`/api/preview/${ws.fieldId}/${modality}${modality === "afm" && ws.agentSessionId ? `?session_id=${encodeURIComponent(ws.agentSessionId)}` : ""}`)}
@@ -456,6 +505,7 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
           pitchUm={modality === "se" || isSyntheticField && modality !== "afm" ? geometry?.pitch : undefined}
           syncDisabled
         />
+        )}
 
         <Card
           title="Evidence inspector"
@@ -1043,19 +1093,42 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
   const [aiStatus, setAiStatus] = useState<{
     claude_configured?: boolean;
     approved_models?: string[];
-    default_model?: string;
+    default_model?: string | null;
+    public_claude_enabled?: boolean;
+    judge_token_configured?: boolean;
+    ai_offline_forced?: boolean;
   } | null>(null);
-  const [model, setModel] = useState(() => localStorage.getItem(AI_MODEL_KEY) || "");
+  const [model, setModel] = useState(() => (DEMO_MODE ? "" : localStorage.getItem(AI_MODEL_KEY) || ""));
   const [forceOffline, setForceOffline] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
+  const [judgeUnlocked, setJudgeUnlocked] = useState(() => Boolean(getJudgeAccessToken()));
+  const [accessCode, setAccessCode] = useState("");
+  const [unlockBusy, setUnlockBusy] = useState(false);
+  const [claudeUiState, setClaudeUiState] = useState<string>("offline");
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (DEMO_MODE) {
+      clearJudgeAccessToken();
+      setJudgeUnlocked(false);
+      setClaudeUiState("offline");
+      setAiStatus({ claude_configured: false, public_claude_enabled: false });
+      return;
+    }
     studioFetch("/api/agent/status")
       .then((r) => r.json())
-      .then(setAiStatus)
-      .catch(() => undefined);
+      .then((s) => {
+        setAiStatus(s);
+        const configured = Boolean(s.claude_configured);
+        const pub = Boolean(s.public_claude_enabled);
+        const tokenOk = Boolean(s.judge_token_configured);
+        if (!configured || s.ai_offline_forced) setClaudeUiState("offline");
+        else if (!pub || !tokenOk) setClaudeUiState("offline");
+        else if (!getJudgeAccessToken()) setClaudeUiState("auth_required");
+        else setClaudeUiState("connected");
+      })
+      .catch(() => setClaudeUiState("unavailable"));
   }, []);
 
   useEffect(() => {
@@ -1115,18 +1188,28 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
     };
 
     try {
-      if (DEMO_MODE || forceOffline || aiStatus?.claude_configured !== true) {
+      const useClaudeStream =
+        !DEMO_MODE &&
+        !forceOffline &&
+        aiStatus?.claude_configured === true &&
+        aiStatus?.public_claude_enabled === true &&
+        Boolean(getJudgeAccessToken());
+
+      if (!useClaudeStream) {
         const r = await studioFetch("/api/agent/ask", {
           method: "POST",
           signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify({ ...body, force_offline: forceOffline || !getJudgeAccessToken() }),
         });
         if (!r.ok) throw new Error(await r.text());
         const data = (await r.json()) as AgentReply & {session?: {session_id?: string}};
         if (data.session?.session_id) ws.setAgentSessionId(data.session.session_id);
         setMsgs((m) => [...m, { role: "assistant", text: data.answer, meta: data }]);
         if (data.ui_actions?.length) applyUiActions(data.ui_actions as UiAction[]);
+        if (data.reliability_status === "USAGE_LIMIT" || data.engine === "spend_limit_guard") {
+          setClaudeUiState("usage_limit");
+        }
         return;
       }
 
@@ -1136,6 +1219,12 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      if (r.status === 401 || r.status === 403) {
+        clearJudgeAccessToken();
+        setJudgeUnlocked(false);
+        setClaudeUiState("auth_required");
+        throw new Error("Claude authorization expired or revoked. Unlock again.");
+      }
       if (!r.ok || !r.body) throw new Error(await r.text());
 
       const reader = r.body.getReader();
@@ -1164,8 +1253,10 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
             continue;
           }
           if (event === "session" && typeof data.session_id === "string") ws.setAgentSessionId(data.session_id);
-          else if (event === "error") setErr(String(data.message || "Agent error"));
-          else if (event === "text_delta" && typeof data.text === "string") {
+          else if (event === "error") {
+            setErr(String(data.message || "Agent error"));
+            if (data.code === "usage_limit") setClaudeUiState("usage_limit");
+          } else if (event === "text_delta" && typeof data.text === "string") {
             assembled += data.text;
             setStreamText(assembled);
           } else if (event === "tool_start" || event === "tool_executing") {
@@ -1196,12 +1287,51 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const modelShort = DEMO_MODE ? "Offline demo" :
-    (model || aiStatus?.default_model || "claude-sonnet-5-5").includes("opus")
-      ? "Opus 5.5"
-      : (model || "").includes("haiku")
-        ? "Haiku 5.5"
-        : "Sonnet 5.5";
+  const unlockClaude = async () => {
+    if (DEMO_MODE) return;
+    setUnlockBusy(true);
+    setErr(null);
+    try {
+      const r = await studioFetch("/api/auth/unlock-claude", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access_code: accessCode }),
+      });
+      if (!r.ok) throw new Error(await r.text());
+      setJudgeAccessToken(accessCode);
+      setJudgeUnlocked(true);
+      setAccessCode("");
+      setClaudeUiState("connected");
+    } catch (e) {
+      setErr((e as Error).message || "Unlock failed");
+      clearJudgeAccessToken();
+      setJudgeUnlocked(false);
+      setClaudeUiState("auth_required");
+    } finally {
+      setUnlockBusy(false);
+    }
+  };
+
+  const lockClaude = () => {
+    clearJudgeAccessToken();
+    setJudgeUnlocked(false);
+    setClaudeUiState(aiStatus?.claude_configured && aiStatus?.public_claude_enabled ? "auth_required" : "offline");
+    void studioFetch("/api/auth/lock-claude", { method: "POST" }).catch(() => undefined);
+  };
+
+  const stateLabel =
+    busy ? "Investigating"
+      : claudeUiState === "connected" && judgeUnlocked ? "Claude connected"
+      : claudeUiState === "auth_required" ? "Claude available — authorization required"
+      : claudeUiState === "usage_limit" ? "Usage limit reached"
+      : claudeUiState === "unavailable" ? "Service temporarily unavailable"
+      : "Offline assistant";
+
+  const suggested = [
+    "Which survey channels are available on this specimen?",
+    "Compare classical adaptive vs static GP coverage on the synthetic factorial.",
+    "What are the known limitations of registration for this field?",
+  ];
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col", !compact && "mx-auto max-w-3xl space-y-3")}>
@@ -1214,8 +1344,32 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
               {experimentLabel(ws.runId)} · {fieldLabel(ws.fieldId)}
             </p>
           </div>
-          <span className="text-[11px] text-accent">{modelShort}</span>
+          <span className="text-[11px] text-accent">{stateLabel}</span>
         </div>
+        {!DEMO_MODE && claudeUiState === "auth_required" && (
+          <div className="space-y-2 border-b border-line px-3 py-2">
+            <p className="text-[11px] text-muted">Enter a judge access code to unlock Claude. The code stays in memory only.</p>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                className="min-w-0 flex-1 rounded border border-line bg-canvas px-2 py-1 text-sm"
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value)}
+                placeholder="Access code"
+                autoComplete="off"
+              />
+              <Button type="button" variant="accent" disabled={unlockBusy || accessCode.trim().length < 16} onClick={() => void unlockClaude()}>
+                Unlock
+              </Button>
+            </div>
+          </div>
+        )}
+        {!DEMO_MODE && judgeUnlocked && (
+          <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
+            <p className="text-[10px] text-muted">Claude unlocked for this browser session</p>
+            <Button type="button" variant="ghost" onClick={lockClaude}>Lock Claude</Button>
+          </div>
+        )}
         <p className="px-3 py-2 text-[11px] text-muted">
           Investigate this specimen, compare selection methods, or recommend the next scientific measurement.
         </p>
@@ -1223,8 +1377,11 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
         <div className={cn("min-h-0 flex-1 space-y-3 overflow-auto px-3", compact ? "max-h-[50vh]" : "max-h-[28rem]")}>
           {msgs.map((m, i) => (
             <div key={i} className={cn("rounded border border-line p-2 text-sm", m.role === "user" ? "bg-panel-2 text-muted" : "bg-canvas text-ink")}>
-              <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">{m.role === "user" ? "You" : "Scientist"}</p>
-              <p className="whitespace-pre-wrap">{m.text}</p>
+              <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
+                {m.role === "user" ? "You" : m.meta?.claude_enabled ? `Claude${m.meta.model ? ` · ${m.meta.model}` : ""}` : "Offline assistant"}
+                {m.meta?.engine ? ` · ${m.meta.engine}` : ""}
+              </p>
+              <p className="whitespace-pre-wrap leading-relaxed">{m.text}</p>
               {m.meta?.tools_used && m.meta.tools_used.length > 0 && (
                 <div className="mt-2 rounded border border-line/80 bg-panel p-2 text-[10px]">
                   <p className="mb-1 font-medium text-ink">Evidence tools</p>
@@ -1286,29 +1443,43 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
             if (!busy && q.trim()) void ask(q.trim());
           }}
         >
-          {!compact && (
+          {!compact && judgeUnlocked && aiStatus?.claude_configured && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <select
                 className="rounded border border-line bg-canvas px-2 py-1"
-                value={model || aiStatus?.default_model || "claude-sonnet-5-5"}
+                value={model || aiStatus?.default_model || ""}
                 onChange={(e) => {
                   setModel(e.target.value);
-                  localStorage.setItem(AI_MODEL_KEY, e.target.value);
+                  if (!DEMO_MODE) localStorage.setItem(AI_MODEL_KEY, e.target.value);
                 }}
               >
-                {(aiStatus?.approved_models || ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"]).map((m) => (
+                {(aiStatus?.approved_models || []).map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
               </select>
               <label className="flex items-center gap-1 text-muted">
                 <input type="checkbox" checked={forceOffline} onChange={(e) => setForceOffline(e.target.checked)} />
-                Offline
+                Force offline assistant
               </label>
             </div>
           )}
           {!DEMO_MODE && <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={reviewMode} onChange={e => setReviewMode(e.target.checked)} /> Retrospective review (not prospective planning)</label>}
+          {msgs.length === 0 && !streamText && (
+            <div className="flex flex-wrap gap-1.5">
+              {suggested.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className="rounded border border-line px-2 py-1 text-left text-[11px] text-muted hover:bg-panel-2 hover:text-ink"
+                  onClick={() => setQ(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
-            className="min-h-[4.5rem] w-full resize-y rounded border border-line bg-canvas px-2 py-2 text-sm text-ink"
+            className="min-h-[4.5rem] w-full resize-y rounded border border-line bg-canvas px-2 py-2 text-sm leading-relaxed text-ink"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Ask a scientific question…"
@@ -1319,9 +1490,17 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
               }
             }}
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" variant="accent" disabled={busy || !q.trim()}>{busy ? "Investigating…" : "Ask"}</Button>
             {busy && <Button type="button" variant="ghost" onClick={cancel}>Cancel</Button>}
+            {!busy && msgs.length > 0 && (
+              <Button type="button" variant="ghost" onClick={() => { setMsgs([]); setTools([]); setStreamText(""); setErr(null); }}>
+                Clear conversation
+              </Button>
+            )}
+            {!busy && err && q.trim() && (
+              <Button type="button" variant="ghost" onClick={() => void ask(q.trim())}>Retry</Button>
+            )}
           </div>
         </form>
       </div>
@@ -1883,7 +2062,7 @@ export default function App() {
       api<Field[]>("/api/fields"),
       api<Policy[]>("/api/policies"),
       api<Experiment[]>("/api/experiments"),
-      api<{ default_run_id?: string }>("/api/health"),
+      api<{ default_run_id?: string; default_field_id?: string; default_policy_id?: string }>("/api/health"),
     ])
       .then(([f, p, e, h]) => {
         setFields(f);

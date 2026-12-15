@@ -17,7 +17,12 @@ FIELD_DISPLAY: Dict[str, str] = {
     "brass_eval": "Cu–Zn Brass",
     "polymer_fine": "Polymer Fine Area",
     "wire_60um": "Superconducting Wire (60 µm)",
-    "synthetic_demo": "Synthetic Demonstration",
+    "synthetic_demo": "Surface relief (synthetic)",
+    "synth_composition": "Composition-dominated (synthetic)",
+    "synth_mixed": "Mixed evidence (synthetic)",
+    "synth_noise": "High detector noise (synthetic)",
+    "synth_missing_bsd": "Missing BSD (synthetic)",
+    "synth_partial_afm": "Partial AFM support (synthetic)",
 }
 
 POLICY_DISPLAY: Dict[str, str] = {

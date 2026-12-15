@@ -1,14 +1,21 @@
-# MicroScientist AI
+# MicroScientist AI: Evidence-Guided Correlative Microscopy and Adaptive Measurement Planning
 
-**Self-Supervised Representation Learning and Uncertainty-Guided Adaptive Acquisition for Correlative Microscopy**
+**Self-supervised microscopy representations, physics-informed Gaussian process acquisition, and evidence-grounded scientific agents.**
 
 *Find It, Measure It* · Microscopy Hackathon 3 · Challenge 1.22  
-Mukesh Mani Tripathi and Priyanka Dwibedi
+**Team:** Mukesh Mani Tripathi · Priyanka Dwibedi
 
-Offline acquisition-replay research system for reliability-aware measurement planning: a scientific engine (`microscientist_core`) plus **MicroScientist AI Studio** (React + FastAPI), with optional Claude scientific-agent tooling.
+| Try it | URL |
+| --- | --- |
+| **GitHub Pages** (offline synthetic demo) | https://mukesh-scs.github.io/microscientist-ai/ |
+| **Render** (connected Studio API + UI) | https://microscientist-ai.onrender.com/ |
+| **Source** | https://github.com/Mukesh-SCS/microscientist-ai |
 
-**Live Demo (GitHub Pages):** [https://mukesh-scs.github.io/microscientist-ai/](https://mukesh-scs.github.io/microscientist-ai/)  
-*(Public synthetic demonstration — recorded replay; enable Pages after approved push.)*
+**Problem.** Under a fixed AFM budget, which survey regions should be measured when SE/BSD evidence is incomplete, registration is imperfect, and learned embeddings may not help?
+
+**Solution.** Frozen classical planners, a controlled synthetic factorial, physics-informed residual GPs, and a Studio that keeps Claude server-side with spend controls. Public Pages never call Claude or a private backend.
+
+---
 
 ## Research question
 
@@ -16,218 +23,151 @@ Can self-supervised microscopy survey representations and uncertainty-guided seq
 
 We evaluate this with frozen static planners (Challenge 1.22 primary track), a controlled synthetic factorial benchmark, and exploratory real-specimen replay. Combining Gaussian processes with self-supervised learning is treated as an **engineering evaluation**, not a claim of broad methodological novelty.
 
-## Highlights
+## Live applications
 
-| Area | Status |
+| Capability | GitHub Pages | Render (connected) |
+| --- | --- | --- |
+| Six approved synthetic specimens | Recorded arrays + replay | Server-side `synthetic_world_v2` (same seeds 9001–9006) |
+| Adaptive investigation | Recorded replay only | Live server-side GP session |
+| Brass / polymer / wire imagery | Not shipped | Research Results tables; imagery only if mounted |
+| Claude scientific agent | **Never** | Optional; judge access code + durable spend ledger |
+| ONNX MicroEncoder demo | Browser WASM | Same demo assets when static served |
+
+## Headline results (authoritative: [`RESULTS.md`](RESULTS.md))
+
+| Finding | Value |
 | --- | --- |
-| Static survey → K=5 window planning (B0–B5, M1, M2) | Frozen · default experiment `v3_completion` |
-| Registration / directional geometry | **LIMITED** / **BLOCKED** (retained) |
-| Corrected factorial n=100 (64 px embeddings) | BSD **0.352** > classical adaptive **0.299** ≫ learned **0.069** |
-| Independent residual GP (seeds 2000–2039) | Residual − classical adaptive **+5.14 pp** (95% CI **+3.49…+6.88**); trails BSD; prior explains most; learned gate n.s. |
-| Learned-kernel lengthscale fix | Development **NO-GO**; further GPU training unnecessary |
-| Exploratory real physical-window replay | Stage-mapped native AFM · **EXPLORATORY / LIMITED · excluded from headline** |
-| MicroEncoder masked survey autoencoder | Negative scientific result (preserved); public ONNX demo is experimental |
-| Claude + Studio Adaptive Investigation | Server-owned lock→reveal; public Pages has **no** API key |
+| Corrected factorial | n=100 synthetic specimens |
+| Classical adaptive GP coverage | ≈ 0.299 |
+| Static classical GP | ≈ 0.297 |
+| Learned adaptive planner | ≈ 0.069 |
+| BSD magnitude (87 eligible) | ≈ 0.352 |
+| Classical adaptive vs static | Statistically inconclusive |
+| Independent residual GP | 40 specimens; ≈ +5.14 pp vs classical adaptive |
+| Physics prior | Explains most of the residual gain |
+| Real adaptive experiments | Exploratory — excluded from headline |
 
-Central scientific narrative, tables, and negative findings: **[`RESULTS.md`](RESULTS.md)** (authoritative final results first).
+Do **not** claim validated real-world improvement, calibrated physical geometry, or instrument-time savings.
 
-Studio methods (classical defaults): BSD Detector Magnitude · SE Gradient Analysis · Multimodal Evidence Fusion · Static / Adaptive Gaussian Process · Physics-Informed Residual Gaussian Process · Experimental Learned Representation Planner (not default / not claimed superior).
+## System architecture
 
-## Repository layout
+```
+Survey SE/BSD → static / GP-UCB / residual planners → lock K windows → reveal AFM (server-owned)
+                      ↑
+              MicroScientist Studio (React)
+                      ↕  same-origin /api
+              FastAPI + microscientist_core
+                      ↕  optional
+              Claude tools (judge auth + spend ledger)
+```
 
-| Path | Role |
-| --- | --- |
-| `microscientist_core/` | Scientific engine (scoring, policies, adaptive, learning) |
-| `microscientist_core/adaptive/` | MicroAdaptive: candidates, GP surrogate, UCB, sessions |
-| `microscientist_core/learning/` | MicroEncoder: dataset, MAE/AE, training, embeddings |
-| `studio/api/` | FastAPI bridge, Claude tools, adaptive session API |
-| `studio/web/` | React + TypeScript + Tailwind Studio UI |
-| `experiments/` | Frozen eval/planning + `adaptive_measurement/` + `representation_learning/` |
-| `splits/` | Immutable protocol / parameter freezes |
-| `results/` | Tables and figures |
-| `docs/` | Dataset, methodology, protocol, limitations |
-| `scripts/` | Studio launcher, demo, public release zip |
+Pages build sets `VITE_DEMO_MODE=true` and serves recorded synthetic artifacts in-browser only.
 
-## Quick start
+## Scientific contributions
+
+1. Frozen Challenge 1.22 static planners with correction records (v1→v2→v3) preserved.
+2. Synthetic factorial + independent residual GP evaluation with negative learned-representation results retained.
+3. Studio adaptive investigation with server-owned lock/reveal (clients cannot self-authorize AFM).
+4. Public connected profile: six synthetic specimens; sponsor imagery never substituted.
+
+## Honest limitations
+
+Registration remains **LIMITED**; directional geometry **BLOCKED**. Learned embeddings underperform classical descriptors on the synthetic factorial. Adaptation gains vs static classical GP are inconclusive. Synthetic success does not establish instrument performance. Recorded synthetic references in the browser are **not confidential**. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+## Installation (Windows / Linux, CPU)
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
 python -m pip install -r requirements.txt
-export PYTHONPATH=.
+export PYTHONPATH=.   # Windows PowerShell: $env:PYTHONPATH="."
 
-# Verify frozen protocol hashes
 python -c "from microscientist_core.protocol import verify_freeze_hash; assert verify_freeze_hash()"
-
-# Public tests (no private sponsor data required)
 python -m pytest -m "not integration" -q
 python -m unittest test_baseline -q
 ```
 
-Optional CUDA PyTorch (MicroEncoder training / embedding extraction):
-
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu124
-```
-
 ### Studio UI
 
-Node 20+ required.
+Node 20+.
 
 ```bash
-chmod +x scripts/run_studio.sh scripts/demo_two_minute.sh
+# Linux/macOS
 bash scripts/run_studio.sh
 # API :8000 · UI http://127.0.0.1:5173
+
+# Windows (typical)
+cd studio/web && npm ci && npm run dev
+# separate terminal:
+uvicorn studio.api.main:app --reload --port 8000
 ```
 
-Without FusionScope packages, use the **synthetic_demo** field for the full UI workflow (including **Adaptive Investigation** with Play / Pause). Mounted packages under `data/` enable live SEM/AFM previews of sponsor fields.
-
-Default Studio experiment: **Comprehensive Measurement Study** (`v3_completion`). Historical `v1` / `v2` remain selectable.
-
-### GitHub Pages (public synthetic demo)
-
-### Public demo assets (ONNX + synthetic)
-
-```bash
-# Export MicroEncoder MAE → ONNX (CPU; no retraining)
-python scripts/export_microencoder_onnx.py
-
-# Generate approved synthetic demo specimens (seeds 9001–9006)
-python scripts/generate_public_demo_assets.py
-
-# SHA-256 manifest for every public asset
-python scripts/generate_public_manifest.py
-
-# Verify ONNX agreement + catalog + dist guards
-python scripts/verify_public_demo.py
-```
-
-Browser inference uses `onnxruntime-web` (WASM). MicroEncoder remains an **experimental** research model — classical methods stay the scientific defaults.
-
-
-Standalone browser demo — **no** FastAPI, GPU, private datasets, or Claude keys.
-
-```bash
-cd studio/web
-npm ci
-npm run build:pages
-npm run preview -- --base /microscientist-ai/
-# open http://127.0.0.1:4173/microscientist-ai/
-```
-
-Workflow: `.github/workflows/deploy-pages.yml` (builds with `VITE_BASE_PATH=/microscientist-ai/`, `VITE_DEMO_MODE=true`).  
-Enable **Settings → Pages → GitHub Actions** on the repository after an approved push. Do not publish secrets, `.pt` weights, or sponsor data.
-
-**Deploy after owner approval**
-
-1. Push the approved branch to GitHub (owner only).
-2. Repository **Settings → Pages → Source: GitHub Actions**.
-3. Confirm workflow `deploy-pages.yml` succeeds; site is at `https://<owner>.github.io/microscientist-ai/`.
-4. Public site must remain demo-mode only (synthetic assets + browser WASM ONNX; no FastAPI, no Claude keys).
-5. Verify SHA-256 via `python scripts/verify_public_demo.py` against the published tree if needed.
-
-Connected scientific mode (local or secured HTTPS API): set `VITE_DEMO_MODE=false` and `VITE_API_BASE=https://…` in `studio/web/.env` (see `.env.example`). Claude keys remain server-side only; public Claude exposure requires auth, rate limits, and restricted CORS.
+Copy [`.env.example`](.env.example) → `.env` for local Claude (server-side only).
 
 ### Docker
 
 ```bash
 docker compose build && docker compose up
-# http://127.0.0.1:8000  (API + built UI when MICROSCIENTIST_SERVE_STATIC=1)
-# Honors PORT (default 8000); binds 0.0.0.0 inside the container
+# http://127.0.0.1:8000  (API + UI when MICROSCIENTIST_SERVE_STATIC=1)
 ```
 
-Runtime image uses `requirements-prod.txt` (no PyTorch/CUDA). Training/export extras: `requirements-dev.txt`.  
-Raw sponsor datasets are **not** baked into the image. Missing `data/` does not block startup — use **synthetic_demo**.
+CPU-only `requirements-prod.txt`. No sponsor datasets in the image.
 
-### Render (connected Studio)
+### Protected Claude (Render)
 
-Blueprint: [`render.yaml`](render.yaml) — single Docker web service, health check `/api/health`.
+Keep Claude **disabled** until spend protections are verified:
 
-1. Connect the GitHub repo in Render → **Blueprint** → apply `render.yaml` (or create a Docker web service manually).
-2. Confirm env defaults: `MICROSCIENTIST_SERVE_STATIC=1`, `MICROSCIENTIST_AI_OFFLINE=1`, `MICROSCIENTIST_PUBLIC_CLAUDE=0`.
-3. Do **not** set `ANTHROPIC_API_KEY` until judge access is intentionally enabled.
-4. Optional judge Claude later (still not public): set secrets `JUDGE_ACCESS_TOKEN` (≥16 chars), `ANTHROPIC_API_KEY`, then `MICROSCIENTIST_AI_OFFLINE=0` and `MICROSCIENTIST_PUBLIC_CLAUDE=1`. Call `/api/agent/ask` or `/stream` with `Authorization: Bearer <JUDGE_ACCESS_TOKEN>`. Unauthenticated asks fall back offline.
-5. Free **512 MB** plan: single worker; see `results/render_memory_probe.json` before enabling heavy concurrent adaptive sessions.
-
-GitHub Pages remains the **independent** offline synthetic demo (`npm run build:pages` / `deploy-pages.yml`) — not replaced by Render.
-
-## Scientific workflow (conceptual)
-
-1. **Survey** — SE and available BSD only (prospective inputs).
-2. **Plan** — static policies or sequential MicroAdaptive (GP-UCB).
-3. **Lock** — hash requested windows before any AFM reveal.
-4. **Reveal** — local recorded observation only (server-enforced).
-5. **Score** — top-decile AFM-gradient coverage is **scoring-only**; never used inside the adaptive loop.
-
-The online adaptive reward is a **local AFM relief / gradient summary** on valid pixels of the requested region. Unobservable regions consume budget and are logged as missing — no free replacement, no encoding as zero relief.
-
-## Experiments
-
-### Frozen Challenge track (primary)
-
-Prospective policies on brass / polymer / wire under conditional nominal placement. Correction records `v1` → `v2` → `v3` are preserved; freezes are not overwritten.
-
-```bash
-python scripts/run_evaluation.py   # verifies prospective hashes first
-```
-
-### Adaptive measurement
-
-```bash
-# Reproducibility drivers (frozen science; no new training)
-python experiments/adaptive_measurement/run_registration_feasibility.py
-python experiments/adaptive_measurement/run_synthetic_benchmark.py
-python experiments/adaptive_measurement/run_factorial_benchmark.py
-python experiments/adaptive_measurement/run_exploratory_real.py   # needs mounted data; EXPLORATORY only
-```
-
-These scripts are part of the public release allowlist. Real-specimen exploratory runs remain **EXPLORATORY / LIMITED** and are excluded from headline claims.
-
-### Representation learning (MicroEncoder)
-
-```bash
-# Requires CUDA torch + GPU
-python experiments/representation_learning/run_microencoder_train.py
-python experiments/representation_learning/run_representation_eval.py
-python experiments/representation_learning/run_linear_probe.py
-```
-
-Synthetic pretraining uses development specimens only. Held-out AFM / EDS / evaluation imagery are **not** training targets. Checkpoints (`.pt`) are kept locally; the public release zip omits weight files by default.
-
-## Claude scientific agent
-
-Studio can run a multi-step Anthropic tool agent over frozen tables and adaptive sessions. Keys load only from project-root `.env` on the server — never exposed to the frontend or release zip.
-
-Adaptive tools (engine computes numerical decisions; Claude coordinates):
-
-`start_investigation` · `inspect_available_evidence` · `propose_next_measurement` · `inspect_prediction` · `inspect_uncertainty` · `lock_measurement` · `reveal_recorded_observation` · `update_scientific_model` · `summarize_investigation`
-
-Deterministic offline assistant remains available without an API key.
-
-## Key scientific limitations
-
-- Real-data **registration remains LIMITED**; validated primary comparison **NA**.
-- Directional geometry **BLOCKED**; quantitative EDS proxy **NA** where support is insufficient.
-- Real runs on previously examined specimens are labeled **EXPLORATORY** — not independent validation.
-- On the current synthetic factorial, **learned embeddings alone underperform** classical survey features; adaptive vs static classical is a small, non-significant edge at K=5.
-- Synthetic success **does not** establish real-instrument performance.
-
-See `RESULTS.md` for full tables, bootstrap intervals, and negative findings.
-
-## Reproducibility and release
-
-| Item | Location |
+| Variable | Suggested |
 | --- | --- |
-| Protocol / parameter freeze hashes | `RESULTS.md` header · `splits/` |
-| Public release zip | `bash scripts/make_public_release_zip.sh microscientist-ai-final-release.zip` |
-| Allowlist | `configs/public_release_allowlist.txt` |
-| Final acceptance log | `results/release_validation.json` |
-| Browser validation | `results/browser_validation/` |
+| `MICROSCIENTIST_AI_OFFLINE` | `1` until ready |
+| `MICROSCIENTIST_PUBLIC_CLAUDE` | `0` until ready |
+| `JUDGE_ACCESS_TOKEN` | ≥16 chars (dashboard secret) |
+| `ANTHROPIC_API_KEY` | dashboard secret |
+| `AI_GLOBAL_SPEND_CAP_USD` | `5` |
+| `AI_SESSION_SPEND_LIMIT_USD` | `0.50` |
+| `AI_REQUEST_SPEND_LIMIT_USD` | `0.10` |
+| `AI_MAX_CONCURRENT_REQUESTS` | `1` |
+| `AI_MAX_TOOL_ROUNDS` | `4` |
+| `AI_MAX_OUTPUT_TOKENS` | `1024` |
+| `AI_RATE_LIMIT_PER_WINDOW` | `3` |
+| `AI_RATE_LIMIT_WINDOW_S` | `60` |
+| `DATABASE_URL` | Neon pooled URL (`…-pooler…neon.tech/…?sslmode=require`) — durable spend ledger |
+| `AI_SPEND_POOL_MAX` | `3` (bounded pool) |
+| `MICROSCIENTIST_DEPLOYMENT_PROFILE` | `public_connected` |
 
-Protocol freeze SHA-256 must verify before trusting scores. Prospective targets are hashed before AFM scoring.
+Judges unlock via Studio **Unlock Claude** (bearer kept in memory only). Anonymous visitors get the deterministic assistant. Pages builds never attach credentials.
 
-## License and data
+## Documentation
 
-- Code: MIT ([`LICENSE`](LICENSE))
-- Cite: [`CITATION.cff`](CITATION.cff)
-- **Do not publish** sponsor raw datasets, `.fsexp` containers, secrets, or restricted figures
-- **Do not push or publish until the project owner approves**
+| Doc | Content |
+| --- | --- |
+| [`RESULTS.md`](RESULTS.md) | Authoritative results + corrections |
+| [`docs/DATASET.md`](docs/DATASET.md) | Real/synthetic data, scales, redistribution |
+| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Planners, MAE, GP-UCB, residual GP, Claude tools |
+| [`docs/EXPERIMENTAL_PROTOCOL.md`](docs/EXPERIMENTAL_PROTOCOL.md) | Dated protocol + current experiment index |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Scientific and deployment limits |
+| [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) | Licenses and notices |
+
+## Dataset access and redistribution
+
+Sponsor FusionScope packages are **not** redistributed in this repository or Docker image. Public demo uses approved synthetic seeds 9001–9006 (`synthetic_world_v2`). Contact the hackathon organizers for restricted data access.
+
+## Citation and license
+
+Please cite this repository and [`RESULTS.md`](RESULTS.md) when referencing the corrected factorial and residual evaluations. See `LICENSE` and [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md). Acknowledgments: Microscopy Hackathon 3 organizers and Quantum Design / FusionScope for challenge datasets (restricted).
+
+---
+
+## Repository layout
+
+| Path | Role |
+| --- | --- |
+| `microscientist_core/` | Scientific engine |
+| `studio/api/` | FastAPI, Claude tools, spend ledger, synthetic profile |
+| `studio/web/` | React Studio UI |
+| `experiments/` | Frozen evaluation artifacts |
+| `splits/` | Immutable protocol freezes |
+| `results/` | Tables, figures, validation |
+| `docs/` | Publication documents |
+| `scripts/` | Launchers, demo asset generation, browser checks |

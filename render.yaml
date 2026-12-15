@@ -1,6 +1,6 @@
 # Render Blueprint — connected Studio (API + production React build).
 # GitHub Pages remains a separate offline synthetic demo (deploy-pages.yml).
-# Do not enable public Claude without JUDGE_ACCESS_TOKEN + spend/rate limits.
+# Do not enable public Claude without JUDGE_ACCESS_TOKEN + spend/rate limits + durable ledger.
 services:
   - type: web
     name: microscientist-ai
@@ -18,22 +18,43 @@ services:
         value: "1"
       - key: MICROSCIENTIST_PUBLIC_CLAUDE
         value: "0"
+      - key: MICROSCIENTIST_DEPLOYMENT_PROFILE
+        value: "public_connected"
       - key: STUDIO_CORS_ORIGINS
         value: ""
       - key: AI_GLOBAL_SPEND_CAP_USD
         value: "5"
       - key: AI_SESSION_SPEND_LIMIT_USD
-        value: "1"
+        value: "0.50"
       - key: AI_REQUEST_SPEND_LIMIT_USD
-        value: "0.25"
+        value: "0.10"
+      - key: AI_IDENTITY_SPEND_LIMIT_USD
+        value: "2"
+      - key: AI_MAX_CONCURRENT_REQUESTS
+        value: "1"
+      - key: AI_MAX_TOOL_ROUNDS
+        value: "4"
+      - key: AI_MAX_OUTPUT_TOKENS
+        value: "1024"
+      - key: AI_RATE_LIMIT_PER_WINDOW
+        value: "3"
+      - key: AI_RATE_LIMIT_WINDOW_S
+        value: "60"
+      - key: AI_SPEND_POOL_MIN
+        value: "1"
+      - key: AI_SPEND_POOL_MAX
+        value: "3"
+      - key: AI_SPEND_CONNECT_RETRIES
+        value: "6"
       - key: ADAPTIVE_MAX_SESSIONS
         value: "8"
       - key: STUDIO_MAX_SESSIONS
         value: "32"
       - key: UVICORN_LIMIT_CONCURRENCY
         value: "12"
-      # Set in Render dashboard (secret); leave unset to keep Claude offline:
-      # - key: JUDGE_ACCESS_TOKEN
-      #   sync: false
-      # - key: ANTHROPIC_API_KEY
-      #   sync: false
+      # Secrets — set only in the Render dashboard (never commit):
+      #   DATABASE_URL          Neon pooled connection string (?sslmode=require)
+      #   JUDGE_ACCESS_TOKEN    >=16 chars
+      #   ANTHROPIC_API_KEY     server-side only
+      # Prefer Neon's *-pooler* host for serverless/cold-start friendliness.
+      # Keep MICROSCIENTIST_PUBLIC_CLAUDE=0 until ledger health shows backend=postgres.

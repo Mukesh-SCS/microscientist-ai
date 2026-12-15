@@ -171,3 +171,52 @@ export function maxAbsDiff(a: ArrayLike<number>, b: ArrayLike<number>): number {
   }
   return m;
 }
+
+export function meanAbsDiff(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  if (a.length !== b.length) throw new Error("Output shape mismatch");
+  let s = 0;
+  const n = a.length;
+  for (let i = 0; i < n; i++) {
+    const d = Math.abs(Number(a[i]) - Number(b[i]));
+    if (!Number.isFinite(d)) throw new Error("Nonfinite model output");
+    s += d;
+  }
+  return s / Math.max(1, n);
+}
+
+export type NumericalCompare = {
+  max_abs: number;
+  mean_abs: number;
+  atol: number;
+  rtol: number;
+  pass: boolean;
+  a_shape: number[];
+  b_shape: number[];
+  n: number;
+};
+
+/** Absolute/relative tolerance check for browser vs recorded reference tensors. */
+export function compareTensors(
+  a: ArrayLike<number>,
+  b: ArrayLike<number>,
+  opts?: { atol?: number; rtol?: number; aShape?: number[]; bShape?: number[] },
+): NumericalCompare {
+  const atol = opts?.atol ?? 1e-3;
+  const rtol = opts?.rtol ?? 1e-3;
+  const aShape = opts?.aShape ?? [a.length];
+  const bShape = opts?.bShape ?? [b.length];
+  const max_abs = maxAbsDiff(a, b);
+  const mean_abs = meanAbsDiff(a, b);
+  let pass = true;
+  const n = a.length;
+  for (let i = 0; i < n; i++) {
+    const ai = Number(a[i]);
+    const bi = Number(b[i]);
+    const tol = atol + rtol * Math.abs(bi);
+    if (Math.abs(ai - bi) > tol) {
+      pass = false;
+      break;
+    }
+  }
+  return { max_abs, mean_abs, atol, rtol, pass, a_shape: aShape, b_shape: bShape, n };
+}

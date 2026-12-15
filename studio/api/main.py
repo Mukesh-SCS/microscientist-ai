@@ -93,6 +93,7 @@ def _artifact_csv(run_id: Optional[str], name: str) -> list[dict[str, str]]:
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     from studio.api.access_control import access_status
+    from studio.api.deployment_profile import dataset_availability
 
     freeze_ok = verify_freeze_hash()
     try:
@@ -104,7 +105,13 @@ def health() -> dict[str, Any]:
         default_status = "UNAVAILABLE"
     ai = agent_status()
     data_dir = PROJECT_ROOT / "data"
-    syn = PROJECT_ROOT / "reference" / "synthetic_demo"
+    deploy = dataset_availability()
+    commit = (
+        os.environ.get("RENDER_GIT_COMMIT")
+        or os.environ.get("GITHUB_SHA")
+        or os.environ.get("MICROSCIENTIST_GIT_COMMIT")
+        or "unknown"
+    )
     return {
         "status": "ok" if freeze_ok else "degraded",
         "protocol_freeze_verified": freeze_ok,
@@ -113,14 +120,30 @@ def health() -> dict[str, Any]:
         "validated_primary": "NA",
         "default_run_id": default_id,
         "default_run_status": default_status,
-        "version": "0.6.0",
+        "default_field_id": deploy["default_field_id"],
+        "default_policy_id": deploy["default_policy_id"],
+        "deployment_profile": deploy["profile"],
+        "version": "0.7.0",
+        "deployment_commit": commit[:40],
         "serve_static": os.environ.get("MICROSCIENTIST_SERVE_STATIC") == "1",
-        "private_datasets_mounted": data_dir.is_dir() and any(data_dir.iterdir()) if data_dir.is_dir() else False,
-        "synthetic_demo_available": syn.is_dir(),
+        "private_datasets_mounted": bool(deploy["any_real_imagery"]),
+        "synthetic_demo_available": True,
+        "dataset_availability": {
+            "profile": deploy["profile"],
+            "any_real_imagery": deploy["any_real_imagery"],
+            "real_fields": deploy["real_fields"],
+            "synthetic_available": True,
+            "sponsor_data_in_public_release": False,
+        },
         "ai": {
             "claude_configured": ai["claude_configured"],
+            "claude_ready": bool(
+                ai["claude_configured"]
+                and access_status().get("public_claude_enabled")
+                and access_status().get("judge_token_configured")
+            ),
             "provider": ai["provider"],
-            "default_model": ai["default_model"],
+            "default_model": ai["default_model"] if ai["claude_configured"] else None,
             "approved_models": ai["approved_models"],
             "api_key_exposed_to_frontend": False,
             **access_status(),
@@ -211,61 +234,15 @@ def scientific_audit(run_id: Optional[str] = None) -> dict[str, Any]:
 
 @app.get("/api/fields")
 def fields() -> list[dict[str, Any]]:
-    return [
-        {
-            "id": "brass_eval",
-            "label": FIELD_DISPLAY["brass_eval"],
-            "material": "brass",
-            "has_bsd": True,
-            "has_eds_maps": True,
-            "eds_quantitative": False,
-            "registration": "LIMITED",
-            "sync_navigation": False,
-            "note": "Nominal stage only · not certified registration",
-            "pitch_nm_approx": 27.87,
-            "window_side_px": 50,
-        },
-        {
-            "id": "polymer_fine",
-            "label": FIELD_DISPLAY["polymer_fine"],
-            "material": "polymer",
-            "has_bsd": True,
-            "has_eds_maps": True,
-            "eds_quantitative": False,
-            "registration": "LIMITED",
-            "sync_navigation": False,
-            "note": "SE/BSD origin offset · BSD fusion LIMITED",
-            "pitch_nm_approx": 40.0,
-            "window_side_px": 50,
-        },
-        {
-            "id": "wire_60um",
-            "label": FIELD_DISPLAY["wire_60um"],
-            "material": "wire",
-            "has_bsd": False,
-            "has_eds_maps": True,
-            "eds_quantitative": False,
-            "registration": "LIMITED",
-            "sync_navigation": False,
-            "note": "No BSD · Multimodal Evidence Fusion uses SEM-only maps",
-            "pitch_nm_approx": 15.0,
-            "window_side_px": 200,
-        },
-        {
-            "id": "synthetic_demo",
-            "label": FIELD_DISPLAY["synthetic_demo"],
-            "material": "synthetic",
-            "has_bsd": True,
-            "has_eds_maps": True,
-            "eds_quantitative": False,
-            "registration": "SYNTHETIC_KNOWN",
-            "sync_navigation": False,
-            "note": "Deterministic synthetic specimen — not sponsor data",
-            "pitch_nm_approx": 50.0,
-            "window_side_px": 32,
-            "synthetic": True,
-        },
-    ]
+    """Workspace synthetics first; real FusionScope fields under research_results when present."""
+    from studio.api.deployment_profile import real_field_records
+    from studio.api.synthetic_demo import synthetic_field_catalog
+
+    # Six approved synthetic specimens for the connected public workspace
+    out = synthetic_field_catalog()
+    # Real fields: available only when packages are mounted; never substitute synthetic imagery
+    out.extend(real_field_records())
+    return out
 
 
 @app.get("/api/policies")
@@ -414,11 +391,11 @@ def planner_targets(
     run_id: Optional[str] = None,
 ) -> dict[str, Any]:
     """Exact field/policy for the requested run — no silent policy or run fallback."""
-    run = _resolve_run(run_id)
-    if field == "synthetic_demo":
-        from studio.api.synthetic_demo import synthetic_targets
+    from studio.api.synthetic_demo import is_synthetic_field, synthetic_targets
 
-        rows = [r for r in synthetic_targets() if r.get("policy") == policy]
+    run = _resolve_run(run_id)
+    if is_synthetic_field(field):
+        rows = [r for r in synthetic_targets(field) if r.get("policy") == policy]
         if not rows:
             return {
                 "run_id": "synthetic_demo",
@@ -427,6 +404,10 @@ def planner_targets(
                 "status": "unavailable",
                 "targets": [],
                 "reason": "No synthetic targets for this policy",
+                "K": 5,
+                "requested_measurements": 5,
+                "available_targets": 0,
+                "completed_observations": 0,
             }
         return {
             "run_id": "synthetic_demo",
@@ -436,6 +417,10 @@ def planner_targets(
             "targets": rows,
             "synthetic": True,
             "m1_equivalent_to_b5": policy in ("M1_quadrant_evidence", "B5_bsd_diffmag"),
+            "K": 5,
+            "requested_measurements": 5,
+            "available_targets": len(rows),
+            "completed_observations": 0,
         }
     try:
         rows = _read_csv(require_artifact(run, "targets.csv", kind="prospective"))
@@ -477,11 +462,11 @@ def recommendations(
     run_id: Optional[str] = None,
     limit: int = Query(50, ge=1, le=500),
 ) -> list[dict[str, Any]]:
-    run = _resolve_run(run_id)
-    if field == "synthetic_demo":
-        from studio.api.synthetic_demo import synthetic_recommendations
+    from studio.api.synthetic_demo import is_synthetic_field, synthetic_recommendations
 
-        recs = synthetic_recommendations()
+    run = _resolve_run(run_id)
+    if field and is_synthetic_field(field):
+        recs = synthetic_recommendations(field)
     else:
         try:
             recs = _json_load(require_artifact(run, "recommendations.json", kind="prospective"))
@@ -516,19 +501,33 @@ def planner_export(
 def discovery_maps(field: str = Query(...), run_id: Optional[str] = None) -> dict[str, Any]:
     """Survey score-map availability for the Discovery page (not a new evaluation)."""
     run = _resolve_run(run_id)
-    if field == "synthetic_demo":
+    from studio.api.synthetic_demo import generate_maps, is_synthetic_field
+
+    if is_synthetic_field(field):
+        maps = generate_maps(field)
+        has_bsd = bool(maps.get("has_bsd"))
         return {
             "run_id": "synthetic_demo",
             "field": field,
             "maps": [
                 {"id": "se", "label": "SE contrast", "available": True},
-                {"id": "gmag", "label": "BSD Gmag", "available": True},
-                {"id": "qsum", "label": "BSD sum", "available": True},
+                {"id": "gmag", "label": "BSD Gmag", "available": has_bsd},
+                {"id": "qsum", "label": "BSD sum", "available": has_bsd},
                 {"id": "texture", "label": "Texture", "available": True},
             ],
             "locked_targets_only": True,
-            "note": "Synthetic maps for workflow demo",
+            "note": "Synthetic maps for workflow demo (synthetic_world_v2)",
+            "seed": maps.get("seed"),
+            "scenario": maps.get("scenario"),
         }
+    from studio.api.deployment_profile import dataset_availability
+
+    real = dataset_availability()["real_fields"].get(field, {})
+    if not real.get("available"):
+        raise HTTPException(
+            404,
+            "Real specimen imagery is not mounted on this deployment. Select a synthetic specimen.",
+        )
     has_bsd = field in ("brass_eval", "polymer_fine")
     return {
         "run_id": run.run_id,
@@ -668,8 +667,11 @@ def preview_channel(
     max_side = int(min(2048, max(64, max_side)))
     brightness = float(np.clip(brightness, -0.5, 0.5))
     contrast = float(np.clip(contrast, 0.25, 3.0))
+    from studio.api.synthetic_demo import is_synthetic_field, synthetic_preview_array
+
     # Scoring-only AFM: require server-owned reveal permission (not client replay_state alone)
-    if channel == "afm" and field_id != "synthetic_demo":
+    # Synthetic AFM is demonstration data (not confidential) but still gated for workflow fidelity.
+    if channel == "afm" and not is_synthetic_field(field_id):
         from studio.api.studio_sessions import get_studio_session
 
         allowed = False
@@ -691,6 +693,11 @@ def preview_channel(
                 "AFM preview WITHHELD: requires server-owned lock+reveal session "
                 f"(HTTP body cannot self-authorize; client_replay_state={replay_state!r})",
             )
+    # Bound preview cache by entry count (memory)
+    if len(_PREVIEW_BYTES) > 48:
+        # Drop arbitrary half of entries
+        for k in list(_PREVIEW_BYTES.keys())[:24]:
+            _PREVIEW_BYTES.pop(k, None)
     cache_k = _preview_cache_key(field_id, channel, max_side, brightness, contrast)
     if cache_k in _PREVIEW_BYTES:
         return Response(
@@ -699,14 +706,21 @@ def preview_channel(
             headers={"X-Registration": "LIMITED", "X-Cache": "HIT"},
         )
 
-    if field_id == "synthetic_demo":
-        from studio.api.synthetic_demo import synthetic_preview_array
-
+    if is_synthetic_field(field_id):
         try:
-            arr, meta = synthetic_preview_array(channel)
+            arr, meta = synthetic_preview_array(channel, field_id)
         except KeyError as exc:
             raise HTTPException(404, str(exc)) from exc
     else:
+        from studio.api.deployment_profile import dataset_availability
+
+        real = dataset_availability()["real_fields"].get(field_id)
+        if not real or not real.get("available"):
+            raise HTTPException(
+                404,
+                "Real specimen imagery is not mounted. Synthetic imagery is never substituted "
+                "for sponsor data. Select an approved synthetic specimen.",
+            )
         try:
             from microscientist_core.fields import (
                 brass_survey,
@@ -838,13 +852,18 @@ def preview_channel(
 @app.get("/api/preview/{field_id}/{channel}/meta")
 def preview_meta(field_id: str, channel: str = "se") -> dict[str, Any]:
     """Native/display geometry metadata without transferring pixels."""
-    if channel == "afm" and field_id != "synthetic_demo":
-        raise HTTPException(403, "AFM reference geometry unavailable through survey metadata")
-    if field_id == "synthetic_demo":
-        from studio.api.synthetic_demo import synthetic_preview_array
+    from studio.api.synthetic_demo import is_synthetic_field, synthetic_preview_array
 
-        _, meta = synthetic_preview_array(channel if channel != "eds" else "eds")
+    if channel == "afm" and not is_synthetic_field(field_id):
+        raise HTTPException(403, "AFM reference geometry unavailable through survey metadata")
+    if is_synthetic_field(field_id):
+        _, meta = synthetic_preview_array(channel if channel != "eds" else "eds", field_id)
         return meta
+    from studio.api.deployment_profile import dataset_availability
+
+    real = dataset_availability()["real_fields"].get(field_id)
+    if not real or not real.get("available"):
+        raise HTTPException(404, "Dataset not mounted")
     try:
         from microscientist_core.fields import brass_survey, polymer_fine_survey, wire_60_survey
 
@@ -957,12 +976,22 @@ def agent_ai_status() -> dict[str, Any]:
     """Public AI capability status — never includes API keys."""
     from studio.api.access_control import access_status
     from studio.api.studio_sessions import spending_status
+    from studio.api import spend_ledger
 
     st = agent_status()
+    access = access_status()
     st["sessions"] = spending_status()
-    st["access"] = access_status()
+    st["access"] = access
+    st["spend"] = spend_ledger.spending_status()
+    # Flatten auth flags for the Studio UI state machine
+    st.update(access)
+    # Do not present a default model as "active" unless Claude is actually configured
+    if not st.get("claude_configured"):
+        st["default_model"] = None
+        st["primary_model"] = None
     st["public_pages_uses_api_key"] = False
     st["public_claude_default"] = False
+    st["ledger_ready"] = bool(st["spend"].get("ledger_available"))
     return st
 
 
@@ -1076,9 +1105,42 @@ def _agent_history_id(sess, bound):
     return f"{sess.session_id}:{scope}"
 
 
+class UnlockClaudeBody(BaseModel):
+    access_code: str = Field(..., min_length=16, max_length=256)
+
+
+@app.post("/api/auth/unlock-claude")
+def unlock_claude(body: UnlockClaudeBody, request: Request) -> dict[str, Any]:
+    """Verify judge access code server-side. Client keeps bearer in memory only."""
+    from studio.api.access_control import access_status, public_claude_enabled, verify_access_code
+    from studio.api.claude_agent import claude_configured
+    from studio.api import spend_ledger
+
+    if not public_claude_enabled() or not claude_configured():
+        raise HTTPException(403, "Claude is disabled on this deployment.")
+    if not spend_ledger.ledger_available():
+        raise HTTPException(503, "Spend ledger unavailable — Claude remains locked (fail-closed).")
+    if not verify_access_code(body.access_code):
+        raise HTTPException(401, "Invalid or revoked access code.")
+    return {
+        "status": "ok",
+        "unlocked": True,
+        "auth_mechanism": "bearer_judge_token",
+        "instruction": "Attach Authorization: Bearer <access_code> to /api/agent/ask and /api/agent/stream only. Do not store in localStorage.",
+        "access": access_status(),
+        "spend": spend_ledger.spending_status(),
+    }
+
+
+@app.post("/api/auth/lock-claude")
+def lock_claude() -> dict[str, Any]:
+    """Client-side lock acknowledgement — server has no session cookie store for bearer."""
+    return {"status": "ok", "unlocked": False, "note": "Discard in-memory bearer on the client."}
+
+
 @app.post("/api/agent/ask")
 def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
-    from studio.api.access_control import require_claude_access
+    from studio.api.access_control import identity_key, require_claude_access
 
     rid = body.run_id or body.evaluation_run_id
     sess, bound = _bind_agent_session(body)
@@ -1101,6 +1163,7 @@ def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
         target_lock_verified=bound["target_lock_verified"],
         planning_mode=bound["planning_mode"],
         request_id=body.request_id,
+        identity=identity_key(request, auth),
     )
     out["session"] = bound
     out["access"] = {k: gate[k] for k in ("claude_allowed", "reason", "judge_authenticated") if k in gate}
@@ -1110,7 +1173,7 @@ def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
 @app.post("/api/agent/stream")
 def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
     """SSE stream of Claude investigation events (text, tools, ui_action, final)."""
-    from studio.api.access_control import require_claude_access
+    from studio.api.access_control import identity_key, require_claude_access
 
     rid = body.run_id or body.evaluation_run_id
     sess, bound = _bind_agent_session(body)
@@ -1118,10 +1181,12 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
     gate = require_claude_access(request, auth, force_offline=body.force_offline, strict=True)
     if not gate.get("claude_allowed"):
         raise HTTPException(
-            403,
+            401,
             "Streaming Claude requires public Claude enabled and Authorization: Bearer <JUDGE_ACCESS_TOKEN>. "
-            "Use /api/agent/ask for offline fallback.",
+            "Use /api/agent/ask for offline fallback, or unlock via /api/auth/unlock-claude.",
         )
+
+    ident = identity_key(request, auth)
 
     def gen():
         yield f"event: session\ndata: {json.dumps(bound)}\n\n"
@@ -1139,6 +1204,7 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
             target_lock_verified=bound["target_lock_verified"],
             planning_mode=bound["planning_mode"],
             request_id=body.request_id,
+            identity=ident,
         ):
             event = item.get("event", "message")
             # Never stream raw thinking content to the public UI
@@ -1158,26 +1224,41 @@ def agent_cancel(body: AgentCancel) -> dict[str, Any]:
 
 @app.get("/api/datasets/status")
 def datasets_status() -> dict[str, Any]:
+    from studio.api.deployment_profile import dataset_availability
+    from studio.api.synthetic_demo import APPROVED_SPECIMENS
+
+    deploy = dataset_availability()
     pkgs = []
-    data = PROJECT_ROOT / "data"
-    syn = PROJECT_ROOT / "reference" / "synthetic_demo"
-    if syn.is_dir():
-        pkgs.append({"id": "synthetic_demo", "path": str(syn), "private": False, "available": True})
-    if data.is_dir():
-        for p in sorted(data.iterdir()):
-            if p.is_dir():
-                pkgs.append(
-                    {
-                        "id": p.name,
-                        "path": str(p),
-                        "private": True,
-                        "available": True,
-                    }
-                )
+    for s in APPROVED_SPECIMENS:
+        pkgs.append(
+            {
+                "id": s["id"],
+                "catalog_id": s["catalog_id"],
+                "private": False,
+                "available": True,
+                "synthetic": True,
+                "seed": s["seed"],
+                "scenario": s["scenario"],
+            }
+        )
+    for fid, st in deploy["real_fields"].items():
+        pkgs.append(
+            {
+                "id": fid,
+                "private": True,
+                "available": st["available"],
+                "synthetic": False,
+                "reason": st["reason"],
+                # Never expose absolute filesystem paths on public endpoints
+            }
+        )
     return {
         "packages": pkgs,
         "public_demo": "synthetic_demo",
+        "deployment_profile": deploy["profile"],
+        "default_field_id": deploy["default_field_id"],
         "sponsor_data_in_public_release": False,
+        "note": deploy["note"],
     }
 
 

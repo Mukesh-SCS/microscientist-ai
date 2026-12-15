@@ -118,8 +118,10 @@ export function WorkspaceProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultRunId]);
 
-  const [fieldId, setFieldIdState] = useState(DEMO_MODE ? "synthetic_demo" : "brass_eval");
-  const [policyId, setPolicyIdState] = useState(DEMO_MODE ? "M2_reliability_fusion" : "M2_reliability_fusion");
+  // Connected Render defaults to synthetic until /api/health announces availability.
+  // Never assume brass/polymer/wire imagery is mounted on public deployments.
+  const [fieldId, setFieldIdState] = useState("synthetic_demo");
+  const [policyId, setPolicyIdState] = useState("M2_reliability_fusion");
   const [regionId, setRegionId] = useState<string | null>(null);
   const [rank, setRank] = useState<number | null>(null);
   const [channelId, setChannelIdState] = useState(prefs.channelId || "se");

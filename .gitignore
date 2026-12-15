@@ -40,6 +40,9 @@ checkpoints/
 !.env.example
 !studio/web/.env.example
 !studio/web/.env.pages
+.spend_ledger.sqlite
+.spend_ledger.sqlite-*
+*.spend_ledger.sqlite
 *.pem
 *.key
 
