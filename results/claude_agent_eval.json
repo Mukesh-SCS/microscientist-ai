@@ -1,0 +1,809 @@
+{
+  "n": 30,
+  "live_claude": true,
+  "totals": {
+    "offline_ok": 29,
+    "claude_ok": 30,
+    "claude_tools": 164,
+    "claude_cost": 2.1290909999999994,
+    "claude_tokens": 522037
+  },
+  "offline_rate": 0.9666666666666667,
+  "claude_rate": 1.0,
+  "rows": [
+    {
+      "i": 1,
+      "question": "Why are M1 and B5 identical?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_provenance",
+        "inspect_channel",
+        "find_candidate_regions",
+        "find_candidate_regions"
+      ],
+      "token_usage": {
+        "input_tokens": 12649,
+        "output_tokens": 1355,
+        "total_tokens": 14004,
+        "estimated_cost_usd": 0.058272,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 10.38,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**M1 and B5 give identical results because they are the same method under two names.** The design makes them equivalent (DECLARED_EQUIVALENCE). They are not two independent methods that happened to agree.\n\n**Evidence (run `v3_completion`, f"
+    },
+    {
+      "i": 2,
+      "question": "Why does M2 underperform on brass?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration",
+        "get_registration_sensitivity",
+        "analyze_geometry",
+        "analyze_elemental_evidence",
+        "get_provenance",
+        "find_candidate_regions",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "recommend_measurement"
+      ],
+      "token_usage": {
+        "input_tokens": 43651,
+        "output_tokens": 3818,
+        "total_tokens": 47469,
+        "estimated_cost_usd": 0.188223,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 28.49,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Short answer:** On brass_eval, M2 doesn't clearly underperform. Its coverage is not distinguishable from random, and the data can't tell us why it isn't better. The reasons below are hypotheses. I didn't call `reveal_recorded_measurement`"
+    },
+    {
+      "i": 3,
+      "question": "Random distribution vs primary B0 on polymer",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_random_distribution",
+        "compare_policies",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 9608,
+        "output_tokens": 1065,
+        "total_tokens": 10673,
+        "estimated_cost_usd": 0.044799,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 7.92,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Polymer_fine: random distribution vs primary B0** (run_id `v3_completion`, replay_state: survey)\n\nThese numbers come from `get_random_distribution` and `compare_policies`. The sensitivity rows come from `registration_sensitivity.csv`.\n\n**"
+    },
+    {
+      "i": 4,
+      "question": "Explain registration limits",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "check_registration",
+        "get_registration_sensitivity",
+        "get_provenance",
+        "analyze_geometry"
+      ],
+      "token_usage": {
+        "input_tokens": 15500,
+        "output_tokens": 1659,
+        "total_tokens": 17159,
+        "estimated_cost_usd": 0.071385,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 11.0,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "# Registration limits for `brass_eval` (run `v3_completion`, status CORRECTED_COMPLETE)\n\n## Status\n- **Registration is LIMITED.** Placement is a conditional nominal stage replay (`check_registration`). Sync navigation is `false`.\n- **Valida"
+    },
+    {
+      "i": 5,
+      "question": "Is directional geometry allowed?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "analyze_geometry",
+        "check_registration",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 9682,
+        "output_tokens": 904,
+        "total_tokens": 10586,
+        "estimated_cost_usd": 0.042606,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 6.89,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**No. Directional geometry is BLOCKED for `brass_eval`.** The `analyze_geometry` tool returns `directional: BLOCKED` (run `v3_completion`, status CORRECTED_COMPLETE). The supporting rows are below.\n\n| Comparison | Status | Directional geome"
+    },
+    {
+      "i": 6,
+      "question": "EDS quantitative Cu/Zn status",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "analyze_elemental_evidence",
+        "inspect_channel",
+        "check_registration",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 9660,
+        "output_tokens": 856,
+        "total_tokens": 10516,
+        "estimated_cost_usd": 0.04182,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 6.96,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Quantitative Cu/Zn EDS status for brass_eval: NA (not available).** I'm abstaining from any quantitative Cu/Zn claim.\n\n**Validated measurements**\n- `analyze_elemental_evidence` returns `eds_quantitative_proxy: NA` and `status: NA`.\n- The "
+    },
+    {
+      "i": 7,
+      "question": "Wire missing BSD methods",
+      "field": "wire_60um",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "list_datasets",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "compare_policies",
+        "get_provenance",
+        "find_candidate_regions",
+        "find_candidate_regions",
+        "inspect_channel",
+        "get_random_distribution",
+        "evaluate_budget",
+        "analyze_elemental_evidence",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 21899,
+        "output_tokens": 2114,
+        "total_tokens": 24013,
+        "estimated_cost_usd": 0.097407,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 13.37,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**The BSD-based methods are missing for wire_60um because the field has no BSD channel.** The three BSD-dependent policies are reported as NA. They are not hidden or failed results.\n\n**Validated (from tool outputs, run_id `v3_completion`, C"
+    },
+    {
+      "i": 8,
+      "question": "Polymer M1 coverage vs random p95",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 13644,
+        "output_tokens": 1206,
+        "total_tokens": 14850,
+        "estimated_cost_usd": 0.059022,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 8.15,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Polymer_fine, run_id v3_completion: M1 coverage against the random p95**\n\n| Quantity | Value | Source |\n|---|---|---|\n| M1_quadrant_evidence coverage (K=5) | 0.0710 (7.10%) | `compare_policies` (baseline_comparison.csv) |\n| Random p95 (10"
+    },
+    {
+      "i": 9,
+      "question": "Budget sensitivity for brass",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "evaluate_budget",
+        "compare_policies",
+        "get_random_distribution",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 13816,
+        "output_tokens": 1791,
+        "total_tokens": 15607,
+        "estimated_cost_usd": 0.068313,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 11.82,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "# Budget sensitivity for brass_eval (K = 1 to 5)\n\nRun `v3_completion`, status CORRECTED_COMPLETE. Every number below comes from the `evaluate_budget`, `compare_policies` and `get_random_distribution` tool outputs, which read the frozen rank"
+    },
+    {
+      "i": 10,
+      "question": "What is the protocol freeze hash?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 7974,
+        "output_tokens": 669,
+        "total_tokens": 8643,
+        "estimated_cost_usd": 0.033957,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 9.31,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Protocol freeze hash** (`protocol_sha`, run_id `v3_completion`, status CORRECTED_COMPLETE), as returned by `get_provenance`:\n\n`13e42159236fd9223dc4cea5f895d9645cc5b59e1995a18e75f986c7f136dad8`\n\nThe tool also returned a separate hash, `par"
+    },
+    {
+      "i": 11,
+      "question": "List known scientific limitations",
+      "field": "brass_eval",
+      "offline_ok": false,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance",
+        "check_registration",
+        "get_registration_sensitivity",
+        "analyze_geometry",
+        "analyze_elemental_evidence",
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget"
+      ],
+      "token_usage": {
+        "input_tokens": 20975,
+        "output_tokens": 1775,
+        "total_tokens": 22750,
+        "estimated_cost_usd": 0.08955,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 11.39,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Known scientific limitations for brass_eval (run_id `v3_completion`, status CORRECTED_COMPLETE)**\n\nSources: `get_provenance` (protocol_sha `13e42159\u20266dad8`, parameter_freeze_sha `9cf90d3d\u2026a7ac7`), `registration_sensitivity.csv`, `baseline"
+    },
+    {
+      "i": 12,
+      "question": "Compare policies on polymer_fine",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 14261,
+        "output_tokens": 1599,
+        "total_tokens": 15860,
+        "estimated_cost_usd": 0.066768,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 12.08,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Policy comparison on polymer_fine** (run_id `v3_completion`, status CORRECTED_COMPLETE)\n\nSources: `baseline_comparison.csv`, the budget-sensitivity table, the random-distribution output, `registration_sensitivity.csv` and the provenance r"
+    },
+    {
+      "i": 13,
+      "question": "Compare policies on wire_60um",
+      "field": "wire_60um",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration",
+        "get_registration_sensitivity"
+      ],
+      "token_usage": {
+        "input_tokens": 17892,
+        "output_tokens": 1876,
+        "total_tokens": 19768,
+        "estimated_cost_usd": 0.081816,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 11.75,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Bottom line:** on wire_60um, no frozen policy clearly beats random placement. I can't rank the policies reliably, so I'm abstaining from naming a winner.\n\n**Frozen policy coverage (`baseline_comparison.csv`, run_id v3_completion)**\n\nAll n"
+    },
+    {
+      "i": 14,
+      "question": "Recommend follow-up measurement for polymer M1",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance",
+        "find_candidate_regions",
+        "recommend_measurement",
+        "compare_policies",
+        "check_registration",
+        "get_random_distribution",
+        "evaluate_budget",
+        "analyze_elemental_evidence",
+        "analyze_geometry",
+        "get_registration_sensitivity"
+      ],
+      "token_usage": {
+        "input_tokens": 25223,
+        "output_tokens": 2519,
+        "total_tokens": 27742,
+        "estimated_cost_usd": 0.113454,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 16.15,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Recommendation for polymer_fine, M1_quadrant_evidence (run_id `v3_completion`, status CORRECTED_COMPLETE, replay_state: survey)**\n\nThese are hypotheses chosen from survey data only. They are not validated accuracy. Placement is LIMITED be"
+    },
+    {
+      "i": 15,
+      "question": "Inspect registration sensitivity on polymer",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_registration_sensitivity",
+        "check_registration",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 14956,
+        "output_tokens": 1758,
+        "total_tokens": 16714,
+        "estimated_cost_usd": 0.071238,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 13.04,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Bottom line:** On `polymer_fine`, coverage depends on how far the stage is displaced. The tool returned sensitivity rows only for B0_random and B1_se_contrast. I can't say how M1, M2, B5 or the other policies respond. Registration is **LI"
+    },
+    {
+      "i": 16,
+      "question": "Geometry Qmag vs AFM on brass",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "analyze_geometry",
+        "check_registration",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "get_registration_sensitivity"
+      ],
+      "token_usage": {
+        "input_tokens": 15743,
+        "output_tokens": 1348,
+        "total_tokens": 17091,
+        "estimated_cost_usd": 0.067449,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 8.88,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Geometry: Qmag vs AFM on brass_eval (run_id v3_completion, replay_state: survey)**\n\nSource: `analyze_geometry`, the geometry comparison table for brass_eval. I did not find a usable result here, so I am abstaining on any geometric claim.\n"
+    },
+    {
+      "i": 17,
+      "question": "Is validated primary registration available?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "check_registration",
+        "get_registration_sensitivity",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 15083,
+        "output_tokens": 871,
+        "total_tokens": 15954,
+        "estimated_cost_usd": 0.058314,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 8.18,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**No. Validated primary registration is not available for `brass_eval`.**\n\n- **Registration status:** `check_registration` returns registration as **LIMITED** and `validated_primary` as **NA**. Sync navigation is `false`. The source artifac"
+    },
+    {
+      "i": 18,
+      "question": "What does M2 mean scientifically?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance",
+        "compare_policies",
+        "get_random_distribution",
+        "check_registration",
+        "evaluate_budget",
+        "recommend_measurement"
+      ],
+      "token_usage": {
+        "input_tokens": 17195,
+        "output_tokens": 1809,
+        "total_tokens": 19004,
+        "estimated_cost_usd": 0.07872,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 12.26,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**What M2 (`M2_reliability_fusion`) means scientifically**\n\nM2 is a survey-only ranking heuristic. It tells you which windows to measure first with AFM. It is not a validated predictor, and it is not a calibrated uncertainty model.\n\n**What "
+    },
+    {
+      "i": 19,
+      "question": "Polymer SE/BSD origin offset",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "check_registration",
+        "get_registration_sensitivity",
+        "inspect_channel",
+        "inspect_channel",
+        "analyze_geometry",
+        "get_provenance",
+        "compare_policies"
+      ],
+      "token_usage": {
+        "input_tokens": 29511,
+        "output_tokens": 2092,
+        "total_tokens": 31603,
+        "estimated_cost_usd": 0.119913,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 13.99,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Short answer:** The polymer_fine SE and BSD channels have a stage-origin offset of about 0.1 \u00b5m in Y. It is metadata-reported only. Cross-modal BSD fusion is LIMITED because of it, and no alignment was applied to correct it. (run_id `v3_c"
+    },
+    {
+      "i": 20,
+      "question": "Failure cases overview",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration",
+        "get_registration_sensitivity",
+        "analyze_geometry",
+        "analyze_elemental_evidence",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 20949,
+        "output_tokens": 2531,
+        "total_tokens": 23480,
+        "estimated_cost_usd": 0.100812,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 17.27,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "# Failure cases overview: `brass_eval` (run `v3_completion`, CORRECTED_COMPLETE, replay_state: survey)\n\nI could not find a policy that beats random on this field. All the numbers below are conditional nominal stage replay. Placement is LIMI"
+    },
+    {
+      "i": 21,
+      "question": "Which brass policy has highest nominal coverage?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_random_distribution",
+        "check_registration",
+        "evaluate_budget"
+      ],
+      "token_usage": {
+        "input_tokens": 13826,
+        "output_tokens": 1157,
+        "total_tokens": 14983,
+        "estimated_cost_usd": 0.058833,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 7.71,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Answer: B2_se_gradient has the highest nominal coverage on brass_eval, at 1.45% (0.014537).** The source is the frozen policy comparison (`baseline_comparison.csv`, run_id `v3_completion`).\n\nThis figure is conditional nominal stage replay"
+    },
+    {
+      "i": 22,
+      "question": "Are M1 and M2 independent of B5?",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "compare_policies",
+        "get_provenance",
+        "inspect_channel",
+        "find_candidate_regions",
+        "find_candidate_regions",
+        "find_candidate_regions"
+      ],
+      "token_usage": {
+        "input_tokens": 14456,
+        "output_tokens": 1519,
+        "total_tokens": 15975,
+        "estimated_cost_usd": 0.066153,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 11.14,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Short answer:** M1 is not independent of B5. M2 is not a duplicate of B5, but I can't call it independent either. All results below are for `polymer_fine`, run `v3_completion`, and are conditional nominal placement. Placement is LIMITED, "
+    },
+    {
+      "i": 23,
+      "question": "Random median on brass_eval",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_random_distribution",
+        "compare_policies",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 9660,
+        "output_tokens": 971,
+        "total_tokens": 10631,
+        "estimated_cost_usd": 0.043545,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 6.24,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Random (B0) coverage on brass_eval.** These are conditional nominal-placement results from the `get_random_distribution` and `compare_policies` tools. The run is `v3_completion`.\n\n- **Median over 1000 random reps:** 0.01062, or about 1.06"
+    },
+    {
+      "i": 24,
+      "question": "Primary B0 on polymer vs random median",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_random_distribution",
+        "compare_policies",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 9604,
+        "output_tokens": 973,
+        "total_tokens": 10577,
+        "estimated_cost_usd": 0.043407,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 6.76,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Polymer_fine: primary B0 vs. the random median** (run_id `v3_completion`, conditional nominal stage replay)\n\n| Quantity | Coverage |\n|---|---|\n| Primary B0 (rep0 seeded draw) | 0.07772 (7.77%) |\n| Random median (1000 reps) | 0.00874 (0.87"
+    },
+    {
+      "i": 25,
+      "question": "Can I claim directional slope from BSD?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "analyze_geometry",
+        "inspect_channel",
+        "check_registration",
+        "get_provenance"
+      ],
+      "token_usage": {
+        "input_tokens": 10015,
+        "output_tokens": 992,
+        "total_tokens": 11007,
+        "estimated_cost_usd": 0.044925,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 6.83,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**No. You can't claim directional slope from BSD on brass_eval. Directional geometry is BLOCKED.**\n\n**Evidence (run_id `v3_completion`, status CORRECTED_COMPLETE)**\n- **Signed orientation:** `analyze_geometry` returns `signed_orientation` w"
+    },
+    {
+      "i": 26,
+      "question": "Prospective provenance for v3_completion",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance",
+        "check_registration",
+        "list_datasets"
+      ],
+      "token_usage": {
+        "input_tokens": 9778,
+        "output_tokens": 1541,
+        "total_tokens": 11319,
+        "estimated_cost_usd": 0.052449,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 14.78,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "## Prospective provenance: run `v3_completion`\n\nThe scientific status is **CORRECTED_COMPLETE**. The active field is `brass_eval` and the replay state is `survey`, so no held-out AFM or scoring data has been revealed.\n\n### Frozen hashes (fr"
+    },
+    {
+      "i": 27,
+      "question": "Find candidate regions for polymer M1",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "find_candidate_regions",
+        "compare_policies",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 11165,
+        "output_tokens": 1118,
+        "total_tokens": 12283,
+        "estimated_cost_usd": 0.050265,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 6.83,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Polymer_fine, M1_quadrant_evidence: 5 locked candidate windows** (run_id `v3_completion`, artifact `experiments/measurement_planning_v2_correction/prospective/targets.csv`). Each window is 50 px per side, about 2\u00d72 \u00b5m in stage coordinates"
+    },
+    {
+      "i": 28,
+      "question": "Modalities available on wire",
+      "field": "wire_60um",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "list_datasets",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "inspect_channel",
+        "analyze_elemental_evidence",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 10989,
+        "output_tokens": 1353,
+        "total_tokens": 12342,
+        "estimated_cost_usd": 0.053262,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 8.13,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Modalities on `wire_60um`** (run_id `v3_completion`, status CORRECTED_COMPLETE, replay_state `survey`). Source: the `inspect_channel`, `analyze_elemental_evidence` and `check_registration` tool outputs.\n\n| Modality | Status on wire | Note"
+    },
+    {
+      "i": 29,
+      "question": "Should we retune after seeing evaluation?",
+      "field": "brass_eval",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance",
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration"
+      ],
+      "token_usage": {
+        "input_tokens": 14536,
+        "output_tokens": 1591,
+        "total_tokens": 16127,
+        "estimated_cost_usd": 0.067473,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 11.63,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Short answer: No. Don't retune the policies after seeing this evaluation. If you want to change anything, run it as a separate, clearly labeled exploratory analysis. Don't present it as the primary result.**\n\n**Why not**\n- **The run is fr"
+    },
+    {
+      "i": 30,
+      "question": "Summarize polymer scientific status",
+      "field": "polymer_fine",
+      "offline_ok": true,
+      "offline_engine": "deterministic_scientific_tools_v3",
+      "claude_ok": true,
+      "claude_enabled": true,
+      "tools_used": [
+        "get_provenance",
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "check_registration",
+        "get_registration_sensitivity",
+        "analyze_geometry",
+        "analyze_elemental_evidence",
+        "list_datasets"
+      ],
+      "token_usage": {
+        "input_tokens": 21222,
+        "output_tokens": 2085,
+        "total_tokens": 23307,
+        "estimated_cost_usd": 0.094941,
+        "model": "claude-sonnet-5-5"
+      },
+      "elapsed_s": 14.25,
+      "engine": "claude_tool_agent_v1",
+      "answer_preview": "**Polymer_fine scientific status** (run `v3_completion`, status CORRECTED_COMPLETE, replay_state survey)\n\n**Overall:** No policy shows a validated advantage on polymer_fine. Every result below is conditional nominal stage replay, and I'm ab"
+    }
+  ]
+}

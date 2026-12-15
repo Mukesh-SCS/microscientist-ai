@@ -1,0 +1,41 @@
+{
+  "prompt": "Investigate the polymer specimen, compare M1 and M2 against random selection, inspect the registration limitations, identify promising measurement regions, and recommend scientifically justified follow-up measurements.",
+  "claude_enabled": true,
+  "engine": "claude_tool_agent_v1",
+  "model": "claude-sonnet-5-5",
+  "tools_used": [
+    "ui_workspace_action",
+    "compare_policies",
+    "get_random_distribution",
+    "check_registration",
+    "get_registration_sensitivity",
+    "evaluate_budget",
+    "analyze_geometry",
+    "analyze_elemental_evidence",
+    "find_candidate_regions",
+    "get_provenance",
+    "recommend_measurement",
+    "inspect_roi"
+  ],
+  "ui_actions": [
+    {
+      "page": "/evaluation",
+      "field": "polymer_fine",
+      "policy": "M1_quadrant_evidence",
+      "show_chart": "baseline"
+    }
+  ],
+  "numerical_checks": {
+    "M1": 0.071,
+    "M2": 0.0094,
+    "B0_primary": 0.0777,
+    "random_median": 0.00874,
+    "random_p95": 0.0431,
+    "M1_equals_B5": true
+  },
+  "token_usage": {
+    "input_tokens": 52153,
+    "output_tokens": 3782,
+    "estimated_cost_usd": 0.213189
+  }
+}

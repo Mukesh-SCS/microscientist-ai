@@ -1,0 +1,51 @@
+{
+  "checks": [
+    [
+      "home_nav",
+      true
+    ],
+    [
+      "specimen_count",
+      true,
+      [
+        "Surface relief (synthetic)",
+        "Composition-dominated contrast (synthetic)",
+        "Mixed evidence (synthetic)",
+        "High detector noise (synthetic)",
+        "Missing BSD (synthetic)",
+        "Partial AFM support (synthetic)"
+      ]
+    ],
+    [
+      "onnx_button",
+      true
+    ],
+    [
+      "onnx_experimental_label",
+      true
+    ],
+    [
+      "onnx_result_present",
+      true
+    ],
+    [
+      "no_fastapi_localhost",
+      true,
+      []
+    ],
+    [
+      "no_anthropic_requests",
+      true,
+      []
+    ],
+    [
+      "pages_base_paths",
+      true,
+      {
+        "n_requests": 41
+      }
+    ]
+  ],
+  "errors": [],
+  "n_requests": 41
+}

@@ -1,0 +1,65 @@
+{
+  "brass": {
+    "field": "brass_main_dev",
+    "n_valid_overlap": 23055,
+    "overlap_um": [
+      516.8656306266785,
+      529.0128045082092,
+      -256.7999359369278,
+      -255.28688039779664
+    ],
+    "nominal_mag_corr_val": NaN,
+    "search_best_corr_fit": NaN,
+    "search_dx_um": -1.5,
+    "search_dy_um": -1.5,
+    "search_mag_corr_val": NaN,
+    "orientation_best": {
+      "name": "swap_flip_x",
+      "corr_x": 0.008601175341352102,
+      "corr_y": 0.029265015803905566,
+      "score": 0.018933095572628834
+    },
+    "reliability": {
+      "placement": "LIMITED",
+      "geometry": "AMBIGUOUS",
+      "prospective_selection": "VALID",
+      "future_evaluation": "LIMITED",
+      "notes": "Development only; vendor landmark unused. AFM overlap with rows[0,400) is thin (n_valid=23055)."
+    }
+  },
+  "polymer_broad": {
+    "field": "polymer_broad_dev",
+    "n_valid_overlap": 415380,
+    "overlap_um": [
+      -704.8671650886536,
+      -682.8783402442932,
+      42.327984660863876,
+      64.33840450644493
+    ],
+    "nominal_mag_corr_val": 0.004389056636234149,
+    "orientation_best": {
+      "name": "swap_flip_x",
+      "corr_x": 0.004890746046725872,
+      "corr_y": 0.043764321821153356,
+      "score": 0.024327533933939615
+    },
+    "reliability": {
+      "placement": "LIMITED",
+      "geometry": "AMBIGUOUS",
+      "prospective_selection": "VALID",
+      "future_evaluation": "LIMITED",
+      "notes": "regionIsCorrelated false; development-only"
+    }
+  },
+  "wire": {
+    "field": "wire_60um",
+    "has_quadrants": false,
+    "reliability": {
+      "placement": "LIMITED",
+      "geometry": "BLOCKED",
+      "prospective_selection": "LIMITED",
+      "future_evaluation": "LIMITED",
+      "notes": "No BSD quadrants; SE/AFM/EDS only; 60 \u00b5m placement not quantitatively validated in Phase 1"
+    }
+  }
+}

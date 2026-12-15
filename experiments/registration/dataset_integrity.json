@@ -1,0 +1,47 @@
+{
+  "archive_path": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/audit_sources/zip_tail.bin",
+  "archive_bytes": 705527304,
+  "archive_sha256": "a7d002b980aff8901a7e37839103cdb82cb6049bf1d7ddb40589baba1d6ae91c",
+  "expected_bytes": 705527304,
+  "size_match": true,
+  "outer_crc_ok": true,
+  "inner": {
+    "brass": {
+      "inner_zip": "FusionScope_Hackathon_Brass_Dataset_20261202.zip",
+      "inner_crc_ok": true,
+      "inner_bad_member": null,
+      "archive_members": 96,
+      "matched_open_files": 94,
+      "missing_in_archive_or_unmatched": [],
+      "n_missing": 0,
+      "size_mismatches": [],
+      "n_size_mismatch": 0,
+      "package_root": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202"
+    },
+    "polymer": {
+      "inner_zip": "FusionScope_Hackathon_Polymer_Dataset_20261202.zip",
+      "inner_crc_ok": true,
+      "inner_bad_member": null,
+      "archive_members": 123,
+      "matched_open_files": 122,
+      "missing_in_archive_or_unmatched": [],
+      "n_missing": 0,
+      "size_mismatches": [],
+      "n_size_mismatch": 0,
+      "package_root": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202"
+    },
+    "wire": {
+      "inner_zip": "FusionScope_Hackathon_Superconducting_Wire_Dataset_20261202_shortpaths.zip",
+      "inner_crc_ok": true,
+      "inner_bad_member": null,
+      "archive_members": 44,
+      "matched_open_files": 42,
+      "missing_in_archive_or_unmatched": [],
+      "n_missing": 0,
+      "size_mismatches": [],
+      "n_size_mismatch": 0,
+      "package_root": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Superconducting_Wire_Dataset_20261202_shortpaths/Wire_Dataset"
+    }
+  },
+  "outer_bad_member": null
+}

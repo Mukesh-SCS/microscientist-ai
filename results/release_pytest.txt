@@ -1,0 +1,13 @@
+........................................................................ [ 72%]
+............................                                             [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.10/site-packages/fastapi/telemetry/_api.py:10
+  /home/mtripat1/Downloads/Anothor_model/microscientist-ai/.venv/lib/python3.10/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+tests/test_loader.py::test_reject_nonspectral_3d
+  /home/mtripat1/Downloads/Anothor_model/microscientist-ai/.venv/lib/python3.10/site-packages/tifffile/tifffile.py:1411: DeprecationWarning: <tifffile.TiffWriter.write> data with shape (4, 8, 8) and dtype 'float32' are stored as RGB with separate component planes. Future versions will store such data as MINISBLACK in separate pages by default, unless the 'photometric' and 'planarconfig' parameters are specified.
+    result = tif.write(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+100 passed, 2 deselected, 2 warnings in 48.70s

@@ -1,0 +1,10 @@
+{
+  "project_root": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai",
+  "data_root": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data",
+  "archive": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/audit_sources/zip_tail.bin",
+  "packages": {
+    "brass": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Brass_Dataset_20261202/FusionScope_Hackathon_Brass_Dataset_20261202",
+    "polymer": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Polymer_Dataset_20261202/FusionScope_Hackathon_Polymer_Dataset_20261202",
+    "wire": "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/data/FusionScope_Hackathon_Superconducting_Wire_Dataset_20261202_shortpaths/Wire_Dataset"
+  }
+}

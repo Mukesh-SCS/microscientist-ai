@@ -1,0 +1,17 @@
+field,method,K,coverage,cumulative_local_relief,n_unobservable,runtime_s,label,note
+brass_eval,random,5,6.666666666666667e-05,0.15037873573601246,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+brass_eval,se_intensity,5,0.07853333333333333,0.5732922572642565,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+brass_eval,bsd_magnitude,5,0.017066666666666667,0.2099611908197403,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+brass_eval,equal_weight_fusion,5,0.027066666666666666,0.24544635973870754,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+brass_eval,static_gp,5,0.017,0.20847231335937977,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+brass_eval,adaptive_gp,5,0.0652,0.4791587758809328,0,0.022861480712890625,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+polymer_fine,random,5,0.017210469702402295,0.13664705492556095,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+polymer_fine,se_intensity,5,0.011652922194334886,0.11683889478445053,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+polymer_fine,bsd_magnitude,5,0.02429186088203657,0.21683935029432178,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+polymer_fine,equal_weight_fusion,5,0.024202223019003228,0.2033010208979249,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+polymer_fine,static_gp,5,0.024202223019003228,0.2033010208979249,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+polymer_fine,adaptive_gp,5,0.03881319469343851,0.3440834926441312,0,0.036752939224243164,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+wire_60um,random,5,0.010941225978398092,0.28792136907577515,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+wire_60um,se_intensity,5,0.001262449151353626,0.13967919442802668,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+wire_60um,static_gp,5,0.001262449151353626,0.13967919442802668,,,EXPLORATORY_REAL,Not independent validation — previously revealed specimen
+wire_60um,adaptive_gp,5,0.013746668536961706,0.32150025106966496,0,0.042266130447387695,EXPLORATORY_REAL,Not independent validation — previously revealed specimen

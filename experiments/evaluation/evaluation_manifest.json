@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "ablation_results.csv": "5bb77e3627a861a8a0ef3da85d7d9ba2c506032ca9ed817482c29594d7b4921f",
+    "baseline_comparison.csv": "c66277c5483c7374f16d7fb4a91bb5f5a86f44eafd5472de44b27c47da079baf",
+    "budget_sensitivity.csv": "4de7d566d289b47f452a37e8d0a4b72cf7889c6f52b6bcf1906adf9fd7e2c8ed",
+    "failure_cases.csv": "001bfdc6c3b139db9dcf0aaefecf10315221383d7385c5a6b0265dc56a974505",
+    "geometry_comparison.csv": "f0dd78ee613750cb51fe8f9d59c3e175a6aa913ce7bd65b9423d1eb6a420bfdf",
+    "proposed_vs_random.csv": "19bad7a5ced4f12fad8cb49eaf036dc940bb408c340cd326dc972d739e40d11e",
+    "random_policy_results.csv": "a7c03c32c40bb600853e61a055941b96eb92e9133ab05312703f7302a4ba4ae0",
+    "registration_sensitivity.csv": "e6478e4473d0c4f1f76932289031a17443afb844da9c6cda0b7c1ec7a959df3f",
+    "window_metrics.csv": "2734213a6735ea1439f1443807ffe7b61fdaaef3805f103dcb78630eea79bdb5"
+  },
+  "corrected_eval_row_stage_band": true,
+  "eds_proxy": "NA",
+  "original_defect_preserved": "experiments/evaluation/original_defect_preserved",
+  "parameter_freeze_sha256": "9cf90d3db5eff1a88515b6a25eeadf1f7ac6017b0e94d6640a851060726a7ac7",
+  "placement": "LIMITED_conditional_nominal_stage_replay",
+  "prospective_hashes_verified": true,
+  "validated_primary_metric": "NA_LIMITED_PLACEMENT"
+}

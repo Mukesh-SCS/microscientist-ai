@@ -1,0 +1,6 @@
+field,comparison,value,status,directional_geometry,note
+brass_eval,qmag_vs_afmgrad_nominal,0.011726175339956624,LIMITED_EXPLORATORY,BLOCKED,orientation AMBIGUOUS; magnitude-only
+brass_eval,signed_orientation,nan,BLOCKED,BLOCKED,development orientation unresolved; no directional slope claims
+polymer_fine,qmag_vs_afmgrad_nominal,0.02628515524623338,LIMITED_EXPLORATORY,BLOCKED,regionIsCorrelated flags false; nominal stage only
+wire_60um,quadrant_geometry,nan,NA,BLOCKED,no BSD quadrants
+all,vendor_shape_from_shading,nan,NA,NA,not used as prospective input; quantitative vendor comparison deferred / NA in this run

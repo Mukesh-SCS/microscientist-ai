@@ -1,0 +1,11 @@
+{
+  "name": "synthetic_demo",
+  "seed": 20261215,
+  "shape_yx": [256, 256],
+  "pitch_um": 0.05,
+  "channels": ["se", "gmag", "qsum", "afm", "eds", "texture"],
+  "feature_centers_yx": [[80, 90], [160, 170], [120, 60]],
+  "window_side_px": 32,
+  "note": "Deterministic public demo specimen. Not FusionScope / Quantum Design data. Metrics are separate from sponsor-dataset RESULTS.",
+  "registration": "SYNTHETIC_KNOWN"
+}

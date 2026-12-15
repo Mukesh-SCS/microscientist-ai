@@ -1,0 +1,11 @@
+{
+  "label": "EXPLORATORY_REAL",
+  "independent_validation": false,
+  "registration": "LIMITED",
+  "fields": [
+    "brass_eval",
+    "polymer_fine",
+    "wire_60um"
+  ],
+  "artifact": "experiments/adaptive_measurement/exploratory_real/exploratory_comparison.csv"
+}

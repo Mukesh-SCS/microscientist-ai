@@ -1,0 +1,29 @@
+{
+  "label": "EXPLORATORY_NATIVE_AUDIT",
+  "independent_validation": false,
+  "registration": "LIMITED",
+  "findings": [
+    {
+      "field": "brass_eval",
+      "downsampling_changes_resolution": true,
+      "afm_zoom_alters_gradient_stats": true,
+      "physical_window_preserved": true,
+      "coverage_delta_native_minus_down": 0.0050000000000000044
+    },
+    {
+      "field": "polymer_fine",
+      "downsampling_changes_resolution": true,
+      "afm_zoom_alters_gradient_stats": true,
+      "physical_window_preserved": false,
+      "coverage_delta_native_minus_down": 0.07154680530656149
+    },
+    {
+      "field": "wire_60um",
+      "downsampling_changes_resolution": true,
+      "afm_zoom_alters_gradient_stats": true,
+      "physical_window_preserved": false,
+      "coverage_delta_native_minus_down": 0.5428133314630383
+    }
+  ],
+  "conclusion": "Survey downsampling and AFM zoom change native resolution, gradient statistics, and proxy denominators. Locked-target native retrospective scores are reported separately and must not be pooled with Challenge 1.22 native-grid static results."
+}

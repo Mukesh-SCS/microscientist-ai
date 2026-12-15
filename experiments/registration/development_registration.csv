@@ -1,0 +1,5 @@
+field,method,metric,value,dx_um,dy_um,n_valid
+brass_dev,nominal_stage,mag_corr_val,nan,0,0,23055
+brass_dev,translation_search_fit,best_corr_fit,nan,-1.5,-1.5,23055
+brass_dev,translation_search_applied,mag_corr_val,nan,-1.5,-1.5,23055
+polymer_broad,nominal_stage,mag_corr_val,0.004389056636234149,0,0,415380

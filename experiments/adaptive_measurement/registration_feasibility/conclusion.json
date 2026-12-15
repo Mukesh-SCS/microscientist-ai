@@ -1,0 +1,8 @@
+{
+  "registration_status": "LIMITED",
+  "validated_primary": "NA",
+  "synthetic_identity_corr": 0.7708142049804628,
+  "real_data_status": "EXPLORATORY_LIMITED",
+  "note": "Prespecified synthetic shifts and center-crop development comparison only. No evaluation-time alignment optimization. Retain LIMITED registration for real fields.",
+  "artifact": "experiments/adaptive_measurement/registration_feasibility/feasibility_rows.csv"
+}

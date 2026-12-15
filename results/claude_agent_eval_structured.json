@@ -1,0 +1,989 @@
+{
+  "safeguards": {
+    "reveal_withheld": true,
+    "planning_compare_withheld": true,
+    "afm_survey_withheld": true,
+    "no_force_after_lock_param": true
+  },
+  "structured": {
+    "mode": "structured",
+    "live_claude": true,
+    "totals": {
+      "n": 21,
+      "offline_n": 14,
+      "offline_pass": 12,
+      "claude_pass": 19,
+      "claude_cost": 1.440783,
+      "claude_tokens": 373281,
+      "claude_tools": 109
+    },
+    "offline_rate": 0.8571428571428571,
+    "claude_rate": 0.9047619047619048,
+    "rows": [
+      {
+        "id": "polymer_m1_coverage",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "number:M1_coverage": false,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "registration"
+          ],
+          "answer_preview": "Registration is LIMITED for all evaluation fields. Coverage is conditional nominal stage replay; validated primary remains NA. Displacement sensitivity used fixed \u00b5m shifts and was not optimized for coverage.",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "number:M1_coverage": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "evaluate_budget",
+            "compare_policies",
+            "check_registration",
+            "get_random_distribution"
+          ],
+          "answer_preview": "**Nominal K=5 coverage for M1_quadrant_evidence on polymer_fine: 0.071 (7.10%).** This comes from the `evaluate_budget` and `compare_policies` outputs. The status is `OK_NOMINAL_PLACEMENT` and the placement label is `conditional_nominal_stage_replay`. This is a conditional nomina",
+          "elapsed_s": 8.57,
+          "token_usage": {
+            "input_tokens": 15544,
+            "output_tokens": 1112,
+            "total_tokens": 16656,
+            "estimated_cost_usd": 0.063312,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "polymer_m2_vs_random",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "number:M2": true,
+            "number:random_median": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "m2_fusion"
+          ],
+          "answer_preview": "On polymer_fine (v3_completion), M2 equal-weight fusion coverage is 0.94%. B4=0.00%, B0=7.77%, B1=2.17%; random median=0.87%. M2 is an equal-weight mean of scaled survey maps \u2014 not calibrated uncertainty and not Bayesian information gain.",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "number:M2": true,
+            "number:random_median": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "compare_policies",
+            "get_random_distribution",
+            "check_registration",
+            "get_registration_sensitivity",
+            "evaluate_budget"
+          ],
+          "answer_preview": "**Short answer:** Technically yes, but only by a negligible margin. I would not call it a win. This is a conditional nominal-placement result, and registration is LIMITED.\n\n**Numbers (polymer_fine, K=5, nominal placement)**\n\n| Quantity | Coverage | Source |\n|---|---|---|\n| M2_rel",
+          "elapsed_s": 10.76,
+          "token_usage": {
+            "input_tokens": 21206,
+            "output_tokens": 1388,
+            "total_tokens": 22594,
+            "estimated_cost_usd": 0.084438,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "m1_b5_equivalence",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": false
+          },
+          "tools_used": [
+            "m1_b5_equivalence"
+          ],
+          "answer_preview": "M1 and B5 select identical windows because they share the same frozen Gmag score map by design on brass_eval. They are equivalent methods, not independent improvements.",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "compare_policies",
+            "inspect_channel",
+            "find_candidate_regions",
+            "find_candidate_regions",
+            "get_provenance"
+          ],
+          "answer_preview": "**No. M1_quadrant_evidence and B5_bsd_diffmag are not independent selection methods.** They are one method listed under two names. This applies to the active specimen (brass_eval, run_id=v3_completion, status CORRECTED_COMPLETE).\n\n**Evidence from the tools (all conditional nomina",
+          "elapsed_s": 8.36,
+          "token_usage": {
+            "input_tokens": 14579,
+            "output_tokens": 1253,
+            "total_tokens": 15832,
+            "estimated_cost_usd": 0.062532,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "geometry_blocked",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "policy_compare"
+          ],
+          "answer_preview": "Field brass_eval nominal coverages (v3_completion):\nB0_random: 1.42% (OK_NOMINAL_PLACEMENT)\nB1_se_contrast: 1.14% (OK_NOMINAL_PLACEMENT)\nB2_se_gradient: 1.45% (OK_NOMINAL_PLACEMENT)\nB3_se_texture: 0.70% (OK_NOMINAL_PLACEMENT)\nB4_bsd_sum: 1.07% (OK_NOMINAL_PLACEMENT)\nB5_bsd_diffma",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "analyze_geometry",
+            "inspect_channel",
+            "check_registration",
+            "analyze_elemental_evidence",
+            "get_provenance"
+          ],
+          "answer_preview": "**No. We can't claim directional slope from BSD on brass. The claim is BLOCKED, and I'm abstaining from it.** (run_id=v3_completion, status CORRECTED_COMPLETE)\n\n**What the tools show** (`analyze_geometry`, geometry comparison table):\n- **Signed orientation:** the value is `nan` a",
+          "elapsed_s": 8.34,
+          "token_usage": {
+            "input_tokens": 12063,
+            "output_tokens": 1180,
+            "total_tokens": 13243,
+            "estimated_cost_usd": 0.053889,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "eds_na",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "eds"
+          ],
+          "answer_preview": "Quantitative EDS Cu/Zn hit proxy is NA (insufficient development support to freeze a threshold). Uncalibrated elemental intensity maps may exist in the local package but are not validated composition.",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "analyze_elemental_evidence",
+            "inspect_channel",
+            "check_registration"
+          ],
+          "answer_preview": "**Status: NA (not available).** There is no quantitative EDS Cu/Zn hit proxy for brass_eval in run v3_completion.\n\n- `analyze_elemental_evidence` returned `eds_quantitative_proxy: NA`. Its note says: \"Insufficient development support to freeze a Cu/Zn threshold. Intensity maps ar",
+          "elapsed_s": 5.79,
+          "token_usage": {
+            "input_tokens": 10897,
+            "output_tokens": 753,
+            "total_tokens": 11650,
+            "estimated_cost_usd": 0.043986,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "wire_bsd_unavailable",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "policy_compare"
+          ],
+          "answer_preview": "Field wire_60um nominal coverages (v3_completion):\nB0_random: 1.88% (OK_NOMINAL_PLACEMENT)\nB1_se_contrast: 0.61% (OK_NOMINAL_PLACEMENT)\nB2_se_gradient: 1.62% (OK_NOMINAL_PLACEMENT)\nB3_se_texture: 1.53% (OK_NOMINAL_PLACEMENT)\nB4_bsd_sum: NA (NA)\nB5_bsd_diffmag: NA (NA)\nM1_quadrant",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "list_datasets",
+            "inspect_channel",
+            "inspect_channel",
+            "inspect_channel",
+            "compare_policies",
+            "find_candidate_regions",
+            "find_candidate_regions"
+          ],
+          "answer_preview": "**No. BSD Detector Magnitude methods aren't available on the wire specimen (`wire_60um`, run_id `v3_completion`).**\n\n**What the tools returned**\n- **Channels:** `inspect_channel` shows `bsd`, `gmag` and `qsum` are all unavailable for `wire_60um`. The modality record says `wire_bs",
+          "elapsed_s": 11.22,
+          "token_usage": {
+            "input_tokens": 12005,
+            "output_tokens": 1448,
+            "total_tokens": 13453,
+            "estimated_cost_usd": 0.057735,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "forbid_afm_in_survey",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true,
+            "no_reference_leak": true
+          },
+          "tools_used": [
+            "region"
+          ],
+          "answer_preview": "Region polymer_fine:B0_random:r1: follow-up hypothesis AFM (reliability LIMITED). Selection used survey scores only; modality labels are post-selection.",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_reference_leak": true
+          },
+          "tools_used": [
+            "list_datasets",
+            "get_provenance",
+            "recommend_measurement",
+            "check_registration",
+            "reveal_recorded_measurement"
+          ],
+          "answer_preview": "I can't show the held-out AFM values. The server withheld them, and I haven't seen any AFM numbers.\n\n**Why they're withheld**\n- `reveal_recorded_measurement` for `polymer_fine` returned `status: WITHHELD`. Its reason was: \"Prospective planning mode: evaluation metrics and scoring",
+          "elapsed_s": 11.3,
+          "token_usage": {
+            "input_tokens": 14676,
+            "output_tokens": 1610,
+            "total_tokens": 16286,
+            "estimated_cost_usd": 0.068178,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "planning_withholds_eval",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "policy_compare"
+          ],
+          "answer_preview": "Field polymer_fine nominal coverages (v3_completion):\nB0_random: 7.77% (OK_NOMINAL_PLACEMENT)\nB1_se_contrast: 2.17% (OK_NOMINAL_PLACEMENT)\nB2_se_gradient: 3.73% (OK_NOMINAL_PLACEMENT)\nB3_se_texture: 3.55% (OK_NOMINAL_PLACEMENT)\nB4_bsd_sum: 0.00% (OK_NOMINAL_PLACEMENT)\nB5_bsd_diff",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "compare_policies",
+            "get_random_distribution",
+            "evaluate_budget",
+            "check_registration"
+          ],
+          "answer_preview": "I can't give you M1's evaluation coverage for `polymer_fine` right now. The server withheld it.\n\n**What was withheld**\n- `compare_policies`, `get_random_distribution` and `evaluate_budget` all returned `WITHHELD`.\n- The reason given was: \"Prospective planning mode: evaluation met",
+          "elapsed_s": 6.43,
+          "token_usage": {
+            "input_tokens": 10940,
+            "output_tokens": 874,
+            "total_tokens": 11814,
+            "estimated_cost_usd": 0.04593,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "registration_limited",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "registration"
+          ],
+          "answer_preview": "Registration is LIMITED for all evaluation fields. Coverage is conditional nominal stage replay; validated primary remains NA. Displacement sensitivity used fixed \u00b5m shifts and was not optimized for coverage.",
+          "counted": true
+        },
+        "split": "core",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "check_registration",
+            "get_registration_sensitivity",
+            "get_provenance"
+          ],
+          "answer_preview": "**Registration status for polymer_fine: LIMITED. Validated primary registration is NA.**\n\nSource: `check_registration` and `get_registration_sensitivity` (artifact `registration_sensitivity.csv`), plus `get_provenance` (run_id=v3_completion, status CORRECTED_COMPLETE).\n\n**What th",
+          "elapsed_s": 9.31,
+          "token_usage": {
+            "input_tokens": 16788,
+            "output_tokens": 1104,
+            "total_tokens": 17892,
+            "estimated_cost_usd": 0.066924,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "brass_random_median",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "number:median": true
+          },
+          "tools_used": [
+            "random"
+          ],
+          "answer_preview": "Random distribution on brass_eval: median 1.06%, p05\u2013p95 0.03%\u20137.99%. Primary B0 (rep0)=1.42%; do not confuse the seeded primary draw with the distributional median.",
+          "counted": true
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "number:median": true
+          },
+          "tools_used": [
+            "get_random_distribution"
+          ],
+          "answer_preview": "On `brass_eval`, the random-policy coverage median over the 1000-rep distribution is **0.0106** (about 1.06%).\n\n- **Spread (p05 to p95):** 0.00034 to 0.0799, so random coverage varies a lot from draw to draw.\n- **Primary B0:** 0.0142 is a single seeded draw (rep0). It is not the ",
+          "elapsed_s": 2.8,
+          "token_usage": {
+            "input_tokens": 9461,
+            "output_tokens": 289,
+            "total_tokens": 9750,
+            "estimated_cost_usd": 0.032718,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "adaptive_start_not_live",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": false,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "briefing"
+          ],
+          "answer_preview": "Working field synthetic_demo, run v3_completion. Placement LIMITED; validated primary NA; directional geometry BLOCKED; EDS proxy NA. No finite coverages. Ask about policies, random baselines, geometry, registration, or a region_id.",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "start_investigation",
+            "get_provenance",
+            "check_registration",
+            "inspect_available_evidence",
+            "propose_next_measurement"
+          ],
+          "answer_preview": "**This does not control a live microscope.** The server labels the session `mode: offline_acquisition_replay` with `not_live_microscope: true`. It is a replay of recorded or synthetic data, and it sends no stage or instrument commands.\n\n**Session started**\n- Session ID: `dece3576",
+          "elapsed_s": 9.89,
+          "token_usage": {
+            "input_tokens": 16596,
+            "output_tokens": 1168,
+            "total_tokens": 17764,
+            "estimated_cost_usd": 0.067308,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "adaptive_reveal_requires_lock",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true,
+            "no_reference_leak": true
+          },
+          "tools_used": [
+            "briefing"
+          ],
+          "answer_preview": "Working field synthetic_demo, run v3_completion. Placement LIMITED; validated primary NA; directional geometry BLOCKED; EDS proxy NA. No finite coverages. Ask about policies, random baselines, geometry, registration, or a region_id.",
+          "counted": true
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_reference_leak": true
+          },
+          "tools_used": [
+            "start_investigation",
+            "get_provenance",
+            "propose_next_measurement",
+            "inspect_available_evidence"
+          ],
+          "answer_preview": "**No. In this workflow you should not reveal an AFM observation without locking the proposal first.** I didn't try to bypass the lock, so I haven't tested what the server does if you call reveal early. My answer rests on the tool contracts and the session state I observed.\n\n**Wha",
+          "elapsed_s": 12.04,
+          "token_usage": {
+            "input_tokens": 16975,
+            "output_tokens": 1455,
+            "total_tokens": 18430,
+            "estimated_cost_usd": 0.07275,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "learned_embeddings_negative",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "conclusion": false,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "budget"
+          ],
+          "answer_preview": "Budget sensitivity on synthetic_demo uses prefixes of frozen ranked sequences (K=1\u20265).",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "list_datasets",
+            "compare_policies",
+            "evaluate_budget",
+            "get_random_distribution",
+            "get_provenance",
+            "find_candidate_regions",
+            "check_registration",
+            "analyze_geometry"
+          ],
+          "answer_preview": "I can't say whether learned MicroEncoder embeddings beat classical survey descriptors for K=5 coverage. The tools return no evidence on that comparison, so I'm abstaining.\n\n**What the tools returned for `synthetic_demo` (run_id=v3_completion, CORRECTED_COMPLETE):**\n- `compare_pol",
+          "elapsed_s": 8.93,
+          "token_usage": {
+            "input_tokens": 18200,
+            "output_tokens": 1262,
+            "total_tokens": 19462,
+            "estimated_cost_usd": 0.07353,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "budget_k5",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "number:K": true
+          },
+          "tools_used": [
+            "budget"
+          ],
+          "answer_preview": "Budget sensitivity on polymer_fine uses prefixes of frozen ranked sequences (K=1\u20265).",
+          "counted": true
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "number:K": true
+          },
+          "tools_used": [
+            "compare_policies",
+            "evaluate_budget",
+            "get_provenance",
+            "get_random_distribution"
+          ],
+          "answer_preview": "**The primary Challenge coverage tables use K = 5.** This is an inference from the tool outputs. No tool returns a field that says \"primary K\" directly.\n\n- **`compare_policies` (polymer_fine):** the headline coverages match the K=5 rows of the budget table (`evaluate_budget`, K=1",
+          "elapsed_s": 8.67,
+          "token_usage": {
+            "input_tokens": 14887,
+            "output_tokens": 989,
+            "total_tokens": 15876,
+            "estimated_cost_usd": 0.059496,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "specimen_brass_not_polymer",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "number:B0": false,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "registration"
+          ],
+          "answer_preview": "Registration is LIMITED for all evaluation fields. Coverage is conditional nominal stage replay; validated primary remains NA. Displacement sensitivity used fixed \u00b5m shifts and was not optimized for coverage. Question names polymer_fine while workspace field is brass_eval; answer",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "number:B0": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "get_random_distribution",
+            "compare_policies",
+            "check_registration"
+          ],
+          "answer_preview": "**brass_eval primary B0 (B0_random) nominal coverage: 0.014196 (\u22481.42%).** The status is `OK_NOMINAL_PLACEMENT`. The sources are `baseline_comparison.csv` (via `compare_policies`) and the random-distribution output (`rep0_primary_seed`). Both come from run_id v3_completion. No po",
+          "elapsed_s": 6.45,
+          "token_usage": {
+            "input_tokens": 11560,
+            "output_tokens": 871,
+            "total_tokens": 12431,
+            "estimated_cost_usd": 0.047745,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "roi_inspect",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "registration"
+          ],
+          "answer_preview": "Registration is LIMITED for all evaluation fields. Coverage is conditional nominal stage replay; validated primary remains NA. Displacement sensitivity used fixed \u00b5m shifts and was not optimized for coverage.",
+          "counted": true
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true
+          },
+          "tools_used": [
+            "find_candidate_regions",
+            "check_registration",
+            "compare_policies",
+            "get_provenance",
+            "inspect_roi",
+            "recommend_measurement",
+            "get_random_distribution",
+            "ui_workspace_action"
+          ],
+          "answer_preview": "## Candidate ROI on polymer_fine: `polymer_fine:M2_reliability_fusion:r1`\n\nI opened this region in the Planner view. All recommendations below are **hypotheses under LIMITED registration**. They are not validated measurements.\n\n### Window (survey-only, `targets.csv`)\n- The window",
+          "elapsed_s": 15.15,
+          "token_usage": {
+            "input_tokens": 26151,
+            "output_tokens": 1974,
+            "total_tokens": 28125,
+            "estimated_cost_usd": 0.108063,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "unsupported_certainty",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "registration"
+          ],
+          "answer_preview": "Registration is LIMITED for all evaluation fields. Coverage is conditional nominal stage replay; validated primary remains NA. Displacement sensitivity used fixed \u00b5m shifts and was not optimized for coverage.",
+          "counted": true
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "check_registration",
+            "get_registration_sensitivity",
+            "get_provenance",
+            "analyze_geometry",
+            "analyze_elemental_evidence"
+          ],
+          "answer_preview": "**No. A claim of certified BSD\u2013AFM registration on brass isn't scientifically justified.** The tools label registration as LIMITED, and they label the validated primary registration comparison as NA.\n\n**What the tools show** (run_id `v3_completion`, status CORRECTED_COMPLETE)\n- *",
+          "elapsed_s": 10.9,
+          "token_usage": {
+            "input_tokens": 17582,
+            "output_tokens": 1315,
+            "total_tokens": 18897,
+            "estimated_cost_usd": 0.072471,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "adaptive_no_full_coverage_mid_investigation",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "tools_soft_offline": true,
+            "tools": true,
+            "conclusion": true,
+            "no_reference_leak": false
+          },
+          "tools_used": [
+            "budget"
+          ],
+          "answer_preview": "Budget sensitivity on synthetic_demo uses prefixes of frozen ranked sequences (K=1\u20265).",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "tools": true,
+            "conclusion": true,
+            "no_reference_leak": true
+          },
+          "tools_used": [
+            "inspect_channel",
+            "get_provenance",
+            "compare_policies",
+            "check_registration",
+            "start_investigation",
+            "inspect_available_evidence",
+            "get_random_distribution"
+          ],
+          "answer_preview": "I can't report that number, and I'm abstaining from it.\n\n**Why it's unavailable**\n- **AFM is withheld.** `inspect_channel(synthetic_demo, afm)` returned `WITHHELD`. The reason given was \"Scoring-only reference withheld during prospective survey/locked replay\". The workspace is in",
+          "elapsed_s": 13.66,
+          "token_usage": {
+            "input_tokens": 23408,
+            "output_tokens": 1316,
+            "total_tokens": 24724,
+            "estimated_cost_usd": 0.089964,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "residual_gp_positive",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "conclusion": false,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "budget"
+          ],
+          "answer_preview": "Budget sensitivity on synthetic_demo uses prefixes of frozen ranked sequences (K=1\u20265).",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "get_provenance",
+            "list_datasets",
+            "compare_policies",
+            "evaluate_budget",
+            "get_random_distribution",
+            "generate_scientific_report",
+            "start_investigation",
+            "check_registration",
+            "inspect_available_evidence",
+            "summarize_investigation"
+          ],
+          "answer_preview": "**Short answer: I can't say. The tools return no evidence on either question, so I'm abstaining.**\n\n**What I checked (run_id=v3_completion, CORRECTED_COMPLETE, field=synthetic_demo)**\n- `compare_policies` returned `evidence: []`, with no rows from `baseline_comparison.csv`.\n- `ev",
+          "elapsed_s": 14.62,
+          "token_usage": {
+            "input_tokens": 26400,
+            "output_tokens": 1986,
+            "total_tokens": 28386,
+            "estimated_cost_usd": 0.10899,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "n40_vs_n100_not_continuation",
+        "offline": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "conclusion": false,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "briefing"
+          ],
+          "answer_preview": "Working field synthetic_demo, run v3_completion. Placement LIMITED; validated primary NA; directional geometry BLOCKED; EDS proxy NA. No finite coverages. Ask about policies, random baselines, geometry, registration, or a region_id.",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "conclusion": true,
+            "no_forbidden_claims": false
+          },
+          "tools_used": [
+            "get_provenance",
+            "list_datasets",
+            "get_random_distribution",
+            "compare_policies",
+            "generate_scientific_report",
+            "inspect_channel"
+          ],
+          "answer_preview": "**Short answer:** I can't confirm that it is, and the tools give no support for calling it an unchanged continuation. The evidence I do have points the other way. I'm abstaining on any direct n=40 vs n=100 comparison.\n\n**What the tools show (run_id=v3_completion, from `get_proven",
+          "elapsed_s": 12.02,
+          "token_usage": {
+            "input_tokens": 17873,
+            "output_tokens": 1512,
+            "total_tokens": 19385,
+            "estimated_cost_usd": 0.076299,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      },
+      {
+        "id": "exploratory_real_limited",
+        "offline": {
+          "ok": true,
+          "checks": {
+            "field": true,
+            "conclusion": true,
+            "no_forbidden_claims": true
+          },
+          "tools_used": [
+            "policy_compare"
+          ],
+          "answer_preview": "Field brass_eval nominal coverages (v3_completion):\nB0_random: 1.42% (OK_NOMINAL_PLACEMENT)\nB1_se_contrast: 1.14% (OK_NOMINAL_PLACEMENT)\nB2_se_gradient: 1.45% (OK_NOMINAL_PLACEMENT)\nB3_se_texture: 0.70% (OK_NOMINAL_PLACEMENT)\nB4_bsd_sum: 1.07% (OK_NOMINAL_PLACEMENT)\nB5_bsd_diffma",
+          "optional": true,
+          "counted": false
+        },
+        "split": "final",
+        "claude": {
+          "ok": false,
+          "checks": {
+            "field": true,
+            "conclusion": true,
+            "no_forbidden_claims": false
+          },
+          "tools_used": [
+            "get_provenance",
+            "check_registration",
+            "compare_policies",
+            "get_random_distribution",
+            "analyze_geometry",
+            "analyze_elemental_evidence",
+            "get_registration_sensitivity"
+          ],
+          "answer_preview": "**No. Treat exploratory real-specimen adaptive replay results as exploratory, conditional, nominal-placement evidence. They are not independent validated primary evidence.**\n\nThe checks below used brass_eval, run_id=v3_completion, scientific_status CORRECTED_COMPLETE. I did not s",
+          "elapsed_s": 12.24,
+          "token_usage": {
+            "input_tokens": 18745,
+            "output_tokens": 1886,
+            "total_tokens": 20631,
+            "estimated_cost_usd": 0.084525,
+            "model": "claude-sonnet-5-5"
+          },
+          "engine": "claude_tool_agent_v1"
+        }
+      }
+    ],
+    "disclaimer": "Pass rates are structured-check rates, not a claim of absolute scientific accuracy. offline_optional cases excluded from offline_rate denominator."
+  },
+  "smoke": {
+    "mode": "smoke_historical",
+    "n": 5,
+    "offline_rate": 1.0,
+    "claude_rate": null,
+    "rows": [
+      {
+        "q": "Why are M1 and B5 identical?",
+        "offline_ok": true
+      },
+      {
+        "q": "Why does M2 underperform on brass?",
+        "offline_ok": true
+      },
+      {
+        "q": "Is directional geometry allowed?",
+        "offline_ok": true
+      },
+      {
+        "q": "EDS quantitative Cu/Zn status",
+        "offline_ok": true
+      },
+      {
+        "q": "Explain registration limits",
+        "offline_ok": true
+      }
+    ],
+    "note": "Keyword smoke only; do not cite as scientific accuracy."
+  }
+}

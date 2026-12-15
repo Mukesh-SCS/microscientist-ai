@@ -1,0 +1,22 @@
+{
+  "simulator": "SyntheticWorld",
+  "assumptions": [
+    "Height = Gaussian bumps + noise",
+    "SE \u2248 noisy transform of slope (+ compositional offset)",
+    "BSD Gmag from synthetic quadrant differences",
+    "Independent test seeds; development seed reserved separately",
+    "Synthetic success \u2260 real-instrument performance"
+  ],
+  "test_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "budget_K": 5,
+  "artifacts": [
+    "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/experiments/adaptive_measurement/synthetic/synthetic_method_comparison.csv",
+    "/home/mtripat1/Downloads/Anothor_model/microscientist-ai/experiments/adaptive_measurement/synthetic/synthetic_aggregate_K5.csv"
+  ]
+}

@@ -1,0 +1,84 @@
+[
+  {
+    "type": "pageerror",
+    "text": "Cannot read properties of undefined (reading 'stage_x_um')"
+  },
+  {
+    "type": "waitfail",
+    "path": "/",
+    "text": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"h1,h2,nav\") to be visible\n"
+  },
+  {
+    "type": "policies",
+    "path": "/datasets",
+    "opts": [
+      "Random Sampling",
+      "SE Gradient Analysis",
+      "SE Intensity Contrast",
+      "BSD Detector Magnitude",
+      "BSD Detector Magnitude",
+      "Multimodal Evidence Fusion",
+      "Static Gaussian Process",
+      "Adaptive Gaussian Process",
+      "Physics-Informed Residual Gaussian Process",
+      "Experimental Learned Representation Planner"
+    ]
+  },
+  {
+    "type": "pageerror",
+    "text": "Cannot read properties of undefined (reading 'stage_x_um')"
+  },
+  {
+    "type": "waitfail",
+    "path": "/planner",
+    "text": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"h1,h2,nav\") to be visible\n"
+  },
+  {
+    "type": "policies",
+    "path": "/evaluation",
+    "opts": [
+      "Random Sampling",
+      "SE Gradient Analysis",
+      "SE Intensity Contrast",
+      "BSD Detector Magnitude",
+      "BSD Detector Magnitude",
+      "Multimodal Evidence Fusion",
+      "Static Gaussian Process",
+      "Adaptive Gaussian Process",
+      "Physics-Informed Residual Gaussian Process",
+      "Experimental Learned Representation Planner"
+    ]
+  },
+  {
+    "type": "policies",
+    "path": "/reports",
+    "opts": [
+      "Random Sampling",
+      "SE Gradient Analysis",
+      "SE Intensity Contrast",
+      "BSD Detector Magnitude",
+      "BSD Detector Magnitude",
+      "Multimodal Evidence Fusion",
+      "Static Gaussian Process",
+      "Adaptive Gaussian Process",
+      "Physics-Informed Residual Gaussian Process",
+      "Experimental Learned Representation Planner"
+    ]
+  },
+  {
+    "type": "policies",
+    "path": "/settings",
+    "opts": [
+      "Random Sampling",
+      "SE Gradient Analysis",
+      "SE Intensity Contrast",
+      "BSD Detector Magnitude",
+      "BSD Detector Magnitude",
+      "Multimodal Evidence Fusion",
+      "Static Gaussian Process",
+      "Adaptive Gaussian Process",
+      "Physics-Informed Residual Gaussian Process",
+      "Experimental Learned Representation Planner"
+    ]
+  }
+]
