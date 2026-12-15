@@ -1,0 +1,33 @@
+{
+  "freeze_sha256": "13e42159236fd9223dc4cea5f895d9645cc5b59e1995a18e75f986c7f136dad8",
+  "formulas": {
+    "qsum": "NE+NW+SE+SW",
+    "gx": "((NE+SE)-(NW+SW))/Qsum",
+    "gy": "((NE+NW)-(SE+SW))/Qsum",
+    "note": "provisional detector proxies, not calibrated slopes"
+  },
+  "brass_development": {
+    "best_orientation": {
+      "name": "swap_flip_x",
+      "corr_x": 0.008601175341352102,
+      "corr_y": 0.029265015803905566,
+      "score": 0.018933095572628834
+    },
+    "resolved": false,
+    "selection_rule": "max mean signed correlation of (Gx,Gy) vs AFM gradients on fit support (left half of valid AFM overlap within brass SEM rows[0,400)); orientation unresolved (score<0.05)",
+    "directional_claims": "refused"
+  },
+
+  "polymer_broad_development": {
+    "best_orientation": {
+      "name": "swap_flip_x",
+      "corr_x": 0.004890746046725872,
+      "corr_y": 0.043764321821153356,
+      "score": 0.024327533933939615
+    },
+    "resolved": false
+  },
+  "wire": {
+    "quadrants": "unavailable"
+  }
+}

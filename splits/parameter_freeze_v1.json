@@ -1,0 +1,107 @@
+{
+  "afm_reference_selection": {
+    "brass": "afm_height_trace_acquired.tif",
+    "gradient": "physical_pitch_um_gaussian_sigma1_top_decile",
+    "polymer_fine": "afm_topography_trace.tif",
+    "wire_60um": "afm_topography_retrace_60um_500px.tif"
+  },
+  "budget": {
+    "primary_K": 5,
+    "sensitivity_K": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "channel_selections": {
+    "brass_eval": [
+      "sem_secondary_electron",
+      "bsd_NE",
+      "bsd_NW",
+      "bsd_SE",
+      "bsd_SW"
+    ],
+    "polymer_fine": [
+      "sem_se_15kV",
+      "bsd_ne",
+      "bsd_nw",
+      "bsd_se",
+      "bsd_sw"
+    ],
+    "wire_60um": [
+      "se_60um_4000px"
+    ]
+  },
+  "eds_proxy_definition": "NA",
+  "eds_proxy_reason": "insufficient_development_inclusion_support_for_frozen_threshold",
+  "failure_and_refusal_criteria": [
+    "empty_proxy_returns_NA",
+    "missing_quadrants_mark_BSD_methods_unavailable",
+    "orientation_unresolved_blocks_directional_geometry",
+    "unvalidated_placement_blocks_validated_primary_claim",
+    "no_eval_based_retuning"
+  ],
+  "fitted_parameters": {
+    "m2_weights": "predetermined_equal_or_drop",
+    "note": "No fitted weights; development evidence too weak for reliable weighting"
+  },
+  "geometry_limitations": {
+    "allowed_evidence": "Gmag_orientation_invariant_magnitude",
+    "directional_slope_claims": "BLOCKED",
+    "orientation": "AMBIGUOUS"
+  },
+  "method_definitions": {
+    "B0": "seeded_random",
+    "B1": "se_contrast_gaussian_sigma2_absdev_median_p1p99",
+    "B2": "se_gradient_gaussian_sigma1_hypot_p1p99",
+    "B3": "se_texture_uniform7_variance_p1p99",
+    "B4": "bsd_qsum_contrast_gaussian_sigma2_p1p99",
+    "B5": "bsd_gmag_p1p99",
+    "M1": "same_map_as_B5_primary_quadrant_evidence",
+    "M2": "equal_weight_mean_nonconstant_available_channels_sem_fallback_on_wire"
+  },
+  "methods_path": "docs/PHASE2_METHODS.md",
+  "methods_sha256": "21c912a5f1c3520144e97f800df0b1873ae80e4d9435a690eb6ec4c1c61b0e81",
+  "name": "parameter_freeze_v1",
+  "normalization": "per_survey_robust_percentile_1_99_to_unit_interval",
+  "original_protocol_path": "splits/protocol_freeze.json",
+  "original_protocol_sha256": "13e42159236fd9223dc4cea5f895d9645cc5b59e1995a18e75f986c7f136dad8",
+  "parameter_freeze_sha256": "9cf90d3db5eff1a88515b6a25eeadf1f7ac6017b0e94d6640a851060726a7ac7",
+  "protocol_amendment_path": "docs/PHASE2_PROTOCOL_AMENDMENT.md",
+  "protocol_amendment_sha256": "e2ad0be2523c53123e51dc34045ddd3ef20768de618b7135f0f23863d49559d2",
+  "random_sensitivity_reps": 1000,
+  "registration_transformations": {
+    "label": "LIMITED_conditional_nominal_stage_replay",
+    "placement": "nominal_stage_pixel_center",
+    "validated_primary_metric": "NA_or_BLOCKED_where_unvalidated"
+  },
+  "seed": 20261215,
+  "sensitivity_analysis_displacements_um": [
+    0.0,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "source_code_sha256": {
+    "microscientist_core/access_control.py": "99e8b16e7cdc872500203c072d871ec1e1cda20306f6a2c3902de3be1d9ad389",
+    "microscientist_core/coordinates.py": "f6b57d4e155a94a447dfc1368c1dd65c75306d02299b041cbd447c80f6fc4853",
+    "microscientist_core/evaluate.py": "76829bfb71aa920384155a1061fee88593b2ed9a0d005fa9b20699061ace966c",
+    "microscientist_core/fields.py": "ff0b5ef0f279b910f4a5d4feaa2c5d31c6b69d50f48427f2db20b8b3a311fb1d",
+    "microscientist_core/policies.py": "9a69566f0dd97a0bc8778a2a92d3e0165c744894f986167fa529b3bf0120e05e",
+    "microscientist_core/prospective.py": "1eae3ea465ebd444a501d74a4a10c02c5f2c9a50e524569e185e7f129504a435",
+    "microscientist_core/protocol.py": "48dcb5f74c9c32332e7dd08b092a2a586e9f321bcf7066b49f85a10dd9eb101b",
+    "microscientist_core/quadrants.py": "177d8fc817252171db14e3dd15f194894f6c633af1844ded47f76bc05f3446e9",
+    "microscientist_core/recommendations.py": "0f3638a12bab04f3ea09b30c543c25a2e0ff5125ba7a7f4d94a0dec11a97e816",
+    "microscientist_core/reliability.py": "141e5ea17a929efe0825fb1e9b9fa6b369093883de4a6c491f9a02e5aebabe46",
+    "microscientist_core/scoring.py": "35be8b24b13c0d4c1ea23f5bbf6961e2405f7b2346dbb5fa7b0ddd16cc3942e8",
+    "microscientist_core/selection.py": "13cd498117bd2b2baf1d301810d527a44b1d2bf07084524b67f3f91141605cee"
+  },
+  "utc_timestamp": "2026-12-14T16:37:25Z",
+  "window_sides_px": {
+    "brass": 50,
+    "polymer_fine": 50,
+    "wire_60um": 200
+  }
+}

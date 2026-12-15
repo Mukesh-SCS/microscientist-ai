@@ -1,0 +1,41 @@
+{
+  "defects": [
+    "brass_eval_full_frame_percentile_leakage",
+    "partial_overlap_sem_vs_afm_pixel_compare",
+    "selector_runtime_measured_scoring",
+    "agent_m2_hardcoded_brass",
+    "planner_silent_policy_fallback"
+  ],
+  "docs_relocation_map": {
+    "docs/DATASET_AUDIT.md": "docs/archive/DATASET_AUDIT.md",
+    "docs/PHASE2_METHODS.md": "docs/archive/PHASE2_METHODS.md",
+    "docs/PHASE2_PROTOCOL_AMENDMENT.md": "docs/archive/PHASE2_PROTOCOL_AMENDMENT.md"
+  },
+  "evaluation_v1_baseline_sha256": "c66277c5483c7374f16d7fb4a91bb5f5a86f44eafd5472de44b27c47da079baf",
+  "name": "correction_record_v2_start",
+  "note": "Original v1 freezes and results preserved; corrections write to *_v2_correction paths only.",
+  "original_protocol_sha256": "13e42159236fd9223dc4cea5f895d9645cc5b59e1995a18e75f986c7f136dad8",
+  "parameter_freeze_sha256": "9cf90d3db5eff1a88515b6a25eeadf1f7ac6017b0e94d6640a851060726a7ac7",
+  "prospective_v1_targets_sha256": "31a470fb51e45152c5f12806cbdbd2f7ca51b9748480f7a8de2189bccec290e1",
+  "source_hashes_pre_correction": {
+    "microscientist_core/__init__.py": "a8712867726994774d1775cbf4b33adab7b30cd9bc568323509faf3f5b13804a",
+    "microscientist_core/access_control.py": "99e8b16e7cdc872500203c072d871ec1e1cda20306f6a2c3902de3be1d9ad389",
+    "microscientist_core/cli.py": "2f8ca8b8803f669972db89daed6a98353272b3200eb7ee8f0a6797c0e8bd445e",
+    "microscientist_core/config.py": "1254c995967ffe23e6a4b8f4a1d3b54a3e0961491448c2128540ceaecf30a003",
+    "microscientist_core/coordinates.py": "f6b57d4e155a94a447dfc1368c1dd65c75306d02299b041cbd447c80f6fc4853",
+    "microscientist_core/evaluate.py": "76829bfb71aa920384155a1061fee88593b2ed9a0d005fa9b20699061ace966c",
+    "microscientist_core/fields.py": "ff0b5ef0f279b910f4a5d4feaa2c5d31c6b69d50f48427f2db20b8b3a311fb1d",
+    "microscientist_core/inventory.py": "72517609e1968177a55f41310e4ebb942c73d93e9c4a66b778f215dae1b156b0",
+    "microscientist_core/loader.py": "cb59cec6d0c37d74758e78950223f8a7ce4fe93917f3d7638629d9417bb892e3",
+    "microscientist_core/metadata.py": "de6ff514f2356655a16930abb9f74c2708b36f153badfde19af63f45e602f39b",
+    "microscientist_core/policies.py": "9a69566f0dd97a0bc8778a2a92d3e0165c744894f986167fa529b3bf0120e05e",
+    "microscientist_core/prospective.py": "1eae3ea465ebd444a501d74a4a10c02c5f2c9a50e524569e185e7f129504a435",
+    "microscientist_core/protocol.py": "48dcb5f74c9c32332e7dd08b092a2a586e9f321bcf7066b49f85a10dd9eb101b",
+    "microscientist_core/quadrants.py": "177d8fc817252171db14e3dd15f194894f6c633af1844ded47f76bc05f3446e9",
+    "microscientist_core/recommendations.py": "0f3638a12bab04f3ea09b30c543c25a2e0ff5125ba7a7f4d94a0dec11a97e816",
+    "microscientist_core/registration.py": "37c86edb9d2b91beaf2417fc903cc8e8f7c602d6d93dfbd67071d2aec74023f5",
+    "microscientist_core/reliability.py": "141e5ea17a929efe0825fb1e9b9fa6b369093883de4a6c491f9a02e5aebabe46",
+    "microscientist_core/scoring.py": "0a3cfe13840818d0a90e2cc5b168376d2faaa04d23d50e8eaf7e77c374be087f",
+    "microscientist_core/selection.py": "13cd498117bd2b2baf1d301810d527a44b1d2bf07084524b67f3f91141605cee"
+  }
+}
