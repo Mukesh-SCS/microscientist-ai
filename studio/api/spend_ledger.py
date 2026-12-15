@@ -1,17 +1,15 @@
 """Durable AI spend ledger with atomic reservation / reconciliation.
 
-Backends:
-  1. DATABASE_URL / AI_SPEND_DATABASE_URL — PostgreSQL (Neon). Preferred on Render.
-  2. SQLite file at AI_SPEND_LEDGER_PATH — local/dev fallback only when no DATABASE_URL.
+PostgreSQL (DATABASE_URL / AI_SPEND_DATABASE_URL) is required for public-connected Claude.
+SQLite is allowed only when AI_SPEND_ALLOW_SQLITE=1 (explicit local/dev/tests).
 
-Fail-closed: if the ledger cannot open, reserve, or persist, Claude billable calls are
-refused. Scientific Studio (preview, adaptive, evaluation, offline assistant) continues.
-
-Never log or return connection strings, passwords, or host credentials.
-Estimated costs are conservative maximums — not exact Anthropic invoices.
+Fail-closed: ledger unavailable → paid Claude refused; scientific Studio continues.
+Never log or return connection credentials.
+Costs are conservative estimates — not exact Anthropic invoices.
 """
 from __future__ import annotations
 
+import math
 import os
 import sqlite3
 import threading
@@ -19,28 +17,27 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from microscientist_core.config import PROJECT_ROOT
 
 _LOCK = threading.RLock()
 _INIT_ERROR: Optional[str] = None
-_BACKEND: Optional[str] = None  # "postgres" | "sqlite"
+_BACKEND: Optional[str] = None
 _SQLITE: Optional[sqlite3.Connection] = None
-_PG_POOL = None  # psycopg_pool.ConnectionPool
-_SCHEMA_READY = False
-
-# In-process concurrency guard (complements DB-level caps; single uvicorn worker on Render)
+_PG_POOL = None
 _ACTIVE: Dict[str, "Reservation"] = {}
-_CONCURRENT = 0
 
 
 def _env_float(name: str, default: float) -> float:
     try:
-        return max(0.0, float(os.environ.get(name, str(default))))
+        v = float(os.environ.get(name, str(default)))
     except ValueError:
         return default
+    if not math.isfinite(v) or v < 0:
+        return default
+    return v
 
 
 def _env_int(name: str, default: int) -> int:
@@ -79,21 +76,32 @@ def pool_min_size() -> int:
 
 
 def connect_retries() -> int:
-    # Neon free compute cold starts can take several seconds
     return max(1, min(12, _env_int("AI_SPEND_CONNECT_RETRIES", 6)))
+
+
+def allow_sqlite() -> bool:
+    return os.environ.get("AI_SPEND_ALLOW_SQLITE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def ledger_db_url() -> Optional[str]:
     return (os.environ.get("AI_SPEND_DATABASE_URL") or os.environ.get("DATABASE_URL") or "").strip() or None
 
 
+def require_postgres_for_public_claude() -> bool:
+    """Public-connected Claude must use Postgres — never ephemeral SQLite."""
+    profile = os.environ.get("MICROSCIENTIST_DEPLOYMENT_PROFILE", "").strip().lower()
+    if profile in ("public_connected", "public", "render"):
+        return True
+    if os.environ.get("MICROSCIENTIST_PUBLIC_CLAUDE", "").strip().lower() in ("1", "true", "yes", "on"):
+        return True
+    return False
+
+
 def ledger_sqlite_path() -> Path:
     raw = os.environ.get("AI_SPEND_LEDGER_PATH", "").strip()
     if raw:
         p = Path(raw)
-        if p.suffix.lower() == ".json":
-            return p.with_suffix(".sqlite")
-        return p
+        return p.with_suffix(".sqlite") if p.suffix.lower() == ".json" else p
     local = PROJECT_ROOT / ".spend_ledger.sqlite"
     try:
         local.parent.mkdir(parents=True, exist_ok=True)
@@ -126,9 +134,11 @@ CREATE TABLE IF NOT EXISTS spend_reservations (
   session_key TEXT NOT NULL,
   request_id TEXT NOT NULL,
   reserved_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+  settled_usd DOUBLE PRECISION,
   status TEXT NOT NULL,
   model TEXT,
-  expires_ts DOUBLE PRECISION
+  expires_ts DOUBLE PRECISION,
+  overspend BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE IF NOT EXISTS spend_ledger (
   id BIGSERIAL PRIMARY KEY,
@@ -146,7 +156,9 @@ CREATE TABLE IF NOT EXISTS spend_ledger (
   note TEXT
 );
 CREATE INDEX IF NOT EXISTS spend_reservations_status_idx ON spend_reservations (status);
-CREATE INDEX IF NOT EXISTS spend_ledger_ts_idx ON spend_ledger (ts);
+CREATE INDEX IF NOT EXISTS spend_reservations_request_idx ON spend_reservations (request_id, status);
+CREATE INDEX IF NOT EXISTS spend_reservations_identity_idx ON spend_reservations (identity, status);
+CREATE INDEX IF NOT EXISTS spend_reservations_session_idx ON spend_reservations (session_key, status);
 """
 
 SQLITE_SCHEMA = """
@@ -161,9 +173,11 @@ CREATE TABLE IF NOT EXISTS spend_reservations (
   session_key TEXT NOT NULL,
   request_id TEXT NOT NULL,
   reserved_usd REAL NOT NULL DEFAULT 0,
+  settled_usd REAL,
   status TEXT NOT NULL,
   model TEXT,
-  expires_ts REAL
+  expires_ts REAL,
+  overspend INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS spend_ledger (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -181,37 +195,36 @@ CREATE TABLE IF NOT EXISTS spend_ledger (
   note TEXT
 );
 CREATE INDEX IF NOT EXISTS spend_reservations_status_idx ON spend_reservations (status);
+CREATE INDEX IF NOT EXISTS spend_reservations_request_idx ON spend_reservations (request_id, status);
+CREATE INDEX IF NOT EXISTS spend_reservations_identity_idx ON spend_reservations (identity, status);
+CREATE INDEX IF NOT EXISTS spend_reservations_session_idx ON spend_reservations (session_key, status);
 """
 
 
 def normalize_database_url(url: str) -> str:
-    """Normalize Neon/Render URLs: postgresql scheme + TLS. Never log the result."""
     raw = url.strip()
     if raw.startswith("postgres://"):
         raw = "postgresql://" + raw[len("postgres://") :]
     parsed = urlparse(raw)
     qs = parse_qs(parsed.query, keep_blank_values=True)
-    # Neon requires TLS; Render DATABASE_URL usually includes sslmode=require
-    if "sslmode" not in {k.lower() for k in qs}:
+    keys = {k.lower() for k in qs}
+    if "sslmode" not in keys:
         qs["sslmode"] = ["require"]
-    # Prefer short connect timeout so cold-start retries can cycle
-    if "connect_timeout" not in {k.lower() for k in qs}:
+    if "connect_timeout" not in keys:
         qs["connect_timeout"] = [os.environ.get("AI_SPEND_CONNECT_TIMEOUT", "10")]
-    # channel_binding can break some pooled Neon endpoints — leave as provided
     query = urlencode({k: v[-1] for k, v in qs.items()})
     return urlunparse(parsed._replace(query=query))
 
 
 def _redact_url(url: str) -> Dict[str, Any]:
-    """Safe metadata for status endpoints — no credentials."""
     try:
         p = urlparse(url)
         host = p.hostname or ""
-        pooled = "pooler" in host
-        neon = "neon.tech" in host
         return {
             "scheme": p.scheme,
-            "host_kind": "neon_pooler" if pooled and neon else ("neon" if neon else "postgres"),
+            "host_kind": (
+                "neon_pooler" if "pooler" in host and "neon.tech" in host else ("neon" if "neon.tech" in host else "postgres")
+            ),
             "database_name_set": bool((p.path or "").strip("/")),
             "ssl_required": "sslmode=require" in (p.query or "") or "sslmode=verify" in (p.query or ""),
             "port": p.port,
@@ -221,9 +234,17 @@ def _redact_url(url: str) -> Dict[str, Any]:
 
 
 def _sleep_backoff(attempt: int) -> None:
-    # 0.5, 1, 2, 4, 8, 8… — tolerate Neon compute wake
-    delay = min(8.0, 0.5 * (2 ** max(0, attempt)))
-    time.sleep(delay)
+    time.sleep(min(8.0, 0.5 * (2 ** max(0, attempt))))
+
+
+def _validate_amount(amount: float, *, name: str = "amount") -> float:
+    try:
+        v = float(amount)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"invalid_{name}") from exc
+    if not math.isfinite(v) or v <= 0:
+        raise RuntimeError(f"invalid_{name}")
+    return v
 
 
 def _apply_pg_schema(conn) -> None:
@@ -231,10 +252,7 @@ def _apply_pg_schema(conn) -> None:
         s = stmt.strip()
         if s:
             conn.execute(s)
-    conn.execute(
-        "INSERT INTO spend_totals(key, usd) VALUES('global', 0.0) "
-        "ON CONFLICT (key) DO NOTHING"
-    )
+    conn.execute("INSERT INTO spend_totals(key, usd) VALUES('global', 0.0) ON CONFLICT (key) DO NOTHING")
 
 
 def _init_postgres_pool(url: str) -> Any:
@@ -248,7 +266,6 @@ def _init_postgres_pool(url: str) -> Any:
     for attempt in range(connect_retries()):
         pool = None
         try:
-            # TLS + timeouts live in conninfo (sslmode=require). Bounded pool for Neon free.
             pool = ConnectionPool(
                 conninfo=conninfo,
                 min_size=pool_min_size(),
@@ -257,7 +274,6 @@ def _init_postgres_pool(url: str) -> Any:
                 max_waiting=8,
                 open=False,
             )
-            # open() may fail on Neon compute cold start — retry with backoff
             open_timeout = float(os.environ.get("AI_SPEND_POOL_OPEN_TIMEOUT", "20"))
             pool.open(wait=True, timeout=max(3.0, open_timeout))
             with pool.connection() as conn:
@@ -281,6 +297,7 @@ def _connect_sqlite() -> sqlite3.Connection:
     path = ledger_sqlite_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), check_same_thread=False, isolation_level=None)
+    conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
     conn.executescript(SQLITE_SCHEMA)
@@ -289,8 +306,7 @@ def _connect_sqlite() -> sqlite3.Connection:
 
 
 def reset_ledger_state_for_tests() -> None:
-    """Test helper — close pools/connections and clear process state."""
-    global _SQLITE, _PG_POOL, _BACKEND, _INIT_ERROR, _SCHEMA_READY, _CONCURRENT
+    global _SQLITE, _PG_POOL, _BACKEND, _INIT_ERROR
     with _LOCK:
         if _PG_POOL is not None:
             try:
@@ -306,14 +322,11 @@ def reset_ledger_state_for_tests() -> None:
         _SQLITE = None
         _BACKEND = None
         _INIT_ERROR = None
-        _SCHEMA_READY = False
         _ACTIVE.clear()
-        _CONCURRENT = 0
 
 
 def _ensure() -> str:
-    """Initialize preferred backend. Returns 'postgres' or 'sqlite'. Raises on failure when URL set."""
-    global _BACKEND, _INIT_ERROR, _SQLITE, _PG_POOL, _SCHEMA_READY
+    global _BACKEND, _INIT_ERROR, _SQLITE, _PG_POOL
     with _LOCK:
         if _BACKEND is not None:
             return _BACKEND
@@ -322,19 +335,20 @@ def _ensure() -> str:
             try:
                 _PG_POOL = _init_postgres_pool(url)
                 _BACKEND = "postgres"
-                _SCHEMA_READY = True
                 _INIT_ERROR = None
                 return _BACKEND
             except Exception as exc:  # noqa: BLE001
                 _INIT_ERROR = f"postgres_ledger_unavailable:{type(exc).__name__}"
-                # Do NOT silently fall back to ephemeral SQLite when DATABASE_URL is set —
-                # that would reset spend on restart and defeat Neon. Fail closed for Claude.
                 raise RuntimeError(_INIT_ERROR) from exc
+        if require_postgres_for_public_claude() and not allow_sqlite():
+            _INIT_ERROR = "postgres_required_for_public_claude"
+            raise RuntimeError(_INIT_ERROR)
+        if not allow_sqlite():
+            _INIT_ERROR = "database_url_missing_sqlite_not_allowed"
+            raise RuntimeError(_INIT_ERROR)
         try:
             _SQLITE = _connect_sqlite()
-            _migrate_legacy_json(_SQLITE)
             _BACKEND = "sqlite"
-            _SCHEMA_READY = True
             _INIT_ERROR = None
             return _BACKEND
         except Exception as exc:  # noqa: BLE001
@@ -342,26 +356,10 @@ def _ensure() -> str:
             raise
 
 
-def _migrate_legacy_json(conn: sqlite3.Connection) -> None:
-    legacy = Path("/tmp/microscientist_ai_spend.json")
-    try:
-        if not legacy.is_file():
-            return
-        import json
-
-        data = json.loads(legacy.read_text())
-        usd = float(data.get("global_spend_usd", 0.0))
-        cur = conn.execute("SELECT usd FROM spend_totals WHERE key='global'").fetchone()
-        if cur and float(cur[0]) < usd:
-            conn.execute("UPDATE spend_totals SET usd=? WHERE key='global'", (usd,))
-    except Exception:
-        pass
-
-
 def ledger_available() -> bool:
     try:
-        _ensure()
-        if _BACKEND == "postgres":
+        backend = _ensure()
+        if backend == "postgres":
             assert _PG_POOL is not None
             with _PG_POOL.connection() as conn:
                 conn.execute("SELECT 1")
@@ -379,6 +377,16 @@ def backend_name() -> Optional[str]:
     return _BACKEND
 
 
+def postgres_ready_for_claude() -> bool:
+    """True only when durable Postgres ledger is available (required for public Claude)."""
+    if not ledger_db_url():
+        return False
+    try:
+        return _ensure() == "postgres" and ledger_available()
+    except Exception:
+        return False
+
+
 def _pg_get_total(conn, key: str) -> float:
     row = conn.execute("SELECT usd FROM spend_totals WHERE key=%s FOR UPDATE", (key,)).fetchone()
     if row is None:
@@ -387,11 +395,32 @@ def _pg_get_total(conn, key: str) -> float:
     return float(row[0])
 
 
-def _pg_outstanding_reserved(conn) -> float:
-    row = conn.execute(
-        "SELECT COALESCE(SUM(reserved_usd), 0) FROM spend_reservations WHERE status='reserved'"
-    ).fetchone()
+def _pg_outstanding(conn, *, identity: Optional[str] = None, session_key: Optional[str] = None, request_id: Optional[str] = None) -> float:
+    if request_id is not None:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved' AND request_id=%s",
+            (request_id,),
+        ).fetchone()
+    elif identity is not None:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved' AND identity=%s",
+            (identity,),
+        ).fetchone()
+    elif session_key is not None:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved' AND session_key=%s",
+            (session_key,),
+        ).fetchone()
+    else:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved'"
+        ).fetchone()
     return float(row[0] if row else 0.0)
+
+
+def _pg_active_count(conn) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM spend_reservations WHERE status='reserved'").fetchone()
+    return int(row[0] if row else 0)
 
 
 def _pg_bump(conn, key: str, delta: float) -> None:
@@ -410,11 +439,38 @@ def _sqlite_get_total(conn: sqlite3.Connection, key: str) -> float:
     return float(row[0])
 
 
-def _sqlite_outstanding(conn: sqlite3.Connection) -> float:
-    row = conn.execute(
-        "SELECT COALESCE(SUM(reserved_usd), 0) FROM spend_reservations WHERE status='reserved'"
-    ).fetchone()
+def _sqlite_outstanding(
+    conn: sqlite3.Connection,
+    *,
+    identity: Optional[str] = None,
+    session_key: Optional[str] = None,
+    request_id: Optional[str] = None,
+) -> float:
+    if request_id is not None:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved' AND request_id=?",
+            (request_id,),
+        ).fetchone()
+    elif identity is not None:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved' AND identity=?",
+            (identity,),
+        ).fetchone()
+    elif session_key is not None:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved' AND session_key=?",
+            (session_key,),
+        ).fetchone()
+    else:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(reserved_usd),0) FROM spend_reservations WHERE status='reserved'"
+        ).fetchone()
     return float(row[0] if row else 0.0)
+
+
+def _sqlite_active_count(conn: sqlite3.Connection) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM spend_reservations WHERE status='reserved'").fetchone()
+    return int(row[0] if row else 0)
 
 
 def _sqlite_bump(conn: sqlite3.Connection, key: str, delta: float) -> None:
@@ -463,6 +519,19 @@ def session_spent(session_key: str) -> float:
         return _sqlite_get_total(_SQLITE, key)
 
 
+def request_spent(request_id: str) -> float:
+    backend = _ensure()
+    key = f"req:{request_id}"
+    if backend == "postgres":
+        assert _PG_POOL is not None
+        with _PG_POOL.connection() as conn:
+            row = conn.execute("SELECT usd FROM spend_totals WHERE key=%s", (key,)).fetchone()
+            return float(row[0]) if row else 0.0
+    assert _SQLITE is not None
+    with _LOCK:
+        return _sqlite_get_total(_SQLITE, key)
+
+
 def reserve(
     *,
     identity: str,
@@ -471,39 +540,54 @@ def reserve(
     max_usd: float,
     model: str = "",
 ) -> Reservation:
-    """Atomically reserve budget before a billable model call. Fail-closed on errors."""
-    global _CONCURRENT
-    if max_usd <= 0:
-        raise RuntimeError("invalid_reservation_amount")
+    """Atomically reserve budget. Rejects amounts above remaining request budget (no silent clip)."""
+    amount = _validate_amount(max_usd, name="reservation_amount")
+    req_cap = request_cap_usd()
+    if req_cap > 0 and amount > req_cap + 1e-12:
+        raise RuntimeError("request_reserve_exceeds_cap")
+    if not request_id or not str(request_id).strip():
+        raise RuntimeError("request_id_required")
+
     backend = _ensure()
-    amount = min(float(max_usd), request_cap_usd()) if request_cap_usd() > 0 else float(max_usd)
     rid = str(uuid.uuid4())
     now = time.time()
-    expires = now + 600.0  # 10 min stale reservation cleanup window
+    expires = now + float(os.environ.get("AI_SPEND_RESERVATION_TTL_S", "900"))
+
+    def _checks(get_total, outstanding, active_count) -> None:
+        if active_count() >= max_concurrent():
+            raise RuntimeError("concurrent_request_limit")
+        g = get_total("global")
+        g_out = outstanding()
+        if global_cap_usd() > 0 and g + g_out + amount > global_cap_usd() + 1e-12:
+            raise RuntimeError("global_spend_cap")
+        id_spent = get_total(f"id:{identity}")
+        id_out = outstanding(identity=identity)
+        if identity_cap_usd() > 0 and id_spent + id_out + amount > identity_cap_usd() + 1e-12:
+            raise RuntimeError("identity_spend_cap")
+        sess_spent = get_total(f"sess:{session_key}")
+        sess_out = outstanding(session_key=session_key)
+        if session_cap_usd() > 0 and sess_spent + sess_out + amount > session_cap_usd() + 1e-12:
+            raise RuntimeError("session_spend_cap")
+        req_spent = get_total(f"req:{request_id}")
+        req_out = outstanding(request_id=request_id)
+        if req_cap > 0 and req_spent + req_out + amount > req_cap + 1e-12:
+            raise RuntimeError("request_budget_exhausted")
 
     with _LOCK:
-        if _CONCURRENT >= max_concurrent():
-            raise RuntimeError("concurrent_request_limit")
-
         if backend == "postgres":
             assert _PG_POOL is not None
             try:
                 with _PG_POOL.connection() as conn:
                     with conn.transaction():
-                        g = _pg_get_total(conn, "global")
-                        outstanding = _pg_outstanding_reserved(conn)
-                        if global_cap_usd() > 0 and g + outstanding + amount > global_cap_usd():
-                            raise RuntimeError("global_spend_cap")
-                        id_spent = _pg_get_total(conn, f"id:{identity}")
-                        if identity_cap_usd() > 0 and id_spent + amount > identity_cap_usd():
-                            raise RuntimeError("identity_spend_cap")
-                        sess_spent = _pg_get_total(conn, f"sess:{session_key}")
-                        if session_cap_usd() > 0 and sess_spent + amount > session_cap_usd():
-                            raise RuntimeError("session_spend_cap")
+                        _checks(
+                            lambda k: _pg_get_total(conn, k),
+                            lambda **kw: _pg_outstanding(conn, **kw),
+                            lambda: _pg_active_count(conn),
+                        )
                         conn.execute(
                             "INSERT INTO spend_reservations"
-                            "(reservation_id, ts, identity, session_key, request_id, reserved_usd, status, model, expires_ts) "
-                            "VALUES(%s,%s,%s,%s,%s,%s,'reserved',%s,%s)",
+                            "(reservation_id, ts, identity, session_key, request_id, reserved_usd, status, model, expires_ts, overspend) "
+                            "VALUES(%s,%s,%s,%s,%s,%s,'reserved',%s,%s,FALSE)",
                             (rid, now, identity, session_key, request_id, amount, model, expires),
                         )
                         conn.execute(
@@ -521,21 +605,15 @@ def reserve(
             conn = _SQLITE
             try:
                 conn.execute("BEGIN IMMEDIATE")
-                g = _sqlite_get_total(conn, "global")
-                outstanding = _sqlite_outstanding(conn)
-                if global_cap_usd() > 0 and g + outstanding + amount > global_cap_usd():
-                    conn.execute("ROLLBACK")
-                    raise RuntimeError("global_spend_cap")
-                if identity_cap_usd() > 0 and _sqlite_get_total(conn, f"id:{identity}") + amount > identity_cap_usd():
-                    conn.execute("ROLLBACK")
-                    raise RuntimeError("identity_spend_cap")
-                if session_cap_usd() > 0 and _sqlite_get_total(conn, f"sess:{session_key}") + amount > session_cap_usd():
-                    conn.execute("ROLLBACK")
-                    raise RuntimeError("session_spend_cap")
+                _checks(
+                    lambda k: _sqlite_get_total(conn, k),
+                    lambda **kw: _sqlite_outstanding(conn, **kw),
+                    lambda: _sqlite_active_count(conn),
+                )
                 conn.execute(
                     "INSERT INTO spend_reservations"
-                    "(reservation_id, ts, identity, session_key, request_id, reserved_usd, status, model, expires_ts) "
-                    "VALUES(?,?,?,?,?,?,'reserved',?,?)",
+                    "(reservation_id, ts, identity, session_key, request_id, reserved_usd, status, model, expires_ts, overspend) "
+                    "VALUES(?,?,?,?,?,?,'reserved',?,?,0)",
                     (rid, now, identity, session_key, request_id, amount, model, expires),
                 )
                 conn.execute(
@@ -546,6 +624,10 @@ def reserve(
                 )
                 conn.execute("COMMIT")
             except RuntimeError:
+                try:
+                    conn.execute("ROLLBACK")
+                except Exception:
+                    pass
                 raise
             except Exception as exc:  # noqa: BLE001
                 try:
@@ -563,40 +645,63 @@ def reserve(
             created=now,
         )
         _ACTIVE[rid] = res
-        _CONCURRENT += 1
         return res
 
 
-def reconcile(
+def _finalize(
     reservation: Reservation,
     *,
     actual_usd: float,
+    status: str,
     input_tokens: int = 0,
     output_tokens: int = 0,
     model: str = "",
-    status: str = "settled",
+    note: str = "",
+    charge_full_reservation_if_unknown: bool = False,
 ) -> float:
-    """Apply actual usage; release unused reservation. Returns charged amount."""
-    global _CONCURRENT
+    """Idempotent settle/release. Records actual usage without hiding overspend."""
     backend = _ensure()
-    actual = max(0.0, float(actual_usd))
+    if charge_full_reservation_if_unknown:
+        actual = float(reservation.reserved_usd)
+    else:
+        try:
+            actual = float(actual_usd)
+        except (TypeError, ValueError):
+            actual = 0.0
+        if not math.isfinite(actual) or actual < 0:
+            actual = 0.0
+
     with _LOCK:
-        charge = min(actual, reservation.reserved_usd) if reservation.reserved_usd > 0 else actual
         if backend == "postgres":
             assert _PG_POOL is not None
             try:
                 with _PG_POOL.connection() as conn:
                     with conn.transaction():
-                        g = _pg_get_total(conn, "global")
-                        if actual > reservation.reserved_usd and global_cap_usd() > 0:
-                            room = max(0.0, global_cap_usd() - g)
-                            charge = min(actual, reservation.reserved_usd + room)
-                        _pg_bump(conn, "global", charge)
-                        _pg_bump(conn, f"id:{reservation.identity}", charge)
-                        _pg_bump(conn, f"sess:{reservation.session_key}", charge)
+                        row = conn.execute(
+                            "SELECT status, reserved_usd, settled_usd FROM spend_reservations "
+                            "WHERE reservation_id=%s FOR UPDATE",
+                            (reservation.reservation_id,),
+                        ).fetchone()
+                        if row is None:
+                            raise RuntimeError("reservation_not_found")
+                        cur_status, reserved, settled = row[0], float(row[1]), row[2]
+                        if cur_status != "reserved":
+                            # Idempotent: already finalized
+                            return float(settled or 0.0)
+                        overspend = actual > reserved + 1e-12
+                        charge = actual  # do not clip to hide overspend
+                        if status == "released":
+                            charge = 0.0
+                            overspend = False
+                        if charge > 0:
+                            _pg_bump(conn, "global", charge)
+                            _pg_bump(conn, f"id:{reservation.identity}", charge)
+                            _pg_bump(conn, f"sess:{reservation.session_key}", charge)
+                            _pg_bump(conn, f"req:{reservation.request_id}", charge)
                         conn.execute(
-                            "UPDATE spend_reservations SET status=%s WHERE reservation_id=%s AND status='reserved'",
-                            (status, reservation.reservation_id),
+                            "UPDATE spend_reservations SET status=%s, settled_usd=%s, overspend=%s "
+                            "WHERE reservation_id=%s AND status='reserved'",
+                            (status, charge, overspend, reservation.reservation_id),
                         )
                         conn.execute(
                             "INSERT INTO spend_ledger"
@@ -608,147 +713,206 @@ def reconcile(
                                 reservation.session_key,
                                 reservation.request_id,
                                 reservation.reservation_id,
-                                reservation.reserved_usd,
+                                reserved,
                                 charge,
                                 status,
                                 model,
                                 int(input_tokens),
                                 int(output_tokens),
-                                "reconcile",
+                                note or status,
                             ),
                         )
+                        _ACTIVE.pop(reservation.reservation_id, None)
+                        return charge
+            except RuntimeError:
+                raise
             except Exception as exc:  # noqa: BLE001
-                raise RuntimeError(f"spend_reconcile_failed:{type(exc).__name__}") from exc
-        else:
-            assert _SQLITE is not None
-            conn = _SQLITE
-            try:
-                conn.execute("BEGIN IMMEDIATE")
-                g = _sqlite_get_total(conn, "global")
-                if actual > reservation.reserved_usd and global_cap_usd() > 0:
-                    room = max(0.0, global_cap_usd() - g)
-                    charge = min(actual, reservation.reserved_usd + room)
+                raise RuntimeError(f"spend_finalize_failed:{type(exc).__name__}") from exc
+
+        assert _SQLITE is not None
+        conn = _SQLITE
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT status, reserved_usd, settled_usd FROM spend_reservations WHERE reservation_id=?",
+                (reservation.reservation_id,),
+            ).fetchone()
+            if row is None:
+                conn.execute("ROLLBACK")
+                raise RuntimeError("reservation_not_found")
+            cur_status, reserved, settled = row[0], float(row[1]), row[2]
+            if cur_status != "reserved":
+                conn.execute("COMMIT")
+                return float(settled or 0.0)
+            overspend = 1 if actual > reserved + 1e-12 else 0
+            charge = actual
+            if status == "released":
+                charge = 0.0
+                overspend = 0
+            if charge > 0:
                 _sqlite_bump(conn, "global", charge)
                 _sqlite_bump(conn, f"id:{reservation.identity}", charge)
                 _sqlite_bump(conn, f"sess:{reservation.session_key}", charge)
-                conn.execute(
-                    "UPDATE spend_reservations SET status=? WHERE reservation_id=? AND status='reserved'",
-                    (status, reservation.reservation_id),
-                )
-                conn.execute(
-                    "INSERT INTO spend_ledger"
-                    "(ts, identity, session_key, request_id, reservation_id, reserved_usd, actual_usd, status, model, input_tokens, output_tokens, note) "
-                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (
-                        time.time(),
-                        reservation.identity,
-                        reservation.session_key,
-                        reservation.request_id,
-                        reservation.reservation_id,
-                        reservation.reserved_usd,
-                        charge,
-                        status,
-                        model,
-                        int(input_tokens),
-                        int(output_tokens),
-                        "reconcile",
-                    ),
-                )
-                conn.execute("COMMIT")
-            except Exception as exc:  # noqa: BLE001
-                try:
-                    conn.execute("ROLLBACK")
-                except Exception:
-                    pass
-                raise RuntimeError(f"spend_reconcile_failed:{type(exc).__name__}") from exc
+                _sqlite_bump(conn, f"req:{reservation.request_id}", charge)
+            conn.execute(
+                "UPDATE spend_reservations SET status=?, settled_usd=?, overspend=? "
+                "WHERE reservation_id=? AND status='reserved'",
+                (status, charge, overspend, reservation.reservation_id),
+            )
+            conn.execute(
+                "INSERT INTO spend_ledger"
+                "(ts, identity, session_key, request_id, reservation_id, reserved_usd, actual_usd, status, model, input_tokens, output_tokens, note) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    time.time(),
+                    reservation.identity,
+                    reservation.session_key,
+                    reservation.request_id,
+                    reservation.reservation_id,
+                    reserved,
+                    charge,
+                    status,
+                    model,
+                    int(input_tokens),
+                    int(output_tokens),
+                    note or status,
+                ),
+            )
+            conn.execute("COMMIT")
+            _ACTIVE.pop(reservation.reservation_id, None)
+            return charge
+        except RuntimeError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            try:
+                conn.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise RuntimeError(f"spend_finalize_failed:{type(exc).__name__}") from exc
 
-        _ACTIVE.pop(reservation.reservation_id, None)
-        _CONCURRENT = max(0, _CONCURRENT - 1)
-        return charge
+
+def reconcile(
+    reservation: Reservation,
+    *,
+    actual_usd: float,
+    input_tokens: int = 0,
+    output_tokens: int = 0,
+    model: str = "",
+    status: str = "settled",
+) -> float:
+    """Apply actual usage idempotently. Records true estimated cost (may exceed reservation)."""
+    return _finalize(
+        reservation,
+        actual_usd=actual_usd,
+        status=status if status != "released" else "settled",
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        model=model,
+        note="reconcile",
+    )
 
 
 def release(reservation: Reservation, *, reason: str = "released") -> None:
-    """Cancel reservation without charging (failed / cancelled before billable completion)."""
-    global _CONCURRENT
-    try:
-        backend = _ensure()
-    except Exception:
-        with _LOCK:
-            _ACTIVE.pop(reservation.reservation_id, None)
-            _CONCURRENT = max(0, _CONCURRENT - 1)
-        return
+    """Release only when no billable provider usage occurred (pre-call cancel)."""
+    _finalize(reservation, actual_usd=0.0, status="released", note=reason)
 
+
+def charge_unknown_usage(reservation: Reservation, *, reason: str = "unknown_usage_charged", model: str = "") -> float:
+    """Conservative settle when a billable call may have occurred but usage is unknown."""
+    return _finalize(
+        reservation,
+        actual_usd=reservation.reserved_usd,
+        status=reason,
+        model=model,
+        note=reason,
+        charge_full_reservation_if_unknown=True,
+    )
+
+
+def reclaim_abandoned_reservations(*, older_than_s: Optional[float] = None) -> int:
+    """Mark expired reserved rows as abandoned_charged (conservative — do not forgive)."""
+    ttl = older_than_s
+    if ttl is None:
+        ttl = float(os.environ.get("AI_SPEND_RESERVATION_TTL_S", "900"))
+    cutoff = time.time() - ttl
+    backend = _ensure()
+    n = 0
+    if backend == "postgres":
+        assert _PG_POOL is not None
+        with _PG_POOL.connection() as conn:
+            with conn.transaction():
+                rows = conn.execute(
+                    "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
+                    "FROM spend_reservations WHERE status='reserved' AND expires_ts < %s FOR UPDATE",
+                    (cutoff,),
+                ).fetchall()
+                for row in rows:
+                    rid, identity, session_key, request_id, reserved, model = row
+                    reserved = float(reserved)
+                    _pg_bump(conn, "global", reserved)
+                    _pg_bump(conn, f"id:{identity}", reserved)
+                    _pg_bump(conn, f"sess:{session_key}", reserved)
+                    _pg_bump(conn, f"req:{request_id}", reserved)
+                    conn.execute(
+                        "UPDATE spend_reservations SET status='abandoned_charged', settled_usd=%s WHERE reservation_id=%s",
+                        (reserved, rid),
+                    )
+                    conn.execute(
+                        "INSERT INTO spend_ledger"
+                        "(ts, identity, session_key, request_id, reservation_id, reserved_usd, actual_usd, status, model, note) "
+                        "VALUES(%s,%s,%s,%s,%s,%s,%s,'abandoned_charged',%s,%s)",
+                        (time.time(), identity, session_key, request_id, rid, reserved, reserved, model, "ttl_reclaim"),
+                    )
+                    _ACTIVE.pop(str(rid), None)
+                    n += 1
+        return n
+    assert _SQLITE is not None
     with _LOCK:
-        try:
-            if backend == "postgres":
-                assert _PG_POOL is not None
-                with _PG_POOL.connection() as conn:
-                    with conn.transaction():
-                        conn.execute(
-                            "UPDATE spend_reservations SET status=%s WHERE reservation_id=%s AND status='reserved'",
-                            (reason, reservation.reservation_id),
-                        )
-                        conn.execute(
-                            "INSERT INTO spend_ledger"
-                            "(ts, identity, session_key, request_id, reservation_id, reserved_usd, actual_usd, status, note) "
-                            "VALUES(%s,%s,%s,%s,%s,%s,0,%s,%s)",
-                            (
-                                time.time(),
-                                reservation.identity,
-                                reservation.session_key,
-                                reservation.request_id,
-                                reservation.reservation_id,
-                                reservation.reserved_usd,
-                                reason,
-                                "release",
-                            ),
-                        )
-            else:
-                assert _SQLITE is not None
-                conn = _SQLITE
-                conn.execute("BEGIN IMMEDIATE")
-                conn.execute(
-                    "UPDATE spend_reservations SET status=? WHERE reservation_id=? AND status='reserved'",
-                    (reason, reservation.reservation_id),
-                )
-                conn.execute(
-                    "INSERT INTO spend_ledger"
-                    "(ts, identity, session_key, request_id, reservation_id, reserved_usd, actual_usd, status, note) "
-                    "VALUES(?,?,?,?,?,?,0,?,?)",
-                    (
-                        time.time(),
-                        reservation.identity,
-                        reservation.session_key,
-                        reservation.request_id,
-                        reservation.reservation_id,
-                        reservation.reserved_usd,
-                        reason,
-                        "release",
-                    ),
-                )
-                conn.execute("COMMIT")
-        except Exception:
-            if backend == "sqlite" and _SQLITE is not None:
-                try:
-                    _SQLITE.execute("ROLLBACK")
-                except Exception:
-                    pass
-        _ACTIVE.pop(reservation.reservation_id, None)
-        _CONCURRENT = max(0, _CONCURRENT - 1)
+        conn = _SQLITE
+        conn.execute("BEGIN IMMEDIATE")
+        rows = conn.execute(
+            "SELECT reservation_id, identity, session_key, request_id, reserved_usd, model "
+            "FROM spend_reservations WHERE status='reserved' AND expires_ts < ?",
+            (cutoff,),
+        ).fetchall()
+        for row in rows:
+            rid, identity, session_key, request_id, reserved, model = row
+            reserved = float(reserved)
+            _sqlite_bump(conn, "global", reserved)
+            _sqlite_bump(conn, f"id:{identity}", reserved)
+            _sqlite_bump(conn, f"sess:{session_key}", reserved)
+            _sqlite_bump(conn, f"req:{request_id}", reserved)
+            conn.execute(
+                "UPDATE spend_reservations SET status='abandoned_charged', settled_usd=? WHERE reservation_id=?",
+                (reserved, rid),
+            )
+            conn.execute(
+                "INSERT INTO spend_ledger"
+                "(ts, identity, session_key, request_id, reservation_id, reserved_usd, actual_usd, status, model, note) "
+                "VALUES(?,?,?,?,?,?,?,'abandoned_charged',?,?)",
+                (time.time(), identity, session_key, request_id, rid, reserved, reserved, model, "ttl_reclaim"),
+            )
+            _ACTIVE.pop(str(rid), None)
+            n += 1
+        conn.execute("COMMIT")
+    return n
 
 
-def conservative_request_reserve_usd(model: str, max_output_tokens: int) -> float:
-    """Upper-bound estimate for one model round before calling the provider."""
+def conservative_request_reserve_usd(
+    model: str,
+    max_output_tokens: int,
+    *,
+    estimated_input_tokens: Optional[int] = None,
+) -> float:
+    """Defensible max cost for one model round from bounded context + output limit."""
     from studio.api.claude_agent import estimate_cost_usd
 
-    inp = 8000
+    # System + tools + history bound (~6k) unless caller provides a tighter estimate
+    inp = int(estimated_input_tokens) if estimated_input_tokens and estimated_input_tokens > 0 else 6000
     out = max(256, int(max_output_tokens))
-    est = estimate_cost_usd(model, inp, out)
-    padded = est * 1.25
-    cap = request_cap_usd()
-    if cap > 0:
-        return min(padded, cap)
-    return padded
+    # Include cache-write / thinking headroom (~35%)
+    est = estimate_cost_usd(model, inp, out) * 1.35
+    return float(est)
 
 
 def spending_status() -> Dict[str, Any]:
@@ -763,15 +927,16 @@ def spending_status() -> Dict[str, Any]:
         backend = None
         g = 0.0
         ok = False
-        err = f"{type(exc).__name__}"  # no connection details
-    return {
+        err = type(exc).__name__
+    out: Dict[str, Any] = {
         "ledger_available": bool(ok),
         "ledger_error": err or _INIT_ERROR,
-        "backend": backend or ("postgres" if url else "sqlite"),
+        "backend": backend or ("postgres" if url else "unconfigured"),
         "database_url_configured": bool(url),
-        "database": meta if url else {"host_kind": "sqlite"},
-        "sqlite_path_basename": None if (backend == "postgres" or url) else ledger_sqlite_path().name,
-        "pool_max_size": pool_max_size() if (backend == "postgres" or url) else None,
+        "database": meta if url else {"host_kind": "none" if not allow_sqlite() else "sqlite_dev"},
+        "postgres_required_for_public_claude": require_postgres_for_public_claude(),
+        "postgres_ready_for_claude": bool(url) and backend == "postgres" and ok,
+        "pool_max_size": pool_max_size() if backend == "postgres" else None,
         "global_spend_usd": round(g, 6),
         "global_cap_usd": global_cap_usd(),
         "session_cap_usd": session_cap_usd(),
@@ -779,10 +944,13 @@ def spending_status() -> Dict[str, Any]:
         "identity_cap_usd": identity_cap_usd(),
         "max_concurrent_requests": max_concurrent(),
         "active_reservations": len(_ACTIVE),
-        "concurrent_in_flight": _CONCURRENT,
         "credentials_exposed": False,
         "note": (
             "Costs are conservative estimates from public model rates — not exact provider invoices. "
             "Database failure disables paid Claude only; scientific Studio remains available."
         ),
     }
+    # Never expose filesystem ledger paths in production status
+    if backend == "sqlite" and allow_sqlite():
+        out["sqlite_dev_only"] = True
+    return out

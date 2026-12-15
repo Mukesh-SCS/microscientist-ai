@@ -116,7 +116,7 @@ CPU-only `requirements-prod.txt`. No sponsor datasets in the image.
 
 ### Protected Claude (Render)
 
-Keep Claude **disabled** until spend protections are verified:
+Keep Claude **disabled** until P0 spend-ledger and auth tests pass. Public Claude requires a durable **Postgres** ledger (`DATABASE_URL`); SQLite is local/dev only (`AI_SPEND_ALLOW_SQLITE=1`). Reservations that exceed the request cap are **rejected** (never silently clipped). Interrupted provider calls charge reserved amounts conservatively.
 
 | Variable | Suggested |
 | --- | --- |
@@ -127,16 +127,17 @@ Keep Claude **disabled** until spend protections are verified:
 | `AI_GLOBAL_SPEND_CAP_USD` | `5` |
 | `AI_SESSION_SPEND_LIMIT_USD` | `0.50` |
 | `AI_REQUEST_SPEND_LIMIT_USD` | `0.10` |
+| `AI_IDENTITY_SPEND_LIMIT_USD` | `2` |
 | `AI_MAX_CONCURRENT_REQUESTS` | `1` |
 | `AI_MAX_TOOL_ROUNDS` | `4` |
 | `AI_MAX_OUTPUT_TOKENS` | `1024` |
 | `AI_RATE_LIMIT_PER_WINDOW` | `3` |
 | `AI_RATE_LIMIT_WINDOW_S` | `60` |
-| `DATABASE_URL` | Neon pooled URL (`…-pooler…neon.tech/…?sslmode=require`) — durable spend ledger |
+| `DATABASE_URL` | Neon pooled URL (`…-pooler…neon.tech/…?sslmode=require`) — required for public Claude |
 | `AI_SPEND_POOL_MAX` | `3` (bounded pool) |
 | `MICROSCIENTIST_DEPLOYMENT_PROFILE` | `public_connected` |
 
-Judges unlock via Studio **Unlock Claude** (bearer kept in memory only). Anonymous visitors get the deterministic assistant. Pages builds never attach credentials.
+Judges unlock via Studio **Unlock Claude** (HTTPS/same-origin + bearer in memory only). Unlock fails closed when Postgres is unavailable. Anonymous visitors get the deterministic assistant. Pages builds never attach credentials. Claude security is operational access control + spend caps — not a claim of formal verification.
 
 ## Documentation
 

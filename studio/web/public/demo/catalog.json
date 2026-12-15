@@ -223,7 +223,19 @@
           0.02379469946026802,
           -0.44227638840675354
         ],
-        "recon_preview": "previews/mae_recon_se.png"
+        "recon_preview": "previews/mae_recon_se.png",
+        "recon": "arrays/onnx_patch_recon.f16.bin",
+        "recorded_recon_shape": [
+          5,
+          64,
+          64
+        ],
+        "recorded_recon_se_stats": {
+          "mean": 0.24776944518089294,
+          "std": 0.44741684198379517,
+          "min": -0.503051221370697,
+          "max": 2.2106523513793945
+        }
       },
       "window_side_px": 24,
       "sync_navigation": false
@@ -442,7 +454,19 @@
           0.6668023467063904,
           -0.19796422123908997
         ],
-        "recon_preview": "previews/mae_recon_se.png"
+        "recon_preview": "previews/mae_recon_se.png",
+        "recon": "arrays/onnx_patch_recon.f16.bin",
+        "recorded_recon_shape": [
+          5,
+          64,
+          64
+        ],
+        "recorded_recon_se_stats": {
+          "mean": 0.6145334243774414,
+          "std": 0.33234524726867676,
+          "min": -0.46815216541290283,
+          "max": 1.2915555238723755
+        }
       },
       "window_side_px": 24,
       "sync_navigation": false
@@ -661,7 +685,19 @@
           -0.0882379561662674,
           -0.18140637874603271
         ],
-        "recon_preview": "previews/mae_recon_se.png"
+        "recon_preview": "previews/mae_recon_se.png",
+        "recon": "arrays/onnx_patch_recon.f16.bin",
+        "recorded_recon_shape": [
+          5,
+          64,
+          64
+        ],
+        "recorded_recon_se_stats": {
+          "mean": 0.0884372740983963,
+          "std": 0.44414061307907104,
+          "min": -0.7762318253517151,
+          "max": 1.4039340019226074
+        }
       },
       "window_side_px": 24,
       "sync_navigation": false
@@ -880,7 +916,19 @@
           0.436291366815567,
           -0.78492271900177
         ],
-        "recon_preview": "previews/mae_recon_se.png"
+        "recon_preview": "previews/mae_recon_se.png",
+        "recon": "arrays/onnx_patch_recon.f16.bin",
+        "recorded_recon_shape": [
+          5,
+          64,
+          64
+        ],
+        "recorded_recon_se_stats": {
+          "mean": 0.0632806345820427,
+          "std": 0.49647602438926697,
+          "min": -0.8534641861915588,
+          "max": 2.073620557785034
+        }
       },
       "window_side_px": 24,
       "sync_navigation": false
@@ -1027,7 +1075,19 @@
           0.6279792785644531,
           -0.4005188047885895
         ],
-        "recon_preview": "previews/mae_recon_se.png"
+        "recon_preview": "previews/mae_recon_se.png",
+        "recon": "arrays/onnx_patch_recon.f16.bin",
+        "recorded_recon_shape": [
+          5,
+          64,
+          64
+        ],
+        "recorded_recon_se_stats": {
+          "mean": 0.5432231426239014,
+          "std": 0.7868981957435608,
+          "min": -0.7254540920257568,
+          "max": 2.570622682571411
+        }
       },
       "window_side_px": 24,
       "sync_navigation": false
@@ -1246,7 +1306,19 @@
           0.24404650926589966,
           -0.04858396202325821
         ],
-        "recon_preview": "previews/mae_recon_se.png"
+        "recon_preview": "previews/mae_recon_se.png",
+        "recon": "arrays/onnx_patch_recon.f16.bin",
+        "recorded_recon_shape": [
+          5,
+          64,
+          64
+        ],
+        "recorded_recon_se_stats": {
+          "mean": 0.12339964509010315,
+          "std": 0.29913681745529175,
+          "min": -0.591038167476654,
+          "max": 1.4779611825942993
+        }
       },
       "window_side_px": 24,
       "sync_navigation": false

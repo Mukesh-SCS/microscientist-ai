@@ -212,7 +212,19 @@
       0.02379469946026802,
       -0.44227638840675354
     ],
-    "recon_preview": "previews/mae_recon_se.png"
+    "recon_preview": "previews/mae_recon_se.png",
+    "recon": "arrays/onnx_patch_recon.f16.bin",
+    "recorded_recon_shape": [
+      5,
+      64,
+      64
+    ],
+    "recorded_recon_se_stats": {
+      "mean": 0.24776944518089294,
+      "std": 0.44741684198379517,
+      "min": -0.503051221370697,
+      "max": 2.2106523513793945
+    }
   },
   "window_side_px": 24,
   "sync_navigation": false,

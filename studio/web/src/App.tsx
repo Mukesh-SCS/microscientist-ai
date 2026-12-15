@@ -167,7 +167,9 @@ function Shell({
   const current = experiments.filter((e) => !e.history);
   const history = experiments.filter((e) => e.history);
   const activeExp = experiments.find((e) => e.run_id === ws.runId);
-  const regTone = fields.find((f) => f.id === ws.fieldId)?.registration === "LIMITED" ? "warn" : "ok";
+  const activeReg = fields.find((f) => f.id === ws.fieldId)?.registration || (activeField?.synthetic ? "SYNTHETIC_KNOWN" : "LIMITED");
+  const regTone = activeReg === "LIMITED" ? "warn" : "ok";
+  const isSyntheticActive = Boolean(activeField?.synthetic || (ws.fieldId || "").startsWith("synth") || ws.fieldId === "synthetic_demo");
 
   return (
     <div className="flex h-full min-h-0">
@@ -253,10 +255,18 @@ function Shell({
               Experiment
               <select
                 className="mt-0.5 block min-w-[14rem] rounded border border-line bg-canvas px-2 py-1.5 text-xs text-ink"
-                value={experiments.some((e) => e.run_id === ws.runId) ? ws.runId : experiments.find((e) => e.default)?.run_id || ""}
-                disabled={!experiments.length}
-                onChange={(e) => ws.setRunId(e.target.value)}
+                value={isSyntheticActive ? "synthetic_demo" : (experiments.some((e) => e.run_id === ws.runId) ? ws.runId : experiments.find((e) => e.default)?.run_id || "")}
+                disabled={!experiments.length && !isSyntheticActive}
+                onChange={(e) => {
+                  if (e.target.value === "synthetic_demo") return;
+                  ws.setRunId(e.target.value);
+                }}
               >
+                {isSyntheticActive && (
+                  <optgroup label="Interactive demonstration">
+                    <option value="synthetic_demo">Synthetic World Demonstration</option>
+                  </optgroup>
+                )}
                 <optgroup label="Current">
                   {current.map((e) => (
                     <option key={e.run_id} value={e.run_id}>{e.display_name || e.label}</option>
@@ -274,7 +284,10 @@ function Shell({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {aiOk && <span className="text-[11px] text-accent">Claude connected</span>}
-            <Badge tone={regTone}>Registration {fields.find((f) => f.id === ws.fieldId)?.registration || "LIMITED"}</Badge>
+            <Badge tone={regTone}>
+              Registration {activeReg}
+              {activeReg === "SYNTHETIC_KNOWN" ? " · not instrument-validated" : ""}
+            </Badge>
           </div>
         </header>
         {DEMO_MODE && (
@@ -310,6 +323,13 @@ function usePlannerData() {
   const ws = useWorkspace();
   const [recs, setRecs] = useState<Rec[]>([]);
   const [targets, setTargets] = useState<Target[]>([]);
+  const [plannerMeta, setPlannerMeta] = useState<{
+    requested_K?: number;
+    selected_targets?: number;
+    available_targets?: number;
+    registration?: string;
+    run_id?: string;
+  }>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -320,6 +340,7 @@ function usePlannerData() {
     setError(null);
     setRecs([]);
     setTargets([]);
+    setPlannerMeta({});
     const q = `field=${ws.fieldId}&policy=${ws.policyId}${runQ(ws.runId)}`;
     Promise.all([
       studioFetch(`/api/planner/recommendations?${q}&limit=20`, { signal: ctrl.signal }).then(async (r) => {
@@ -328,14 +349,30 @@ function usePlannerData() {
       }),
       studioFetch(`/api/planner/targets?${q}`, { signal: ctrl.signal }).then(async (r) => {
         if (!r.ok) throw new Error(shortApiError(await r.text(), "Targets unavailable"));
-        return r.json() as Promise<{ status: string; targets: Target[]; reason?: string; run_id?: string }>;
+        return r.json() as Promise<{
+          status: string;
+          targets: Target[];
+          reason?: string;
+          run_id?: string;
+          K?: number;
+          requested_measurements?: number;
+          selected_targets?: number;
+          available_targets?: number;
+        }>;
       }),
     ])
       .then(([r, tpack]) => {
         if (ctrl.signal.aborted || epoch !== ws.requestEpoch) return;
+        const rows = tpack.targets || [];
         setRecs(Array.isArray(r) ? r : []);
-        setTargets(tpack.targets || []);
-        if (tpack.status === "unavailable" || (!r.length && !(tpack.targets || []).length)) {
+        setTargets(rows);
+        setPlannerMeta({
+          requested_K: Number(tpack.requested_measurements ?? tpack.K ?? 5),
+          selected_targets: Number(tpack.selected_targets ?? rows.length),
+          available_targets: Number(tpack.available_targets ?? rows.length),
+          run_id: tpack.run_id,
+        });
+        if (tpack.status === "unavailable" || (!r.length && !rows.length)) {
           setError(tpack.reason || "No locked targets for this field/policy.");
         }
       })
@@ -375,7 +412,7 @@ function usePlannerData() {
     recs.find((r) => r.rank === ws.rank) ||
     recs[0];
 
-  return { recs, targets, rois, error, loading, selectRank, active };
+  return { recs, targets, rois, error, loading, selectRank, active, plannerMeta };
 }
 
 function useSurveyGeometry(fieldId: string) {
@@ -394,7 +431,7 @@ function useSurveyGeometry(fieldId: string) {
 function WorkspacePage({ fields }: { fields: Field[] }) {
   const ws = useWorkspace();
   const meta = useFieldMeta(fields);
-  const { recs, targets, rois, error, loading, selectRank, active } = usePlannerData();
+  const { recs, targets, rois, error, loading, selectRank, active, plannerMeta } = usePlannerData();
   const [summary, setSummary] = useState<{ materials: number; measurement_budget_K: number; registration: string; run_id?: string } | null>(null);
   const [evidenceOpen, setEvidenceOpen] = useState(true);
 
@@ -416,6 +453,10 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
   const hideRef = ws.replayMode === "survey" || ws.replayMode === "locked";
   const modality = hideRef && ws.channelId === "afm" ? "se" : ws.channelId;
   const isSyntheticField = ws.fieldId === "synthetic_demo" || ws.fieldId.startsWith("synth_");
+  const selectedK = plannerMeta.selected_targets ?? targets.length;
+  const requestedK = plannerMeta.requested_K ?? summary?.measurement_budget_K ?? 5;
+  const kBadge = selectedK < requestedK ? `K=${selectedK}/${requestedK}` : `K=${selectedK || requestedK}`;
+  const registrationLabel = meta?.registration ?? (isSyntheticField ? "SYNTHETIC_KNOWN" : "LIMITED");
   const geometry = useSurveyGeometry(ws.fieldId);
   const arrayHint = geometry ?? undefined;
   const showRois = modality === "se" || (isSyntheticField && modality !== "afm");
@@ -496,7 +537,11 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
           caption={
             modality === "afm"
               ? "AFM after target lock. Overlay omitted (different native grid)."
-              : modality !== "se" && !isSyntheticField ? "Survey overlay omitted: cross-channel placement is not certified." : "Survey pixel coordinates. Sync navigation disabled while registration is LIMITED."
+              : modality !== "se" && !isSyntheticField
+                ? "Survey overlay omitted: cross-channel placement is not certified."
+                : isSyntheticField
+                  ? "Synthetic survey coordinates · known generator geometry (not instrument-validated registration)."
+                  : "Survey pixel coordinates. Sync navigation disabled while registration is LIMITED."
           }
           rois={overlayRois}
           activeRank={ws.rank}
@@ -511,7 +556,7 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
           title="Evidence inspector"
           action={
             <div className="flex items-center gap-2">
-              <Badge tone="ok">K=5</Badge>
+              <Badge tone="ok">{kBadge}</Badge>
               <Button type="button" variant="ghost" onClick={() => setEvidenceOpen((v) => !v)}>
                 {evidenceOpen ? "Collapse" : "Expand"}
               </Button>
@@ -564,9 +609,19 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
       </div>
 
       <div className="grid gap-2 sm:grid-cols-3">
-        <Stat label="Experiment" value={experimentLabel(summary?.run_id ?? ws.runId)} />
-        <Stat label="Measurement budget" value={String(summary?.measurement_budget_K ?? 5)} />
-        <Stat label="Registration" value={meta?.registration ?? "Unavailable"} hint={DEMO_MODE ? "Synthetic demonstration" : "Not certified"} />
+        <Stat label="Experiment" value={isSyntheticField ? "Synthetic World Demonstration" : experimentLabel(summary?.run_id ?? ws.runId)} />
+        <Stat label="Measurement budget" value={`${selectedK || 0} selected · ${requestedK} requested`} />
+        <Stat
+          label="Registration"
+          value={registrationLabel}
+          hint={
+            registrationLabel === "SYNTHETIC_KNOWN"
+              ? "Known generator geometry — not validated instrument registration"
+              : DEMO_MODE
+                ? "Synthetic demonstration"
+                : "Not certified"
+          }
+        />
       </div>
     </div>
   );
@@ -1650,19 +1705,19 @@ function AdaptiveInvestigationPanel() {
             ) : (
               <p className="text-muted">No proposal yet.</p>
             )}
-            {ws.fieldId === "synthetic_demo" || ws.fieldId.startsWith("synthetic") ? (
+            {ws.fieldId === "synthetic_demo" || ws.fieldId.startsWith("synth") ? (
               <MicroscopeViewer
                 title="Survey (synthetic)"
                 src={mediaUrl(`/api/preview/${ws.fieldId}/se`)}
-                badge="Synthetic"
-                caption="Simulated acquisition replay"
+                badge="SYNTHETIC_KNOWN"
+                caption="Simulated acquisition replay · known generator geometry"
               />
             ) : (
               <MicroscopeViewer
                 title="Survey SE"
                 src={mediaUrl(`/api/preview/${ws.fieldId}/se`)}
                 badge="LIMITED"
-                caption="Adaptive planner uses downsampled survey features"
+                caption="Adaptive planner uses downsampled survey features · registration LIMITED"
               />
             )}
           </div>

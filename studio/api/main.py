@@ -53,7 +53,8 @@ if os.environ.get("STUDIO_ALLOW_OPEN_CORS", "").lower() in ("1", "true"):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_CORS,
-    allow_credentials=True,
+    # Credentials only meaningful with an explicit origin allowlist (never with *)
+    allow_credentials=("*" not in _CORS),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -116,7 +117,7 @@ def health() -> dict[str, Any]:
         "status": "ok" if freeze_ok else "degraded",
         "protocol_freeze_verified": freeze_ok,
         "mode": "offline_replay",
-        "registration": "LIMITED",
+        "registration": "SYNTHETIC_KNOWN" if deploy.get("default_field_id", "").startswith(("synth", "synthetic")) else "LIMITED",
         "validated_primary": "NA",
         "default_run_id": default_id,
         "default_run_status": default_status,
@@ -395,32 +396,27 @@ def planner_targets(
 
     run = _resolve_run(run_id)
     if is_synthetic_field(field):
-        rows = [r for r in synthetic_targets(field) if r.get("policy") == policy]
-        if not rows:
-            return {
-                "run_id": "synthetic_demo",
-                "field": field,
-                "policy": policy,
-                "status": "unavailable",
-                "targets": [],
-                "reason": "No synthetic targets for this policy",
-                "K": 5,
-                "requested_measurements": 5,
-                "available_targets": 0,
-                "completed_observations": 0,
-            }
+        from studio.api.synthetic_demo import select_synthetic_windows
+
+        selected = select_synthetic_windows(field, policy, k=5)
+        rows = selected["windows"]
         return {
             "run_id": "synthetic_demo",
             "field": field,
-            "policy": policy,
-            "status": "ok",
+            "policy": selected.get("policy", policy),
+            "status": selected.get("status", "unavailable"),
             "targets": rows,
             "synthetic": True,
             "m1_equivalent_to_b5": policy in ("M1_quadrant_evidence", "B5_bsd_diffmag"),
-            "K": 5,
-            "requested_measurements": 5,
-            "available_targets": len(rows),
-            "completed_observations": 0,
+            "K": int(selected.get("requested_K", 5)),
+            "requested_measurements": int(selected.get("requested_K", 5)),
+            "available_targets": int(selected.get("eligible_targets", 0)),
+            "selected_targets": int(selected.get("selected_targets", len(rows))),
+            "completed_observations": int(selected.get("completed_observations", 0)),
+            "seed": selected.get("seed"),
+            "scenario": selected.get("scenario"),
+            "reason": selected.get("reason"),
+            "note": "Interactive scientific selection on synthetic_world_v2 — not a frozen factorial artifact",
         }
     try:
         rows = _read_csv(require_artifact(run, "targets.csv", kind="prospective"))
@@ -965,6 +961,7 @@ class AgentAsk(BaseModel):
 
 class AgentCancel(BaseModel):
     request_id: str = Field(..., min_length=1, max_length=128)
+    session_id: Optional[str] = Field(default=None, max_length=128)
 
 
 class StudioSessionCreate(BaseModel):
@@ -992,6 +989,13 @@ def agent_ai_status() -> dict[str, Any]:
     st["public_pages_uses_api_key"] = False
     st["public_claude_default"] = False
     st["ledger_ready"] = bool(st["spend"].get("ledger_available"))
+    st["postgres_ready_for_claude"] = bool(st["spend"].get("postgres_ready_for_claude"))
+    # Never expose obsolete filesystem ledger paths
+    st.pop("ledger_path", None)
+    if isinstance(st.get("sessions"), dict):
+        st["sessions"].pop("ledger_path", None)
+    if isinstance(st.get("spend"), dict):
+        st["spend"].pop("ledger_path", None)
     return st
 
 
@@ -1112,15 +1116,29 @@ class UnlockClaudeBody(BaseModel):
 @app.post("/api/auth/unlock-claude")
 def unlock_claude(body: UnlockClaudeBody, request: Request) -> dict[str, Any]:
     """Verify judge access code server-side. Client keeps bearer in memory only."""
-    from studio.api.access_control import access_status, public_claude_enabled, verify_access_code
+    from studio.api.access_control import (
+        access_status,
+        note_unlock_failure,
+        public_claude_enabled,
+        require_secure_credentials,
+        verify_access_code,
+    )
     from studio.api.claude_agent import claude_configured
     from studio.api import spend_ledger
 
+    require_secure_credentials(request)
     if not public_claude_enabled() or not claude_configured():
         raise HTTPException(403, "Claude is disabled on this deployment.")
+    # Public Claude requires durable Postgres — never unlock on SQLite-only or failed DB
+    if spend_ledger.require_postgres_for_public_claude() and not spend_ledger.postgres_ready_for_claude():
+        raise HTTPException(503, "Spend ledger Postgres unavailable — Claude remains locked (fail-closed).")
     if not spend_ledger.ledger_available():
         raise HTTPException(503, "Spend ledger unavailable — Claude remains locked (fail-closed).")
     if not verify_access_code(body.access_code):
+        try:
+            note_unlock_failure(request)
+        except HTTPException:
+            raise
         raise HTTPException(401, "Invalid or revoked access code.")
     return {
         "status": "ok",
@@ -1142,10 +1160,11 @@ def lock_claude() -> dict[str, Any]:
 def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
     from studio.api.access_control import identity_key, require_claude_access
 
-    rid = body.run_id or body.evaluation_run_id
-    sess, bound = _bind_agent_session(body)
+    # Authenticate / gate Claude before allocating studio session work
     auth = request.headers.get("authorization")
     gate = require_claude_access(request, auth, force_offline=body.force_offline)
+    rid = body.run_id or body.evaluation_run_id
+    sess, bound = _bind_agent_session(body)
     # Claude only when judge-authenticated; otherwise force offline fallback
     force_offline = body.force_offline or not gate.get("claude_allowed")
     out = answer_with_claude_or_fallback(
@@ -1175,9 +1194,8 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
     """SSE stream of Claude investigation events (text, tools, ui_action, final)."""
     from studio.api.access_control import identity_key, require_claude_access
 
-    rid = body.run_id or body.evaluation_run_id
-    sess, bound = _bind_agent_session(body)
     auth = request.headers.get("authorization")
+    # Authenticate before allocating scientific session / streaming work
     gate = require_claude_access(request, auth, force_offline=body.force_offline, strict=True)
     if not gate.get("claude_allowed"):
         raise HTTPException(
@@ -1185,7 +1203,8 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
             "Streaming Claude requires public Claude enabled and Authorization: Bearer <JUDGE_ACCESS_TOKEN>. "
             "Use /api/agent/ask for offline fallback, or unlock via /api/auth/unlock-claude.",
         )
-
+    rid = body.run_id or body.evaluation_run_id
+    sess, bound = _bind_agent_session(body)
     ident = identity_key(request, auth)
 
     def gen():
@@ -1217,9 +1236,13 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
 
 
 @app.post("/api/agent/cancel")
-def agent_cancel(body: AgentCancel) -> dict[str, Any]:
-    ok = cancel_request(body.request_id)
-    return {"cancelled": ok, "request_id": body.request_id}
+def agent_cancel(body: AgentCancel, request: Request) -> dict[str, Any]:
+    from studio.api.access_control import identity_key
+
+    auth = request.headers.get("authorization")
+    ident = identity_key(request, auth)
+    ok = cancel_request(body.request_id, identity=ident)
+    return {"cancelled": ok, "request_id": body.request_id, "owner_bound": True}
 
 
 @app.get("/api/datasets/status")

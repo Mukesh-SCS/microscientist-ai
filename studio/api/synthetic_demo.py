@@ -209,94 +209,186 @@ def synthetic_preview_array(
     return arr, meta
 
 
-def _feature_centers(maps: Dict[str, Any], n: int = 3) -> List[Tuple[int, int]]:
-    """Deterministic high-relief centers from SE (or slope) for planner targets."""
-    se = np.asarray(maps["se"], dtype=float)
-    # Prefer local maxima of a lightly smoothed SE magnitude
-    from scipy import ndimage as ndi
+_POLICY_ALIASES = {
+    "B0_random_seed": "B0_random",
+    "B4_se_contrast": "B1_se_contrast",
+}
 
-    sm = ndi.gaussian_filter(se, sigma=2.0)
-    # Suppress borders
-    border = 20
-    sm[:border, :] = -np.inf
-    sm[-border:, :] = -np.inf
-    sm[:, :border] = -np.inf
-    sm[:, -border:] = -np.inf
-    flat = sm.ravel()
-    order = np.argsort(flat)[::-1]
-    centers: List[Tuple[int, int]] = []
-    h, w = se.shape
-    min_dist2 = (SIDE_PX * 1.2) ** 2
-    for idx in order:
-        y, x = divmod(int(idx), w)
-        if not np.isfinite(sm[y, x]):
-            continue
-        if any((y - cy) ** 2 + (x - cx) ** 2 < min_dist2 for cy, cx in centers):
-            continue
-        centers.append((y, x))
-        if len(centers) >= n:
-            break
-    if not centers:
-        centers = [(h // 2, w // 2)]
-    return centers
+
+def _normalize_policy(policy: str) -> str:
+    return _POLICY_ALIASES.get(policy, policy)
+
+
+def _quadrants_from_maps(maps: Dict[str, Any]) -> Optional[Dict[str, np.ndarray]]:
+    if maps.get("gmag") is None or maps.get("ne") is None:
+        return None
+    return {
+        "ne": np.asarray(maps["ne"], dtype=float),
+        "nw": np.asarray(maps["nw"], dtype=float),
+        "se": np.asarray(maps["seq"], dtype=float),
+        "sw": np.asarray(maps["sw"], dtype=float),
+    }
+
+
+def select_synthetic_windows(
+    field_id: str,
+    policy: str,
+    *,
+    k: int = 5,
+) -> Dict[str, Any]:
+    """Run the real scientific select_topk / policy maps on the approved synthetic specimen."""
+    from microscientist_core.policies import build_policy_maps
+    from microscientist_core.selection import select_topk
+
+    maps = generate_maps(field_id)
+    fid = maps["field_id"]
+    seed = int(maps["seed"])
+    pol = _normalize_policy(policy)
+    requested_k = max(1, int(k))
+    quads = _quadrants_from_maps(maps)
+    has_bsd = quads is not None
+    score_maps = build_policy_maps(np.asarray(maps["se"], dtype=float), quads)
+
+    bsd_only = {"B4_bsd_sum", "B5_bsd_diffmag", "M1_quadrant_evidence"}
+    if pol in bsd_only and not has_bsd:
+        return {
+            "field": fid,
+            "policy": pol,
+            "status": "unavailable",
+            "reason": (
+                "BSD unavailable — BSD-only policy blocked. "
+                "Use SEM-only methods (B1–B3) or M2_reliability_fusion (documented SEM-only fallback)."
+            ),
+            "windows": [],
+            "requested_K": requested_k,
+            "eligible_targets": 0,
+            "selected_targets": 0,
+            "completed_observations": 0,
+            "seed": seed,
+            "scenario": maps["scenario"],
+            "has_bsd": False,
+            "sem_only_fallback": "M2_reliability_fusion uses SE contrast/gradient/texture when BSD is absent",
+        }
+
+    if pol == "B0_random":
+        wins = select_topk(
+            np.asarray(maps["se"], dtype=float),
+            k=requested_k,
+            side=SIDE_PX,
+            allowed_rows=None,
+            seed=seed,
+            random_policy=True,
+        )
+        score_note = "random"
+    elif pol not in score_maps:
+        return {
+            "field": fid,
+            "policy": pol,
+            "status": "unavailable",
+            "reason": f"Policy {pol} has no score map for this specimen",
+            "windows": [],
+            "requested_K": requested_k,
+            "eligible_targets": 0,
+            "selected_targets": 0,
+            "completed_observations": 0,
+            "seed": seed,
+            "scenario": maps["scenario"],
+            "has_bsd": has_bsd,
+        }
+    else:
+        wins = select_topk(
+            score_maps[pol],
+            k=requested_k,
+            side=SIDE_PX,
+            allowed_rows=None,
+            seed=seed,
+            random_policy=False,
+        )
+        score_note = pol
+
+    # Eligible = finite window means under Chebyshev geometry (approx from selected capacity)
+    eligible = max(len(wins), requested_k) if wins else 0
+    rows = []
+    for w in wins:
+        rank = int(w["rank"])
+        evidence = {}
+        for key, arr in score_maps.items():
+            y, x = int(w["y"]), int(w["x"])
+            if arr is not None and 0 <= y < arr.shape[0] and 0 <= x < arr.shape[1]:
+                v = arr[y, x]
+                if np.isfinite(v):
+                    evidence[key] = float(v)
+        rows.append(
+            {
+                "field": fid,
+                "policy": pol,
+                "rank": str(rank),
+                "y": str(int(w["y"])),
+                "x": str(int(w["x"])),
+                "r0": str(int(w["r0"])),
+                "c0": str(int(w["c0"])),
+                "r1": str(int(w["r1"])),
+                "c1": str(int(w["c1"])),
+                "r0_local": str(int(w["r0"])),
+                "c0_local": str(int(w["c0"])),
+                "r1_local": str(int(w["r1"])),
+                "c1_local": str(int(w["c1"])),
+                "side_px": str(SIDE_PX),
+                "score": str(float(w["score"])),
+                "region_id": f"{fid}:{pol}:r{rank}",
+                "synthetic": "true",
+                "seed": str(seed),
+                "scenario": str(maps["scenario"]),
+                "permitted_evidence": score_note,
+                "evidence_values": evidence,
+                "requested_budget": str(requested_k),
+                "realized_in_policy": str(len(wins)),
+            }
+        )
+    return {
+        "field": fid,
+        "policy": pol,
+        "status": "ok" if rows else "unavailable",
+        "windows": rows,
+        "requested_K": requested_k,
+        "eligible_targets": eligible,
+        "selected_targets": len(rows),
+        "completed_observations": 0,
+        "seed": seed,
+        "scenario": maps["scenario"],
+        "has_bsd": has_bsd,
+        "score_maps_available": sorted(score_maps.keys()),
+    }
 
 
 def synthetic_targets(field_id: str = "synthetic_demo", policy: Optional[str] = None) -> List[dict]:
-    maps = generate_maps(field_id)
-    fid = maps["field_id"]
-    centers = _feature_centers(maps)
-    half = SIDE_PX // 2
-    policies = (
-        [policy]
-        if policy
-        else (
-            "B1_se_contrast",
-            "B4_se_contrast",
-            "M2_reliability_fusion",
-            "B5_bsd_diffmag",
-            "M1_quadrant_evidence",
-            "B0_random_seed",
-            "B2_se_gradient",
-        )
+    """Scientific policy selection on synthetic_world_v2 arrays (not rank-fabricated scores)."""
+    default_policies = (
+        "B0_random",
+        "B1_se_contrast",
+        "B2_se_gradient",
+        "B3_se_texture",
+        "B5_bsd_diffmag",
+        "M1_quadrant_evidence",
+        "M2_reliability_fusion",
     )
-    # Skip BSD policies when BSD unavailable
-    if not maps.get("has_bsd"):
-        policies = [p for p in policies if p and "bsd" not in p.lower() and p not in ("M1_quadrant_evidence", "M2_reliability_fusion")]
+    policies = [_normalize_policy(policy)] if policy else list(default_policies)
     rows: List[dict] = []
     for pol in policies:
-        if not pol:
-            continue
-        for i, (y, x) in enumerate(centers, start=1):
-            r0, c0 = y - half, x - half
-            rows.append(
-                {
-                    "field": fid,
-                    "policy": pol,
-                    "rank": str(i),
-                    "y": str(y),
-                    "x": str(x),
-                    "r0": str(r0),
-                    "c0": str(c0),
-                    "r1": str(r0 + SIDE_PX),
-                    "c1": str(c0 + SIDE_PX),
-                    "r0_local": str(r0),
-                    "c0_local": str(c0),
-                    "r1_local": str(r0 + SIDE_PX),
-                    "c1_local": str(c0 + SIDE_PX),
-                    "side_px": str(SIDE_PX),
-                    "score": str(1.0 / i),
-                    "region_id": f"{fid}:{pol}:r{i}",
-                    "synthetic": "true",
-                    "seed": str(maps["seed"]),
-                    "scenario": str(maps["scenario"]),
-                }
-            )
+        result = select_synthetic_windows(field_id, pol, k=5)
+        rows.extend(result["windows"])
     return rows
 
 
-def synthetic_recommendations(field_id: str = "synthetic_demo") -> List[dict]:
+def synthetic_recommendations(field_id: str = "synthetic_demo", policy: Optional[str] = None) -> List[dict]:
     out: List[dict] = []
-    for t in synthetic_targets(field_id):
+    targets = synthetic_targets(field_id, policy=policy)
+    for t in targets:
+        ev = t.get("evidence_values") or {}
+        # Prefer true map evidence; never invent from rank
+        evidence_values = {k: float(v) for k, v in ev.items()} if isinstance(ev, dict) else {}
+        if not evidence_values and t.get("score") is not None:
+            evidence_values = {"policy_score": float(t["score"])}
         out.append(
             {
                 "region_id": t["region_id"],
@@ -304,12 +396,17 @@ def synthetic_recommendations(field_id: str = "synthetic_demo") -> List[dict]:
                 "policy": t["policy"],
                 "rank": int(t["rank"]),
                 "recommended_measurement": "AFM",
-                "reliability_state": "SYNTHETIC",
-                "reason": "Synthetic high-relief feature center",
-                "potential_scientific_explanation": "Demo only — not sponsor-dataset evidence",
-                "evidence_values": {"se_contrast": float(t["score"]), "gmag": float(t["score"])},
-                "provenance": f"synthetic_world_v2:seed={t['seed']}:scenario={t['scenario']}",
-                "limitations": "Synthetic specimen; metrics separate from FusionScope results",
+                "reliability_state": "SYNTHETIC_KNOWN",
+                "reason": f"Selected by scientific policy {t['policy']} on synthetic_world_v2",
+                "potential_scientific_explanation": (
+                    "Demonstration specimen with known synthetic geometry — not FusionScope evidence"
+                ),
+                "evidence_values": evidence_values,
+                "provenance": f"synthetic_world_v2:seed={t['seed']}:scenario={t['scenario']}:policy={t['policy']}",
+                "limitations": (
+                    "Synthetic specimen; interactive targets are not frozen factorial results; "
+                    "metrics separate from FusionScope RESULTS.md"
+                ),
                 "stage_coordinates_um": {
                     "stage_x_um": float(t["x"]) * PITCH_UM,
                     "stage_y_um": float(t["y"]) * PITCH_UM,

@@ -88,8 +88,8 @@ Rules:
 13. If evidence is insufficient, abstain explicitly.
 """
 
-# request_id -> cancel flag
-_CANCEL: Dict[str, threading.Event] = {}
+# request_id -> (cancel Event, owner identity)
+_CANCEL: Dict[str, Tuple[threading.Event, str]] = {}
 _CANCEL_LOCK = threading.Lock()
 
 
@@ -212,17 +212,21 @@ def agent_status() -> Dict[str, Any]:
     }
 
 
-def register_request(request_id: Optional[str] = None) -> str:
+def register_request(request_id: Optional[str] = None, *, identity: str = "") -> str:
     rid = request_id or str(uuid.uuid4())
     with _CANCEL_LOCK:
-        _CANCEL[rid] = threading.Event()
+        _CANCEL[rid] = (threading.Event(), identity or "")
     return rid
 
 
-def cancel_request(request_id: str) -> bool:
+def cancel_request(request_id: str, *, identity: Optional[str] = None) -> bool:
+    """Cancel only when the caller identity owns the request (or ownership unset)."""
     with _CANCEL_LOCK:
-        ev = _CANCEL.get(request_id)
-        if not ev:
+        entry = _CANCEL.get(request_id)
+        if not entry:
+            return False
+        ev, owner = entry
+        if owner and identity is not None and owner != identity:
             return False
         ev.set()
         return True
@@ -232,8 +236,8 @@ def is_cancelled(request_id: Optional[str]) -> bool:
     if not request_id:
         return False
     with _CANCEL_LOCK:
-        ev = _CANCEL.get(request_id)
-        return bool(ev and ev.is_set())
+        entry = _CANCEL.get(request_id)
+        return bool(entry and entry[0].is_set())
 
 
 def clear_request(request_id: Optional[str]) -> None:
@@ -568,6 +572,8 @@ class ToolContext:
 
 
 def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
+    from studio.api.synthetic_demo import synthetic_field_catalog
+
     fields = [
         {
             "id": "brass_eval",
@@ -575,6 +581,7 @@ def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
             "has_bsd": True,
             "registration": "LIMITED",
             "eds_quantitative": False,
+            "validated_instrument_registration": False,
         },
         {
             "id": "polymer_fine",
@@ -582,6 +589,7 @@ def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
             "has_bsd": True,
             "registration": "LIMITED",
             "eds_quantitative": False,
+            "validated_instrument_registration": False,
         },
         {
             "id": "wire_60um",
@@ -589,16 +597,23 @@ def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
             "has_bsd": False,
             "registration": "LIMITED",
             "eds_quantitative": False,
-        },
-        {
-            "id": "synthetic_demo",
-            "material": "synthetic",
-            "has_bsd": True,
-            "registration": "SYNTHETIC_KNOWN",
-            "eds_quantitative": False,
-            "public": True,
+            "validated_instrument_registration": False,
         },
     ]
+    for s in synthetic_field_catalog():
+        fields.append(
+            {
+                "id": s["id"],
+                "material": "synthetic",
+                "has_bsd": s["has_bsd"],
+                "registration": "SYNTHETIC_KNOWN",
+                "eds_quantitative": False,
+                "public": True,
+                "seed": s.get("seed"),
+                "validated_instrument_registration": False,
+                "note": "Known generator geometry — not validated real registration",
+            }
+        )
     experiments = [
         {"run_id": e["run_id"], "scientific_status": e["scientific_status"], "default": e["default"]}
         for e in list_experiments()
@@ -652,18 +667,35 @@ def _tool_inspect_channel(ctx: ToolContext, field: str, channel: str) -> Dict[st
 
 
 def _tool_find_candidates(ctx: ToolContext, field: str, policy: Optional[str], limit: int) -> Dict[str, Any]:
-    policy = policy or ctx.policy or "M2_reliability_fusion"
-    if field == "synthetic_demo":
-        from studio.api.synthetic_demo import synthetic_targets
+    from studio.api.synthetic_demo import is_synthetic_field, select_synthetic_windows
 
-        rows = [r for r in synthetic_targets() if r.get("policy") == policy][:limit]
+    # Bind to the authorized active specimen/policy from the tool context
+    if ctx.field:
+        field = ctx.field
+    else:
+        field = field or "synthetic_demo"
+    if ctx.policy:
+        policy = ctx.policy
+    else:
+        policy = policy or "M2_reliability_fusion"
+    if is_synthetic_field(field):
+        selected = select_synthetic_windows(field, policy, k=min(5, max(1, int(limit))))
+        rows = selected["windows"][:limit]
         return {
             "tool": "find_candidate_regions",
             "field": field,
-            "policy": policy,
-            "status": "ok" if rows else "unavailable",
+            "policy": selected.get("policy", policy),
+            "status": selected.get("status", "unavailable"),
             "candidates": rows,
             "synthetic": True,
+            "seed": selected.get("seed"),
+            "scenario": selected.get("scenario"),
+            "requested_K": selected.get("requested_K"),
+            "selected_targets": selected.get("selected_targets"),
+            "available_targets": selected.get("eligible_targets"),
+            "completed_observations": selected.get("completed_observations", 0),
+            "reason": selected.get("reason"),
+            "workspace_field": ctx.field,
         }
     targets_path = ctx.run.prospective_dir / "targets.csv"
     if not targets_path.is_file():
@@ -716,14 +748,37 @@ def _tool_elemental(field: str) -> Dict[str, Any]:
 
 
 def _tool_check_registration(ctx: ToolContext, field: str) -> Dict[str, Any]:
+    from studio.api.synthetic_demo import is_synthetic_field
+
+    field = field or ctx.field or ""
+    if is_synthetic_field(field):
+        return {
+            "tool": "check_registration",
+            "field": field,
+            "registration": "SYNTHETIC_KNOWN",
+            "validated_primary": "NA",
+            "validated_instrument_registration": False,
+            "sync_navigation": False,
+            "note": (
+                "Synthetic specimen uses known generator geometry for demonstration. "
+                "This is not validated instrument registration and must not be confused with LIMITED real-field overlays."
+            ),
+        }
     if ctx.planning_mode:
-        return {"tool": "check_registration", "field": field, "registration": "LIMITED" if field != "synthetic_demo" else "SYNTHETIC_KNOWN", "validated_primary": "NA", "note": "Retrospective sensitivity scores withheld during prospective planning"}
+        return {
+            "tool": "check_registration",
+            "field": field,
+            "registration": "LIMITED",
+            "validated_primary": "NA",
+            "note": "Retrospective sensitivity scores withheld during prospective planning",
+        }
     sens = det.tool_get_registration_sensitivity(ctx.tables, field)
     return {
         "tool": "check_registration",
         "field": field,
-        "registration": "LIMITED" if field != "synthetic_demo" else "SYNTHETIC_KNOWN",
+        "registration": "LIMITED",
         "validated_primary": "NA",
+        "validated_instrument_registration": False,
         "sync_navigation": False,
         "sensitivity_rows_sample": (sens.get("rows") or [])[:8],
         "note": sens.get("note"),
@@ -986,13 +1041,16 @@ def _workspace_context_message(ctx: ToolContext) -> str:
 def _client():
     from anthropic import Anthropic
 
-    return Anthropic()
+    # Disable SDK automatic retries — each billable attempt must be reserved separately
+    return Anthropic(max_retries=0)
 
 
 @dataclass
 class UsageAccumulator:
     input_tokens: int = 0
     output_tokens: int = 0
+    cache_creation_input_tokens: int = 0
+    cache_read_input_tokens: int = 0
     model: str = ""
 
     def add(self, usage: Any, model: str) -> None:
@@ -1001,19 +1059,29 @@ class UsageAccumulator:
             return
         self.input_tokens += int(getattr(usage, "input_tokens", 0) or 0)
         self.output_tokens += int(getattr(usage, "output_tokens", 0) or 0)
+        self.cache_creation_input_tokens += int(getattr(usage, "cache_creation_input_tokens", 0) or 0)
+        self.cache_read_input_tokens += int(getattr(usage, "cache_read_input_tokens", 0) or 0)
+
+    def billable_input_tokens(self) -> int:
+        # Conservative: count cache write/read categories toward estimated cost
+        return self.input_tokens + self.cache_creation_input_tokens + self.cache_read_input_tokens
 
     def as_dict(self) -> Dict[str, Any]:
-        cost = estimate_cost_usd(self.model or primary_model(), self.input_tokens, self.output_tokens)
+        cost = estimate_cost_usd(self.model or primary_model(), self.billable_input_tokens(), self.output_tokens)
         return {
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
-            "total_tokens": self.input_tokens + self.output_tokens,
+            "cache_creation_input_tokens": self.cache_creation_input_tokens,
+            "cache_read_input_tokens": self.cache_read_input_tokens,
+            "billable_input_tokens": self.billable_input_tokens(),
+            "total_tokens": self.billable_input_tokens() + self.output_tokens,
             "estimated_cost_usd": round(cost, 6),
             "model": self.model or primary_model(),
+            "note": "Estimated from public rates including cache token categories — not an exact invoice",
         }
 
     def cost(self) -> float:
-        return estimate_cost_usd(self.model or primary_model(), self.input_tokens, self.output_tokens)
+        return estimate_cost_usd(self.model or primary_model(), self.billable_input_tokens(), self.output_tokens)
 
 
 def _check_spend(session: det.AgentSession, usage: UsageAccumulator) -> Optional[str]:
@@ -1033,13 +1101,28 @@ def _reserve_round(
     session_key: str,
     request_id: str,
     model_id: str,
+    estimated_input_tokens: Optional[int] = None,
 ):
     """Reserve conservative max cost before each billable provider call. Fail-closed."""
     from studio.api import spend_ledger
 
-    if not spend_ledger.ledger_available():
-        raise RuntimeError("spend_ledger_unavailable")
-    amount = spend_ledger.conservative_request_reserve_usd(model_id, max_output_tokens())
+    if not spend_ledger.postgres_ready_for_claude() and not (
+        spend_ledger.allow_sqlite() and spend_ledger.ledger_available()
+    ):
+        # Public Claude requires Postgres; sqlite only when explicitly allowed (local/tests)
+        if spend_ledger.require_postgres_for_public_claude():
+            raise RuntimeError("postgres_required_for_public_claude")
+        if not spend_ledger.ledger_available():
+            raise RuntimeError("spend_ledger_unavailable")
+    amount = spend_ledger.conservative_request_reserve_usd(
+        model_id,
+        max_output_tokens(),
+        estimated_input_tokens=estimated_input_tokens,
+    )
+    req_cap = spend_ledger.request_cap_usd()
+    if req_cap > 0 and amount > req_cap:
+        # Do not silently clip — refuse the round if a defensible reserve exceeds the request cap
+        raise RuntimeError("request_reserve_exceeds_cap")
     return spend_ledger.reserve(
         identity=identity or "anonymous",
         session_key=session_key or "default",
@@ -1182,7 +1265,7 @@ def claude_answer(
     if not spend_ledger.ledger_available():
         raise RuntimeError("spend_ledger_unavailable")
 
-    rid = register_request(request_id)
+    rid = register_request(request_id, identity=identity)
     session, ctx, messages = _prepare_ctx(
         question=question,
         field=field,
@@ -1240,7 +1323,8 @@ def claude_answer(
                     messages=messages,
                 )
             except Exception:
-                spend_ledger.release(last_reservation, reason="provider_error")
+                # Provider call may have been billed — charge reserved amount conservatively
+                spend_ledger.charge_unknown_usage(last_reservation, reason="provider_error_unknown_usage", model=model_id)
                 last_reservation = None
                 raise
 
@@ -1250,13 +1334,12 @@ def claude_answer(
             spend_ledger.reconcile(
                 last_reservation,
                 actual_usd=round_usage.cost(),
-                input_tokens=round_usage.input_tokens,
+                input_tokens=round_usage.billable_input_tokens(),
                 output_tokens=round_usage.output_tokens,
                 model=model_id,
                 status="settled",
             )
             last_reservation = None
-            # Mirror into studio session spend tracker
             try:
                 from studio.api.studio_sessions import record_spend_global
 
@@ -1336,7 +1419,10 @@ def claude_answer(
     finally:
         if last_reservation is not None:
             try:
-                spend_ledger.release(last_reservation, reason="cancelled_or_error")
+                # Interrupted after reserve — unknown whether provider billed
+                spend_ledger.charge_unknown_usage(
+                    last_reservation, reason="interrupted_unknown_usage", model=model_id
+                )
             except Exception:
                 pass
         clear_request(rid)
@@ -1363,7 +1449,7 @@ def claude_stream(
 
     load_project_dotenv()
     t0 = time.time()
-    rid = register_request(request_id)
+    rid = register_request(request_id, identity=identity)
     yield {"event": "status", "data": {"phase": "start", "request_id": rid, "claude_configured": claude_configured()}}
 
     if not claude_configured():
@@ -1475,13 +1561,18 @@ def claude_stream(
                                     },
                                 }
                     if cancelled:
-                        spend_ledger.release(last_reservation, reason="cancelled")
+                        # Stream may already have incurred provider usage
+                        spend_ledger.charge_unknown_usage(
+                            last_reservation, reason="cancelled_unknown_usage", model=model_id
+                        )
                         last_reservation = None
                         break
                     resp = stream.get_final_message()
             except Exception:
                 if last_reservation is not None:
-                    spend_ledger.release(last_reservation, reason="provider_error")
+                    spend_ledger.charge_unknown_usage(
+                        last_reservation, reason="provider_error_unknown_usage", model=model_id
+                    )
                     last_reservation = None
                 raise
 
@@ -1491,7 +1582,7 @@ def claude_stream(
             spend_ledger.reconcile(
                 last_reservation,
                 actual_usd=round_usage.cost(),
-                input_tokens=round_usage.input_tokens,
+                input_tokens=round_usage.billable_input_tokens(),
                 output_tokens=round_usage.output_tokens,
                 model=model_id,
                 status="settled",
@@ -1573,18 +1664,21 @@ def claude_stream(
         yield {"event": "usage", "data": reply["token_usage"]}
         yield {"event": "final", "data": reply}
     except Exception as exc:  # noqa: BLE001
-        yield {"event": "fallback", "data": {"reason": "claude_error", "message": str(exc)[:500]}}
+        safe_msg = type(exc).__name__
+        yield {"event": "fallback", "data": {"reason": "claude_error", "message": safe_msg}}
         if session.history and session.history[-1].role == "user":
             session.history.pop()
         reply = _offline_context_answer(
             question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
         )
-        reply["claude_fallback_reason"] = str(exc)[:500]
+        reply["claude_fallback_reason"] = safe_msg
         yield {"event": "final", "data": reply}
     finally:
         if last_reservation is not None:
             try:
-                spend_ledger.release(last_reservation, reason="cancelled_or_error")
+                spend_ledger.charge_unknown_usage(
+                    last_reservation, reason="interrupted_unknown_usage", model=model_id
+                )
             except Exception:
                 pass
         clear_request(rid)

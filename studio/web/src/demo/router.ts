@@ -341,6 +341,16 @@ export async function handleDemoRequest(path: string, init?: RequestInit): Promi
         const result = await reconstructPatch(x, avail);
         const recorded = patch.recorded_embedding || null;
         const agree = recorded ? maxAbsDiff(result.embedding, recorded) : null;
+        let vsRecon: number | null = null;
+        let reconTensorPass: boolean | null = null;
+        if (patch.recon) {
+          const ref = await fetchF16Array(
+            assetUrl(`demo/specimens/${sid}/${patch.recon}`),
+            5 * 64 * 64,
+          );
+          vsRecon = maxAbsDiff(result.recon, ref);
+          reconTensorPass = vsRecon < 1e-3;
+        }
         return json({
           status: "ok",
           mode: "reconstruct",
@@ -350,11 +360,15 @@ export async function handleDemoRequest(path: string, init?: RequestInit): Promi
           note: "Browser ONNX reconstruction — experimental research model; not a claim of superiority over classical descriptors",
           embedding: Array.from(result.embedding),
           recon_se: Array.from(result.recon.slice(0, 64 * 64)),
+          recon_se_len: Math.min(result.recon.length, 64 * 64),
+          recon_tensor_len: result.recon.length,
           recon_se_preview_stats: {
             min: Math.min(...Array.from(result.recon.slice(0, 64 * 64))),
             max: Math.max(...Array.from(result.recon.slice(0, 64 * 64))),
           },
           vs_recorded_embedding_max_abs: agree,
+          vs_recorded_recon_max_abs: vsRecon,
+          recon_tensor_pass: reconTensorPass,
           scientific_status: "EXPERIMENTAL_RESEARCH_MODEL",
         });
       }

@@ -1,8 +1,8 @@
 {
   "generated_by": "scripts/generate_public_manifest.py",
-  "n_files": 163,
-  "total_bytes": 42519455,
-  "total_mb": 42.519,
+  "n_files": 169,
+  "total_bytes": 42771603,
+  "total_mb": 42.772,
   "notes": [
     "Public browser assets are downloadable; UI-hidden reference channels are not a security boundary.",
     "No FusionScope sponsor data, credentials, or private checkpoints.",
@@ -27,8 +27,8 @@
     },
     {
       "path": "demo/catalog.json",
-      "bytes": 36943,
-      "sha256": "9212b653b6cca4c76e0c3655135d2220e336acd919ae7419c3e86dc974f99e3b",
+      "bytes": 40285,
+      "sha256": "bcb2e6f91d332f6a4461df8d69b9c06853f4720098a4d234a2a99e013a547663",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -106,17 +106,17 @@
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
     },
     {
-      "path": "demo/residual_K5.png",
-      "bytes": 73836,
-      "sha256": "4f7e0dcd574268610a91ad9c40e6bc8226bae20a003f22cd065fd52347fee13f",
+      "path": "demo/residual_coverage_vs_budget.png",
+      "bytes": 96515,
+      "sha256": "b43828828e609ff81ea6fe1a16950a521cfa6c82bc1b6c05b151d4cf60c8891d",
       "kind": "figure_or_preview",
       "source": "recorded experimental artifacts / synthetic previews",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
     },
     {
-      "path": "demo/residual_coverage_vs_budget.png",
-      "bytes": 96515,
-      "sha256": "b43828828e609ff81ea6fe1a16950a521cfa6c82bc1b6c05b151d4cf60c8891d",
+      "path": "demo/residual_K5.png",
+      "bytes": 73836,
+      "sha256": "4f7e0dcd574268610a91ad9c40e6bc8226bae20a003f22cd065fd52347fee13f",
       "kind": "figure_or_preview",
       "source": "recorded experimental artifacts / synthetic previews",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -221,6 +221,14 @@
       "path": "demo/specimens/synth_composition/arrays/onnx_patch_avail.f32.bin",
       "bytes": 20,
       "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_composition/arrays/onnx_patch_recon.f16.bin",
+      "bytes": 40960,
+      "sha256": "db2e44d17eae713aa534b7e57c2cc4eaa04050910884141f19233189a93ff80b",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -355,8 +363,8 @@
     },
     {
       "path": "demo/specimens/synth_composition/specimen.json",
-      "bytes": 5706,
-      "sha256": "3b485f141a212d2521a0d638e82bb0dafc25a7f8f299648827d5f3fc7ae23d6c",
+      "bytes": 6227,
+      "sha256": "9297e1c3697c1b36f59a4e5c8cb650b89ca0bfa9ee05a256521e7147066e4bcf",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -381,6 +389,14 @@
       "path": "demo/specimens/synth_missing_bsd/arrays/onnx_patch_avail.f32.bin",
       "bytes": 20,
       "sha256": "3cacca20c14cefa6cc256425458d97bb5ab035dc2be35e997061ca92d9d2fed1",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_missing_bsd/arrays/onnx_patch_recon.f16.bin",
+      "bytes": 40960,
+      "sha256": "bedfcb34f24fa495cc05ed54d35ce69ed162941f9a410b1577d5bff065d531b8",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -459,8 +475,8 @@
     },
     {
       "path": "demo/specimens/synth_missing_bsd/specimen.json",
-      "bytes": 3742,
-      "sha256": "7a77f7871ac67dfd4e5d08e51d5db5fc80386447193a38f5e0b4267dddee7828",
+      "bytes": 4188,
+      "sha256": "f4cbf98a6b8085006e9a5dfcfb73b6776b7b1c3bd92559df0a93b6aa76645267",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -525,6 +541,14 @@
       "path": "demo/specimens/synth_mixed/arrays/onnx_patch_avail.f32.bin",
       "bytes": 20,
       "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_mixed/arrays/onnx_patch_recon.f16.bin",
+      "bytes": 40960,
+      "sha256": "5274f45de69d2bf3f0c27c17d295310e01c7764f493127e49c419048856e89e7",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -659,8 +683,8 @@
     },
     {
       "path": "demo/specimens/synth_mixed/specimen.json",
-      "bytes": 5655,
-      "sha256": "dff4c2f26f51770fed454f6cb7d390fd524abd7a3001abf60e8a3d1c5faf6092",
+      "bytes": 6175,
+      "sha256": "a0725f4bda7c257a4b819123600ad8a48ffb540c3d365b2415c4ae95f9a07b84",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -725,6 +749,14 @@
       "path": "demo/specimens/synth_noise/arrays/onnx_patch_avail.f32.bin",
       "bytes": 20,
       "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_noise/arrays/onnx_patch_recon.f16.bin",
+      "bytes": 40960,
+      "sha256": "9d2dd4c145ebb7bec4ec642d2189dac049fc2ab9d96dbda63b337d9c02a7caad",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -859,8 +891,8 @@
     },
     {
       "path": "demo/specimens/synth_noise/specimen.json",
-      "bytes": 5616,
-      "sha256": "90d6a9f55211d85760c3a6ce63d178169b9c562fd1445f8fa1babb1cc7dbd6e5",
+      "bytes": 6135,
+      "sha256": "30d21b79165ccc2ae0f5922875832152f4c0398e486d6eb76163326c80117498",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -925,6 +957,14 @@
       "path": "demo/specimens/synth_partial_afm/arrays/onnx_patch_avail.f32.bin",
       "bytes": 20,
       "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_partial_afm/arrays/onnx_patch_recon.f16.bin",
+      "bytes": 40960,
+      "sha256": "4963cb1650d1f456b9caf3c4666ce193eb04db0079ade11690833330fcbbbd40",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -1059,8 +1099,8 @@
     },
     {
       "path": "demo/specimens/synth_partial_afm/specimen.json",
-      "bytes": 5701,
-      "sha256": "a59c907fa934494e1c6be0d3a83c785f94b9b10f023d24df61e816088532641c",
+      "bytes": 6221,
+      "sha256": "ac16907009c715d5b592527c36e40a96325bc8281323dbf8d9d906c79ecfac1c",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -1125,6 +1165,14 @@
       "path": "demo/specimens/synth_relief/arrays/onnx_patch_avail.f32.bin",
       "bytes": 20,
       "sha256": "f603f94b1d517d5138cdeae0c125779455d596b548a58e5cb4d941f97a1a242a",
+      "kind": "synthetic_dataset",
+      "source": "synthetic_world_v2 demo seeds 9001\u20139006",
+      "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
+    },
+    {
+      "path": "demo/specimens/synth_relief/arrays/onnx_patch_recon.f16.bin",
+      "bytes": 40960,
+      "sha256": "effdc30cd7479ee09c736b56c41869eff000dd465539795fa47f362eed1f76fe",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"
@@ -1259,8 +1307,8 @@
     },
     {
       "path": "demo/specimens/synth_relief/specimen.json",
-      "bytes": 5666,
-      "sha256": "2be17a2dba16a669e84b92f2e28b8bfd9f3e401e7e5ce1c37548179144f95a53",
+      "bytes": 6186,
+      "sha256": "7842041e3cb2cef32f3cee23b4dc359274d5c88344249ba03080e03004c88b5c",
       "kind": "synthetic_dataset",
       "source": "synthetic_world_v2 demo seeds 9001\u20139006",
       "redistribution": "APPROVED_SYNTHETIC_PUBLIC_DEMO"

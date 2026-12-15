@@ -2,6 +2,8 @@
 
 export const EXPERIMENT_DISPLAY: Record<string, string> = {
   synthetic_factorial_n100: "Synthetic Factorial Benchmark",
+  synthetic_demo: "Synthetic World Demonstration",
+  synthetic_world_v2: "Synthetic World Demonstration",
   v1_historical: "Original Baseline Study",
   v2_correction: "Spatially Corrected Study",
   v3_completion: "Comprehensive Measurement Study",

@@ -28,8 +28,10 @@ export type SpecimenMeta = {
     patch_px: number;
     x: string;
     avail: string;
+    recon?: string | null;
     channel_order: string[];
     recorded_embedding?: number[] | null;
+    recorded_recon_shape?: number[] | null;
     recon_preview?: string | null;
   };
   note: string;

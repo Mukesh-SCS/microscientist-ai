@@ -259,10 +259,9 @@ def spending_status() -> Dict[str, Any]:
         "active_sessions": len(_SESSIONS),
         "max_sessions": _max_sessions(),
         "ttl_s": _ttl_s(),
-        "ledger_path": str(_SPEND_PATH),
         "ledger_persistent_note": (
             "Prefer Neon DATABASE_URL for durable spend across Render restarts. "
-            "SQLite is local/dev only when DATABASE_URL is unset."
+            "SQLite is local/dev only when AI_SPEND_ALLOW_SQLITE=1 and DATABASE_URL is unset."
         ),
         **ledger,
     }

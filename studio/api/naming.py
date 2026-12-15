@@ -8,6 +8,9 @@ EXPERIMENT_DISPLAY: Dict[str, str] = {
     "v2_correction": "Spatially Corrected Study",
     "v3_completion": "Comprehensive Measurement Study",
     "v1_legacy_eval_dir": "Archived Baseline Run",
+    "synthetic_demo": "Synthetic World Demonstration",
+    "synthetic_world_v2": "Synthetic World Demonstration",
+    "synthetic_factorial_n100": "Synthetic Factorial Benchmark",
 }
 
 EXPERIMENT_HISTORY_IDS = frozenset({"v1_historical", "v2_correction", "v1_legacy_eval_dir"})

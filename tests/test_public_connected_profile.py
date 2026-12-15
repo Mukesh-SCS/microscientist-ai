@@ -114,6 +114,7 @@ def test_planner_reports_k_separately():
 def test_spend_ledger_reserve_reconcile_release(tmp_path, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("AI_SPEND_DATABASE_URL", raising=False)
+    monkeypatch.setenv("AI_SPEND_ALLOW_SQLITE", "1")
     monkeypatch.setenv("AI_SPEND_LEDGER_PATH", str(tmp_path / "spend.sqlite"))
     monkeypatch.setenv("AI_GLOBAL_SPEND_CAP_USD", "1.0")
     monkeypatch.setenv("AI_REQUEST_SPEND_LIMIT_USD", "0.10")

@@ -252,7 +252,9 @@ def export_specimen(spec: Dict[str, Any], stats: Dict[str, tuple], extractor: Op
             at = torch.from_numpy(avail[None])
             mask = torch.ones(1, 1, 64, 64)
             out = model.forward(xt, at, mask)
-            recon = out["recon"][0, 0].numpy()  # SE channel
+            recon_full = out["recon"][0].numpy()  # [C,H,W]
+            recon = recon_full[0]  # SE channel preview
+        write_f16(arr_dir / "onnx_patch_recon.f16.bin", recon_full.astype(np.float32))
         to_png(recon, prev / "mae_recon_se.png")
         to_png(np.abs(x_norm[0] - recon), prev / "mae_residual_se.png")
         recon_preview = "previews/mae_recon_se.png"
@@ -284,8 +286,10 @@ def export_specimen(spec: Dict[str, Any], stats: Dict[str, tuple], extractor: Op
             "cy": cy, "cx": cx, "r0": r0, "c0": c0, "patch_px": 64,
             "x": "arrays/onnx_patch_x.f16.bin",
             "avail": "arrays/onnx_patch_avail.f32.bin",
+            "recon": "arrays/onnx_patch_recon.f16.bin" if (arr_dir / "onnx_patch_recon.f16.bin").is_file() else None,
             "channel_order": list(CHANNEL_NAMES),
             "recorded_embedding": embedding,
+            "recorded_recon_shape": [5, 64, 64] if (arr_dir / "onnx_patch_recon.f16.bin").is_file() else None,
             "recon_preview": recon_preview,
         },
         "window_side_px": SIDE,
