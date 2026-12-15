@@ -1,0 +1,11 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - MICROSCIENTIST_SERVE_STATIC=1
+    # Optional: mount local packages for live previews (never committed)
+    # volumes:
+    #   - ./data:/app/data:ro

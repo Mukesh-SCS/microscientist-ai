@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "MicroScientist AI: Reliability-Aware Measurement Planning for Correlative Microscopy"
+message: If you use this software, please cite it as below.
+type: software
+authors:
+  - family-names: Tripathi
+    given-names: Mukesh Mani
+  - family-names: Dwibedi
+    given-names: Priyanka
+keywords:
+  - correlative microscopy
+  - measurement planning
+  - backscattered electrons
+  - atomic force microscopy
+  - acquisition replay
+license: MIT
+repository-code: https://github.com/PLACEHOLDER/microscientist-ai
+abstract: >
+  Offline acquisition-replay system for AI-guided correlative microscopy
+  (Microscopy Hackathon 3, Challenge 1.22). Prospective policies select
+  measurement windows from survey SE/BSD only; AFM scoring uses locked targets
+  under limited nominal registration. Negative and refused results are retained.

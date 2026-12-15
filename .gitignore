@@ -1,0 +1,50 @@
+# Raw / large data (never commit)
+data/
+audit_sources/
+*.fsexp
+*.tif
+*.tiff
+*.npy
+*.npz
+
+# Local env / secrets
+.venv/
+.venv.broken/
+.env*
+!.env.example
+!studio/web/.env.example
+!studio/web/.env.pages
+*.pem
+*.key
+
+# Release / packaging archives (keep out of GitHub)
+*.zip
+*.bundle
+
+# PyTorch / training checkpoints (browser ONNX under studio/web/public is fine)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Caches / IDE / OS
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.cursor/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Extracted zip scratch inside registration
+experiments/registration/_inner_zips/
+
+# Legacy path (if present)
+runs/
+
+# Studio
+studio/web/node_modules/
+studio/web/dist/
+*.log
