@@ -117,6 +117,14 @@ npm run preview -- --base /microscientist-ai/
 Workflow: `.github/workflows/deploy-pages.yml` (builds with `VITE_BASE_PATH=/microscientist-ai/`, `VITE_DEMO_MODE=true`).  
 Enable **Settings → Pages → GitHub Actions** on the repository after an approved push. Do not publish secrets, `.pt` weights, or sponsor data.
 
+**Deploy after owner approval**
+
+1. Push the approved branch to GitHub (owner only).
+2. Repository **Settings → Pages → Source: GitHub Actions**.
+3. Confirm workflow `deploy-pages.yml` succeeds; site is at `https://<owner>.github.io/microscientist-ai/`.
+4. Public site must remain demo-mode only (synthetic assets + browser WASM ONNX; no FastAPI, no Claude keys).
+5. Verify SHA-256 via `python scripts/verify_public_demo.py` against the published tree if needed.
+
 Connected scientific mode (local or secured HTTPS API): set `VITE_DEMO_MODE=false` and `VITE_API_BASE=https://…` in `studio/web/.env` (see `.env.example`). Claude keys remain server-side only; public Claude exposure requires auth, rate limits, and restricted CORS.
 
 ### Docker
@@ -124,9 +132,23 @@ Connected scientific mode (local or secured HTTPS API): set `VITE_DEMO_MODE=fals
 ```bash
 docker compose build && docker compose up
 # http://127.0.0.1:8000  (API + built UI when MICROSCIENTIST_SERVE_STATIC=1)
+# Honors PORT (default 8000); binds 0.0.0.0 inside the container
 ```
 
-Raw sponsor datasets are **not** baked into the image.
+Runtime image uses `requirements-prod.txt` (no PyTorch/CUDA). Training/export extras: `requirements-dev.txt`.  
+Raw sponsor datasets are **not** baked into the image. Missing `data/` does not block startup — use **synthetic_demo**.
+
+### Render (connected Studio)
+
+Blueprint: [`render.yaml`](render.yaml) — single Docker web service, health check `/api/health`.
+
+1. Connect the GitHub repo in Render → **Blueprint** → apply `render.yaml` (or create a Docker web service manually).
+2. Confirm env defaults: `MICROSCIENTIST_SERVE_STATIC=1`, `MICROSCIENTIST_AI_OFFLINE=1`, `MICROSCIENTIST_PUBLIC_CLAUDE=0`.
+3. Do **not** set `ANTHROPIC_API_KEY` until judge access is intentionally enabled.
+4. Optional judge Claude later (still not public): set secrets `JUDGE_ACCESS_TOKEN` (≥16 chars), `ANTHROPIC_API_KEY`, then `MICROSCIENTIST_AI_OFFLINE=0` and `MICROSCIENTIST_PUBLIC_CLAUDE=1`. Call `/api/agent/ask` or `/stream` with `Authorization: Bearer <JUDGE_ACCESS_TOKEN>`. Unauthenticated asks fall back offline.
+5. Free **512 MB** plan: single worker; see `results/render_memory_probe.json` before enabling heavy concurrent adaptive sessions.
+
+GitHub Pages remains the **independent** offline synthetic demo (`npm run build:pages` / `deploy-pages.yml`) — not replaced by Render.
 
 ## Scientific workflow (conceptual)
 
@@ -151,11 +173,14 @@ python scripts/run_evaluation.py   # verifies prospective hashes first
 ### Adaptive measurement
 
 ```bash
+# Reproducibility drivers (frozen science; no new training)
 python experiments/adaptive_measurement/run_registration_feasibility.py
 python experiments/adaptive_measurement/run_synthetic_benchmark.py
 python experiments/adaptive_measurement/run_factorial_benchmark.py
 python experiments/adaptive_measurement/run_exploratory_real.py   # needs mounted data; EXPLORATORY only
 ```
+
+These scripts are part of the public release allowlist. Real-specimen exploratory runs remain **EXPLORATORY / LIMITED** and are excluded from headline claims.
 
 ### Representation learning (MicroEncoder)
 
@@ -193,8 +218,10 @@ See `RESULTS.md` for full tables, bootstrap intervals, and negative findings.
 | Item | Location |
 | --- | --- |
 | Protocol / parameter freeze hashes | `RESULTS.md` header · `splits/` |
-| Public release zip | `bash scripts/make_public_release_zip.sh` |
+| Public release zip | `bash scripts/make_public_release_zip.sh microscientist-ai-final-release.zip` |
 | Allowlist | `configs/public_release_allowlist.txt` |
+| Final acceptance log | `results/release_validation.json` |
+| Browser validation | `results/browser_validation/` |
 
 Protocol freeze SHA-256 must verify before trusting scores. Prospective targets are hashed before AFM scoring.
 
