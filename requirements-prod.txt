@@ -1,0 +1,18 @@
+# Runtime dependencies for MicroScientist AI Studio (Render / Docker).
+# No PyTorch, CUDA, training, pytest, or ONNX export tooling.
+numpy>=1.26,<3
+scipy>=1.11,<2
+Pillow>=10,<14
+tifffile>=2024.0
+scikit-image>=0.22
+matplotlib>=3.8
+pandas>=2.0
+PyYAML>=6.0
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.9
+pydantic>=2.0
+httpx>=0.27
+python-dotenv>=1.0
+# Optional connected Claude (disabled by default on Render; required only when judge access is enabled)
+anthropic>=0.40

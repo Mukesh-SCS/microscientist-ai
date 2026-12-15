@@ -1,0 +1,8 @@
+# Development / training / export extras (not installed in Render runtime image).
+-r requirements-prod.txt
+pytest>=8.0
+# MicroEncoder training (CUDA build recommended locally)
+torch>=2.2
+# Public ONNX export / CPU verification (browser demo uses onnxruntime-web separately)
+onnx>=1.16
+onnxruntime>=1.18

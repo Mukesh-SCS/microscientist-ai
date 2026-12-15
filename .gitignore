@@ -5,10 +5,36 @@ audit_sources/
 *.tif
 *.tiff
 *.npy
+# Approved frozen random-coverage result arrays only (never raw sponsor arrays)
+!experiments/evaluation/random_coverages_*.npy
+!experiments/evaluation/original_defect_preserved/random_coverages_*.npy
+!experiments/evaluation_v3_completion/random_coverages_*.npy
+!experiments/robustness/random_coverages_*.npy
 *.npz
 
 # Local env / secrets
 .venv/
+.venv-win/
+venv/
+node_modules/
+dist/
+*.tsbuildinfo
+.aws/
+.npmrc
+.netrc
+_netrc
+credentials*
+*service-account*.json
+secrets/
+secrets.*
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+private/
+datasets/
+private_data/
+checkpoints/
 .venv.broken/
 .env*
 !.env.example
@@ -47,4 +73,7 @@ runs/
 # Studio
 studio/web/node_modules/
 studio/web/dist/
+scripts/node_modules/
 *.log
+# Never ship asset generation logs under public/
+studio/web/public/**/generate.log

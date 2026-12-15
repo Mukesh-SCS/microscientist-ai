@@ -1,21 +1,8 @@
-numpy>=1.26,<3
-scipy>=1.11,<2
-Pillow>=10,<14
-tifffile>=2024.0
-scikit-image>=0.22
-matplotlib>=3.8
-pandas>=2.0
+# Default local install = production runtime + common science stack.
+# Prefer requirements-prod.txt for Render/Docker and requirements-dev.txt for training/export.
+-r requirements-prod.txt
 pytest>=8.0
-PyYAML>=6.0
-fastapi>=0.115
-uvicorn[standard]>=0.32
-python-multipart>=0.0.9
-pydantic>=2.0
-httpx>=0.27
-anthropic>=0.40
-python-dotenv>=1.0
-# Optional — MicroEncoder self-supervised training (CUDA build recommended)
-torch>=2.2
-# Optional — public ONNX export / verification (browser demo)
-onnx>=1.16
-onnxruntime>=1.18
+# Optional locally — MicroEncoder training / ONNX export (not required for Studio API)
+# torch>=2.2
+# onnx>=1.16
+# onnxruntime>=1.18
