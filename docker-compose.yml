@@ -2,10 +2,14 @@ services:
   studio:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - PYTHONPATH=/app
+      - PORT=8000
       - MICROSCIENTIST_SERVE_STATIC=1
+      - MICROSCIENTIST_AI_OFFLINE=1
+      - MICROSCIENTIST_PUBLIC_CLAUDE=0
+      - UVICORN_LIMIT_CONCURRENCY=12
     # Optional: mount local packages for live previews (never committed)
     # volumes:
     #   - ./data:/app/data:ro

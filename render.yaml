@@ -1,0 +1,39 @@
+# Render Blueprint — connected Studio (API + production React build).
+# GitHub Pages remains a separate offline synthetic demo (deploy-pages.yml).
+# Do not enable public Claude without JUDGE_ACCESS_TOKEN + spend/rate limits.
+services:
+  - type: web
+    name: microscientist-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PYTHONPATH
+        value: /app
+      - key: MICROSCIENTIST_SERVE_STATIC
+        value: "1"
+      - key: MICROSCIENTIST_AI_OFFLINE
+        value: "1"
+      - key: MICROSCIENTIST_PUBLIC_CLAUDE
+        value: "0"
+      - key: STUDIO_CORS_ORIGINS
+        value: ""
+      - key: AI_GLOBAL_SPEND_CAP_USD
+        value: "5"
+      - key: AI_SESSION_SPEND_LIMIT_USD
+        value: "1"
+      - key: AI_REQUEST_SPEND_LIMIT_USD
+        value: "0.25"
+      - key: ADAPTIVE_MAX_SESSIONS
+        value: "8"
+      - key: STUDIO_MAX_SESSIONS
+        value: "32"
+      - key: UVICORN_LIMIT_CONCURRENCY
+        value: "12"
+      # Set in Render dashboard (secret); leave unset to keep Claude offline:
+      # - key: JUDGE_ACCESS_TOKEN
+      #   sync: false
+      # - key: ANTHROPIC_API_KEY
+      #   sync: false

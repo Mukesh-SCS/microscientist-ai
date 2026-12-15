@@ -1,6 +1,29 @@
 data/
 audit_sources/
 .venv/
+.venv-win/
+**/.venv*
+**/venv/
+**/.env*
+**/.aws/
+**/.npmrc
+**/.netrc
+**/_netrc
+**/credentials*
+**/*service-account*.json
+**/secrets/
+**/secrets.*
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+**/id_rsa*
+**/id_ed25519*
+**/private/
+**/datasets/
+**/private_data/
+**/checkpoints/
+**/data/
 .venv.broken/
 .env*
 *.pem
@@ -8,6 +31,7 @@ audit_sources/
 **/__pycache__/
 **/.pytest_cache/
 **/node_modules/
+studio/web/dist/
 .cursor/
 .claude/
 .git/
@@ -19,6 +43,10 @@ experiments/registration/**/*.npy
 **/*.tiff
 **/*.fsexp
 **/*.npz
+**/*.pt
+**/*.pth
+**/*.ckpt
+**/*.safetensors
 # Keep evaluation random_coverages_*.npy out of public docker context
 **/random_coverages_*.npy
 reference/**/*.png
@@ -27,3 +55,5 @@ microscientist-ai-*.zip
 agent-transcripts/
 *.bundle
 *.pack
+*.log
+results/browser_validation/*.png
