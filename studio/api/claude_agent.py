@@ -1,0 +1,1502 @@
+"""Claude scientific agent: multi-step tool use, streaming, spend limits, UI actions.
+
+Deterministic tools remain authoritative for numbers. Claude plans investigations and
+explains evidence. Falls back to the offline engine on any failure.
+Never uploads imagery or spectral cubes to Anthropic.
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Generator, Iterable, List, Optional, Set, Tuple
+
+from microscientist_core.config import PROJECT_ROOT
+from studio.api import agent as det
+from studio.api.experiments import get_run, list_experiments
+
+_DEFAULT_RATES = {
+    "claude-sonnet-5-5": (3.0, 15.0),
+    "claude-opus-5-5": (5.0, 25.0),
+    "claude-haiku-5-5": (1.0, 5.0),
+    "claude-fable-5-2": (3.0, 15.0),
+}
+
+APPROVED_MODELS = (
+    "claude-sonnet-5-5",
+    "claude-opus-5-5",
+    "claude-haiku-5-5",
+    "claude-fable-5-2",
+)
+
+VALID_PAGES = {
+    "/",
+    "/datasets",
+    "/discovery",
+    "/planner",
+    "/evaluation",
+    "/replay",
+    "/scientist",
+    "/reports",
+    "/settings",
+}
+VALID_FIELDS = {"brass_eval", "polymer_fine", "wire_60um", "synthetic_demo"}
+VALID_POLICIES = {
+    "B0_random",
+    "B1_se_contrast",
+    "B2_se_gradient",
+    "B3_se_texture",
+    "B4_bsd_sum",
+    "B5_bsd_diffmag",
+    "M1_quadrant_evidence",
+    "M2_reliability_fusion",
+}
+VALID_CHANNELS = {"se", "gmag", "qsum", "bsd", "afm", "eds"}
+VALID_REPLAY = {"survey", "locked", "revealed"}
+SCORING_ONLY_CHANNELS = {"afm"}  # never expose during prospective survey/locked
+
+SYSTEM_PROMPT = """You are the MicroScientist AI scientific agent for correlative microscopy \
+measurement planning (Challenge 1.22).
+
+Rules:
+1. Use tools for every numeric claim. Never invent coverages, correlations, or hashes.
+2. Cite artifact names returned by tools (CSV/JSON paths, run_id).
+3. Honor reliability labels exactly: LIMITED, NA, BLOCKED, DECLARED_EQUIVALENCE.
+4. M1_quadrant_evidence ≡ B5_bsd_diffmag by shared Gmag map — not independent methods.
+5. M2 is equal-weight fusion of scaled survey maps — not calibrated uncertainty / Bayesian IG.
+6. Placement is conditional nominal stage replay; validated primary registration is NA.
+7. Directional geometry is BLOCKED; quantitative EDS Cu/Zn proxy is NA.
+8. Never request raw sponsor imagery, TIFF bytes, or spectral cubes. Tools return metadata only.
+9. Prefer multi-step investigation with several tools before concluding.
+10. For UI focus (page/field/policy/ROI/channel/charts), call ui_workspace_action with allowlisted values.
+11. Respect server-side lock: AFM/scoring reveal only when replay_state=revealed and target lock is verified. Never claim unlock authority.
+12. Clearly separate validated measurements, conditional nominal results, hypotheses, and follow-ups.
+13. If evidence is insufficient, abstain explicitly.
+"""
+
+# request_id -> cancel flag
+_CANCEL: Dict[str, threading.Event] = {}
+_CANCEL_LOCK = threading.Lock()
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    v = os.environ.get(name)
+    if v is None:
+        return default
+    return v.strip().lower() in ("1", "true", "yes", "on")
+
+
+def load_project_dotenv() -> Path:
+    path = PROJECT_ROOT / ".env"
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(path)
+    except Exception:  # noqa: BLE001
+        pass
+    return path
+
+
+def claude_configured() -> bool:
+    """True when a server-side API key is present and offline mode is not forced.
+
+    Actual public Claude *use* still requires MICROSCIENTIST_PUBLIC_CLAUDE=1 and
+    a valid JUDGE_ACCESS_TOKEN Bearer (see studio.api.access_control).
+    """
+    if _env_bool("MICROSCIENTIST_AI_OFFLINE"):
+        return False
+    if os.environ.get("AI_PROVIDER", "anthropic").strip().lower() not in ("anthropic", "claude"):
+        return False
+    key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY")
+    return bool(key and key.strip())
+
+
+def primary_model() -> str:
+    return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5").strip()
+
+
+def review_model() -> str:
+    return os.environ.get("ANTHROPIC_REVIEW_MODEL", "claude-opus-5-5").strip()
+
+
+def fast_model() -> str:
+    return os.environ.get("ANTHROPIC_FAST_MODEL", "claude-haiku-5-5").strip()
+
+
+def resolve_model(requested: Optional[str], *, review: bool = False, light: bool = False) -> str:
+    if requested and requested in APPROVED_MODELS:
+        return requested
+    if review:
+        return review_model() if review_model() in APPROVED_MODELS else "claude-opus-5-5"
+    if light:
+        return fast_model() if fast_model() in APPROVED_MODELS else "claude-haiku-5-5"
+    m = primary_model()
+    return m if m in APPROVED_MODELS else "claude-sonnet-5-5"
+
+
+def max_tool_rounds() -> int:
+    try:
+        return max(1, min(10, int(os.environ.get("AI_MAX_TOOL_ROUNDS", "6"))))
+    except ValueError:
+        return 6
+
+
+def max_output_tokens() -> int:
+    try:
+        return max(256, min(8192, int(os.environ.get("AI_MAX_OUTPUT_TOKENS", "2048"))))
+    except ValueError:
+        return 2048
+
+
+def session_spend_limit_usd() -> float:
+    try:
+        return max(0.0, float(os.environ.get("AI_SESSION_SPEND_LIMIT_USD", "2.0")))
+    except ValueError:
+        return 2.0
+
+
+def request_spend_limit_usd() -> float:
+    try:
+        return max(0.0, float(os.environ.get("AI_REQUEST_SPEND_LIMIT_USD", "0.50")))
+    except ValueError:
+        return 0.50
+
+
+def _rates_for(model: str) -> Tuple[float, float]:
+    if model in _DEFAULT_RATES:
+        return _DEFAULT_RATES[model]
+    for k, v in _DEFAULT_RATES.items():
+        if any(part in model for part in ("sonnet", "opus", "haiku", "fable") if part in k):
+            return v
+    return (3.0, 15.0)
+
+
+def estimate_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
+    inp_m, out_m = _rates_for(model)
+    return (input_tokens / 1e6) * inp_m + (output_tokens / 1e6) * out_m
+
+
+def agent_status() -> Dict[str, Any]:
+    load_project_dotenv()
+    configured = claude_configured()
+    return {
+        "provider": "anthropic" if configured else "offline",
+        "claude_configured": configured,
+        "offline_forced": _env_bool("MICROSCIENTIST_AI_OFFLINE"),
+        "approved_models": list(APPROVED_MODELS),
+        "primary_model": primary_model() if configured else None,
+        "review_model": review_model() if configured else None,
+        "fast_model": fast_model() if configured else None,
+        "default_model": resolve_model(None),
+        "max_tool_rounds": max_tool_rounds(),
+        "max_output_tokens": max_output_tokens(),
+        "session_spend_limit_usd": session_spend_limit_usd(),
+        "request_spend_limit_usd": request_spend_limit_usd(),
+        "deterministic_fallback": True,
+        "api_key_exposed_to_frontend": False,
+        "image_upload_to_anthropic": False,
+    }
+
+
+def register_request(request_id: Optional[str] = None) -> str:
+    rid = request_id or str(uuid.uuid4())
+    with _CANCEL_LOCK:
+        _CANCEL[rid] = threading.Event()
+    return rid
+
+
+def cancel_request(request_id: str) -> bool:
+    with _CANCEL_LOCK:
+        ev = _CANCEL.get(request_id)
+        if not ev:
+            return False
+        ev.set()
+        return True
+
+
+def is_cancelled(request_id: Optional[str]) -> bool:
+    if not request_id:
+        return False
+    with _CANCEL_LOCK:
+        ev = _CANCEL.get(request_id)
+        return bool(ev and ev.is_set())
+
+
+def clear_request(request_id: Optional[str]) -> None:
+    if not request_id:
+        return
+    with _CANCEL_LOCK:
+        _CANCEL.pop(request_id, None)
+
+
+def _block_type(block: Any) -> str:
+    if isinstance(block, dict):
+        return str(block.get("type") or "")
+    return str(getattr(block, "type", "") or "")
+
+
+def extract_text_from_content(content: Iterable[Any]) -> str:
+    parts: List[str] = []
+    for block in content or []:
+        if _block_type(block) == "text":
+            text = block.get("text") if isinstance(block, dict) else getattr(block, "text", None)
+            if text:
+                parts.append(str(text))
+    return "\n".join(parts).strip()
+
+
+def extract_thinking_from_content(content: Iterable[Any]) -> List[str]:
+    out: List[str] = []
+    for block in content or []:
+        if _block_type(block) in ("thinking", "redacted_thinking"):
+            if isinstance(block, dict):
+                val = block.get("thinking") or block.get("data") or ""
+            else:
+                val = getattr(block, "thinking", None) or getattr(block, "data", None) or ""
+            if val:
+                out.append(str(val))
+    return out
+
+
+def content_to_api_dicts(content: Iterable[Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for block in content or []:
+        t = _block_type(block)
+        if t == "text":
+            text = block.get("text") if isinstance(block, dict) else getattr(block, "text", "")
+            out.append({"type": "text", "text": text or ""})
+        elif t == "tool_use":
+            if isinstance(block, dict):
+                out.append(
+                    {
+                        "type": "tool_use",
+                        "id": block["id"],
+                        "name": block["name"],
+                        "input": block.get("input") or {},
+                    }
+                )
+            else:
+                out.append(
+                    {
+                        "type": "tool_use",
+                        "id": block.id,
+                        "name": block.name,
+                        "input": getattr(block, "input", {}) or {},
+                    }
+                )
+        elif t == "thinking":
+            if isinstance(block, dict):
+                item = {"type": "thinking", "thinking": block.get("thinking") or ""}
+                if "signature" in block:
+                    item["signature"] = block["signature"]
+                out.append(item)
+            else:
+                item = {"type": "thinking", "thinking": getattr(block, "thinking", "") or ""}
+                sig = getattr(block, "signature", None)
+                if sig:
+                    item["signature"] = sig
+                out.append(item)
+    return out
+
+
+def _field_enum() -> List[str]:
+    return sorted(VALID_FIELDS)
+
+
+def _policy_enum() -> List[str]:
+    return sorted(VALID_POLICIES)
+
+
+TOOL_DEFINITIONS: List[Dict[str, Any]] = [
+    {
+        "name": "list_datasets",
+        "description": "List available fields/datasets and local package availability (no private paths exposed beyond ids).",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "inspect_channel",
+        "description": "Metadata for a survey/scoring channel. Never returns image bytes.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field": {"type": "string", "enum": _field_enum()},
+                "channel": {"type": "string", "enum": sorted(VALID_CHANNELS)},
+            },
+            "required": ["field", "channel"],
+        },
+    },
+    {
+        "name": "inspect_roi",
+        "description": "Inspect a locked ROI window metrics and recommendation record.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field": {"type": "string", "enum": _field_enum()},
+                "policy": {"type": "string", "enum": _policy_enum()},
+                "region_id": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "find_candidate_regions",
+        "description": "List locked prospective candidate windows for field/policy from targets.csv.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field": {"type": "string", "enum": _field_enum()},
+                "policy": {"type": "string", "enum": _policy_enum()},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 25},
+            },
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "compare_policies",
+        "description": "Compare frozen policy coverages for a field from baseline_comparison.csv.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "analyze_geometry",
+        "description": "Geometry comparison rows; directional claims remain BLOCKED.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+        },
+    },
+    {
+        "name": "analyze_elemental_evidence",
+        "description": "EDS / elemental evidence status. Quantitative Cu/Zn proxy is NA.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "check_registration",
+        "description": "Registration status and limitations for the active field/run.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "recommend_measurement",
+        "description": "Post-selection modality recommendations for locked ROIs (hypotheses, not validated accuracy).",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field": {"type": "string", "enum": _field_enum()},
+                "policy": {"type": "string", "enum": _policy_enum()},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+            },
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "evaluate_budget",
+        "description": "Budget sensitivity K=1…5 for frozen ranked sequences.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "get_random_distribution",
+        "description": "Random policy coverage distribution (median, p05, p95) and primary B0.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "get_registration_sensitivity",
+        "description": "Prespecified registration displacement sensitivity rows.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": _field_enum()}},
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "get_provenance",
+        "description": "Run provenance: protocol/parameter freeze hashes and limitations.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "reveal_recorded_measurement",
+        "description": (
+            "Reveal held-out recorded measurement metadata only when the server reports "
+            "replay_state=revealed AND target_lock_verified=true. Never returns image bytes. "
+            "Agents cannot authorize unlock."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field": {"type": "string", "enum": _field_enum()},
+                "region_id": {"type": "string"},
+            },
+            "required": ["field"],
+        },
+    },
+    {
+        "name": "generate_scientific_report",
+        "description": "Assemble a short evidence report from already-fetched tool results and frozen tables for the field.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field": {"type": "string", "enum": _field_enum()},
+                "focus": {"type": "string"},
+            },
+            "required": ["field"],
+        },
+    },
+
+    {
+        "name": "start_investigation",
+        "description": "Start a sequential adaptive investigation session (synthetic or exploratory real). Offline acquisition replay — not live microscope control. Numerical proposals come from the scientific engine — Claude coordinates and explains only.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "field_id": {"type": "string"},
+                "budget_k": {"type": "integer", "minimum": 1, "maximum": 10},
+                "seed": {"type": "integer"},
+            },
+        },
+    },
+    {
+        "name": "inspect_available_evidence",
+        "description": "Summarize survey-only evidence and budget state for the adaptive session (no AFM reveal).",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "propose_next_measurement",
+        "description": "Propose the next region via GP-UCB without revealing AFM. Engine computes the decision; do not invent coordinates.",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "inspect_prediction",
+        "description": "Inspect GP predictive mean sample on candidates.",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "inspect_uncertainty",
+        "description": "Inspect GP predictive uncertainty on candidates.",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "lock_measurement",
+        "description": "Server-side lock of the pending proposal before reveal.",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "reveal_recorded_observation",
+        "description": "Reveal local AFM relief for the locked proposal only (server enforces lock).",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "update_scientific_model",
+        "description": "Refresh GP posterior summary after observations.",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "summarize_investigation",
+        "description": "Summarize adaptive investigation steps and observations.",
+        "input_schema": {"type": "object", "properties": {"session_id": {"type": "string"}}},
+    },
+    {
+        "name": "ui_workspace_action",
+        "description": (
+            "Validated Studio UI action: navigate page, set field/policy/region/channel/replay, "
+            "or show_chart (baseline|random|budget|geometry)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "page": {"type": "string", "enum": sorted(VALID_PAGES)},
+                "field": {"type": "string", "enum": _field_enum()},
+                "policy": {"type": "string", "enum": _policy_enum()},
+                "region_id": {"type": "string"},
+                "channel": {"type": "string", "enum": sorted(VALID_CHANNELS)},
+                "replay_mode": {"type": "string", "enum": sorted(VALID_REPLAY)},
+                "show_chart": {
+                    "type": "string",
+                    "enum": ["baseline", "random", "budget", "geometry", "vs_random"],
+                },
+                "clear_region": {"type": "boolean"},
+            },
+        },
+    },
+]
+
+
+@dataclass
+class ToolContext:
+    run_id: Optional[str]
+    field: Optional[str]
+    policy: Optional[str]
+    region_id: Optional[str]
+    replay_state: str = "survey"
+    target_lock_verified: bool = False
+    planning_mode: bool = False  # prospective planning — withhold evaluation metrics
+    adaptive_session_id: Optional[str] = None
+    tables: Dict[str, Any] = field(default_factory=dict)
+    run: Any = None
+    ui_actions: List[Dict[str, Any]] = field(default_factory=list)
+    tool_trace: List[Dict[str, Any]] = field(default_factory=list)
+
+
+def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
+    fields = [
+        {
+            "id": "brass_eval",
+            "material": "brass",
+            "has_bsd": True,
+            "registration": "LIMITED",
+            "eds_quantitative": False,
+        },
+        {
+            "id": "polymer_fine",
+            "material": "polymer",
+            "has_bsd": True,
+            "registration": "LIMITED",
+            "eds_quantitative": False,
+        },
+        {
+            "id": "wire_60um",
+            "material": "wire",
+            "has_bsd": False,
+            "registration": "LIMITED",
+            "eds_quantitative": False,
+        },
+        {
+            "id": "synthetic_demo",
+            "material": "synthetic",
+            "has_bsd": True,
+            "registration": "SYNTHETIC_KNOWN",
+            "eds_quantitative": False,
+            "public": True,
+        },
+    ]
+    experiments = [
+        {"run_id": e["run_id"], "scientific_status": e["scientific_status"], "default": e["default"]}
+        for e in list_experiments()
+    ]
+    return {
+        "tool": "list_datasets",
+        "active_run_id": ctx.run.run_id if ctx.run else None,
+        "fields": fields,
+        "experiments": experiments,
+        "sponsor_imagery_upload": False,
+    }
+
+
+def _tool_inspect_channel(ctx: ToolContext, field: str, channel: str) -> Dict[str, Any]:
+    replay = ctx.replay_state or "survey"
+    if channel in SCORING_ONLY_CHANNELS and replay in ("survey", "locked"):
+        return {
+            "tool": "inspect_channel",
+            "field": field,
+            "channel": channel,
+            "status": "WITHHELD",
+            "reason": "Scoring-only reference withheld during prospective survey/locked replay",
+            "replay_state": replay,
+            "image_bytes_returned": False,
+        }
+    mods = det.tool_get_available_modalities(field)
+    available = True
+    if channel in ("gmag", "bsd", "qsum") and field == "wire_60um":
+        available = False
+    if channel == "eds":
+        return {
+            "tool": "inspect_channel",
+            "field": field,
+            "channel": channel,
+            "available": bool(mods.get("eds_intensity_maps")),
+            "quantitative_proxy": "NA",
+            "image_bytes_returned": False,
+            "note": "Uncalibrated intensity maps may exist locally; not validated composition",
+        }
+    return {
+        "tool": "inspect_channel",
+        "field": field,
+        "channel": channel,
+        "available": available,
+        "registration": "LIMITED",
+        "image_bytes_returned": False,
+        "modalities": mods,
+        "preview_endpoint_hint": f"/api/preview/{field}/{channel}" if available else None,
+        "note": "Metadata only — Studio renders previews locally; nothing uploaded to Anthropic",
+    }
+
+
+def _tool_find_candidates(ctx: ToolContext, field: str, policy: Optional[str], limit: int) -> Dict[str, Any]:
+    policy = policy or ctx.policy or "M2_reliability_fusion"
+    if field == "synthetic_demo":
+        from studio.api.synthetic_demo import synthetic_targets
+
+        rows = [r for r in synthetic_targets() if r.get("policy") == policy][:limit]
+        return {
+            "tool": "find_candidate_regions",
+            "field": field,
+            "policy": policy,
+            "status": "ok" if rows else "unavailable",
+            "candidates": rows,
+            "synthetic": True,
+        }
+    targets_path = ctx.run.prospective_dir / "targets.csv"
+    if not targets_path.is_file():
+        return {"tool": "find_candidate_regions", "status": "unavailable", "field": field, "policy": policy}
+    rows = det._csv(targets_path)
+    out = [r for r in rows if r.get("field") == field and r.get("policy") == policy][:limit]
+    return {
+        "tool": "find_candidate_regions",
+        "field": field,
+        "policy": policy,
+        "status": "ok" if out else "unavailable",
+        "candidates": out,
+        "artifact": str(targets_path.relative_to(PROJECT_ROOT)),
+        "m1_equivalent_to_b5": policy in ("M1_quadrant_evidence", "B5_bsd_diffmag"),
+    }
+
+
+def _tool_recommend(ctx: ToolContext, field: str, policy: Optional[str], limit: int) -> Dict[str, Any]:
+    policy = policy or ctx.policy
+    recs = ctx.tables.get("recs") or []
+    if isinstance(recs, list):
+        filtered = [r for r in recs if r.get("field") == field]
+        if policy:
+            filtered = [r for r in filtered if r.get("policy") == policy]
+    else:
+        filtered = []
+    filtered = filtered[:limit]
+    return {
+        "tool": "recommend_measurement",
+        "field": field,
+        "policy": policy,
+        "recommendations": filtered,
+        "note": "Post-selection modality hypotheses — not validated AFM/EDS accuracy",
+        "reliability": "LIMITED",
+    }
+
+
+def _tool_elemental(field: str) -> Dict[str, Any]:
+    return {
+        "tool": "analyze_elemental_evidence",
+        "field": field,
+        "eds_quantitative_proxy": "NA",
+        "status": "NA",
+        "note": (
+            "Insufficient development support to freeze a Cu/Zn threshold. "
+            "Intensity maps are not validated composition."
+        ),
+        "intensity_maps_may_exist_locally": field != "wire_60um",
+    }
+
+
+def _tool_check_registration(ctx: ToolContext, field: str) -> Dict[str, Any]:
+    if ctx.planning_mode:
+        return {"tool": "check_registration", "field": field, "registration": "LIMITED" if field != "synthetic_demo" else "SYNTHETIC_KNOWN", "validated_primary": "NA", "note": "Retrospective sensitivity scores withheld during prospective planning"}
+    sens = det.tool_get_registration_sensitivity(ctx.tables, field)
+    return {
+        "tool": "check_registration",
+        "field": field,
+        "registration": "LIMITED" if field != "synthetic_demo" else "SYNTHETIC_KNOWN",
+        "validated_primary": "NA",
+        "sync_navigation": False,
+        "sensitivity_rows_sample": (sens.get("rows") or [])[:8],
+        "note": sens.get("note"),
+        "artifact": "registration_sensitivity.csv",
+    }
+
+
+def _tool_reveal(ctx: ToolContext, field: str, region_id: Optional[str]) -> Dict[str, Any]:
+    allowed = ctx.replay_state == "revealed" and bool(ctx.target_lock_verified)
+    if not allowed:
+        return {
+            "tool": "reveal_recorded_measurement",
+            "status": "WITHHELD",
+            "reason": (
+                "Server-side reveal denied: requires verified target lock and replay_state=revealed "
+                "(agent cannot force unlock)"
+            ),
+            "replay_state": ctx.replay_state,
+            "target_lock_verified": bool(ctx.target_lock_verified),
+            "image_bytes_returned": False,
+        }
+    insp = det.tool_inspect_region(ctx.tables, field, ctx.policy, region_id or ctx.region_id)
+    return {
+        "tool": "reveal_recorded_measurement",
+        "status": "metadata_only",
+        "field": field,
+        "region": insp,
+        "placement": "LIMITED",
+        "image_bytes_returned": False,
+        "note": "Held-out AFM metadata after lock; Studio may show local preview — not uploaded to Anthropic",
+        "ui_hint": {"page": "/replay", "channel": "afm", "replay_mode": "revealed"},
+    }
+
+
+def _tool_report(ctx: ToolContext, field: str, focus: Optional[str]) -> Dict[str, Any]:
+    policies = det.tool_compare_policies(ctx.tables, field)
+    rand = det.tool_get_random_distribution(ctx.tables, field)
+    geom = det.tool_get_geometry_results(ctx.tables, field)
+    return {
+        "tool": "generate_scientific_report",
+        "field": field,
+        "focus": focus,
+        "run_id": ctx.run.run_id if ctx.run else None,
+        "policy_evidence": policies,
+        "random_evidence": rand,
+        "geometry_status": "BLOCKED_DIRECTIONAL",
+        "geometry_rows": geom.get("rows"),
+        "registration": "LIMITED",
+        "eds_proxy": "NA",
+        "citations": [
+            "baseline_comparison.csv",
+            "random_policy_results.csv",
+            "geometry_comparison.csv",
+            f"run_id={ctx.run.run_id if ctx.run else None}",
+        ],
+        "limitations": list(ctx.run.known_limitations[:6]) if ctx.run else [],
+    }
+
+
+def _validate_ui_action(raw: Dict[str, Any]) -> Dict[str, Any]:
+    action: Dict[str, Any] = {"tool": "ui_workspace_action", "accepted": [], "rejected": []}
+    applied: Dict[str, Any] = {}
+
+    def accept(key: str, value: Any, allow: Set[str]) -> None:
+        if value is None:
+            return
+        if value in allow:
+            applied[key] = value
+            action["accepted"].append(key)
+        else:
+            action["rejected"].append({key: value, "reason": "not in allowlist"})
+
+    accept("page", raw.get("page"), VALID_PAGES)
+    accept("field", raw.get("field"), VALID_FIELDS)
+    accept("policy", raw.get("policy"), VALID_POLICIES)
+    accept("channel", raw.get("channel"), VALID_CHANNELS)
+    accept("replay_mode", raw.get("replay_mode"), VALID_REPLAY)
+    accept(
+        "show_chart",
+        raw.get("show_chart"),
+        {"baseline", "random", "budget", "geometry", "vs_random"},
+    )
+
+    if raw.get("clear_region"):
+        applied["clear_region"] = True
+        action["accepted"].append("clear_region")
+    elif raw.get("region_id"):
+        rid = str(raw["region_id"])
+        if 1 <= len(rid) <= 200 and "\n" not in rid:
+            applied["region_id"] = rid
+            action["accepted"].append("region_id")
+        else:
+            action["rejected"].append({"region_id": rid, "reason": "invalid format"})
+
+    # AFM channel during survey is not applied as a silent leak — mark rejected
+    if applied.get("channel") in SCORING_ONLY_CHANNELS and applied.get("replay_mode", "survey") in (
+        "survey",
+        "locked",
+    ):
+        if raw.get("replay_mode") != "revealed" and applied.get("page") != "/replay":
+            action["rejected"].append(
+                {"channel": applied["channel"], "reason": "scoring channel requires revealed replay"}
+            )
+            applied.pop("channel", None)
+
+    action["action"] = applied
+    action["status"] = "ok" if applied else "noop"
+    return action
+
+
+def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict[str, Any]:
+    args = arguments or {}
+    RETRO = {
+        "compare_policies",
+        "get_random_distribution",
+        "evaluate_budget",
+        "analyze_geometry",
+        "get_registration_sensitivity",
+        "generate_scientific_report",
+        "reveal_recorded_measurement",
+        "inspect_roi",  # can expose post-selection AFM scoring rows
+    }
+    if ctx.planning_mode and name in RETRO:
+        result = {
+            "tool": name,
+            "status": "WITHHELD",
+            "reason": (
+                "Prospective planning mode: evaluation metrics and scoring-only references "
+                "cannot influence measurement recommendations"
+            ),
+            "planning_mode": True,
+        }
+        ctx.tool_trace.append({"name": name, "input": args, "result_summary": _summarize_tool(result)})
+        return result
+    field = args.get("field") or ctx.field or "brass_eval"
+    policy = args.get("policy") or ctx.policy
+    region_id = args.get("region_id") or ctx.region_id
+    limit = max(1, min(50, int(args.get("limit") or 10)))
+    if name in {"inspect_roi", "reveal_recorded_measurement"} and (field, policy, region_id) != (ctx.field, ctx.policy, ctx.region_id):
+        return {"status": "WITHHELD", "reason": "Reference grant is restricted to the verified field, policy and region"}
+
+    if name == "list_datasets":
+        result = _tool_list_datasets(ctx)
+    elif name == "inspect_channel":
+        result = _tool_inspect_channel(ctx, field, str(args.get("channel") or "se"))
+    elif name == "inspect_roi":
+        # AFM scoring fields require server-owned reveal — never client body alone
+        if ctx.replay_state != "revealed" or not ctx.target_lock_verified:
+            result = {
+                "tool": "inspect_roi",
+                "status": "WITHHELD",
+                "reason": (
+                    "AFM scoring / post-selection metrics withheld until server-owned "
+                    "lock+reveal (prospective survey evidence only)"
+                ),
+                "field": field,
+                "region_id": region_id,
+                "replay_state": ctx.replay_state,
+                "target_lock_verified": bool(ctx.target_lock_verified),
+                "survey_only": True,
+            }
+        else:
+            result = det.tool_inspect_region(ctx.tables, field, policy, region_id)
+            result = {**result, "tool": "inspect_roi"}
+    elif name == "find_candidate_regions":
+        result = _tool_find_candidates(ctx, field, policy, limit)
+    elif name == "compare_policies":
+        result = det.tool_compare_policies(ctx.tables, field)
+    elif name == "analyze_geometry":
+        result = det.tool_get_geometry_results(ctx.tables, field)
+        result = {**result, "tool": "analyze_geometry"}
+    elif name == "analyze_elemental_evidence":
+        result = _tool_elemental(field)
+    elif name == "check_registration":
+        result = _tool_check_registration(ctx, field)
+    elif name == "recommend_measurement":
+        result = _tool_recommend(ctx, field, policy, limit)
+    elif name == "evaluate_budget":
+        result = det.tool_get_budget_curve(ctx.tables, field)
+        result = {**result, "tool": "evaluate_budget"}
+    elif name == "get_random_distribution":
+        result = det.tool_get_random_distribution(ctx.tables, field)
+    elif name == "get_registration_sensitivity":
+        result = det.tool_get_registration_sensitivity(ctx.tables, field)
+    elif name == "get_provenance":
+        result = det.tool_get_provenance(ctx.run)
+    elif name == "reveal_recorded_measurement":
+        result = _tool_reveal(ctx, field, region_id)
+        if result.get("ui_hint"):
+            ui = _validate_ui_action(result["ui_hint"])
+            if ui.get("action"):
+                ctx.ui_actions.append(ui["action"])
+    elif name == "generate_scientific_report":
+        result = _tool_report(ctx, field, args.get("focus"))
+    elif name in {
+        "start_investigation",
+        "inspect_available_evidence",
+        "propose_next_measurement",
+        "inspect_prediction",
+        "inspect_uncertainty",
+        "lock_measurement",
+        "reveal_recorded_observation",
+        "update_scientific_model",
+        "summarize_investigation",
+    }:
+        from studio.api import adaptive_session as adap
+        sid = getattr(ctx, "adaptive_session_id", None)
+        if args.get("session_id") and args["session_id"] != sid and name != "start_investigation":
+            return {"status": "WITHHELD", "reason": "Adaptive session must belong to this investigation context"}
+        if name == "start_investigation":
+            created = adap.create_session(
+                field_id=str(args.get("field_id") or ctx.field or "synthetic_demo"),
+                budget_k=int(args.get("budget_k") or 5),
+                seed=int(args.get("seed") or 101),
+            )
+            ctx.adaptive_session_id = created["session_id"]
+            result = created
+        else:
+            if not sid:
+                result = {"tool": name, "status": "error", "reason": "no adaptive session_id — call start_investigation"}
+            else:
+                result = adap.dispatch(str(sid), name, args)
+                result = {**result, "session_id": sid}
+    elif name == "ui_workspace_action":
+        result = _validate_ui_action(args)
+        if result.get("action"):
+            ctx.ui_actions.append(result["action"])
+    elif name == "scientific_limitations":
+        result = det.tool_scientific_limitations(ctx.run)
+    else:
+        result = {"tool": name, "status": "unknown_tool", "error": f"Unsupported tool: {name}"}
+
+    ctx.tool_trace.append({"name": name, "input": args, "result_summary": _summarize_tool(result)})
+    return result
+
+
+def _summarize_tool(result: Dict[str, Any]) -> Dict[str, Any]:
+    keys = ("tool", "field", "status", "note", "registration", "eds_quantitative_proxy")
+    return {k: result[k] for k in keys if k in result}
+
+
+def _workspace_context_message(ctx: ToolContext) -> str:
+    from studio.api.naming import experiment_label, field_label, policy_label
+
+    return (
+        "Active Studio workspace context (authoritative for defaults):\n"
+        f"- experiment: {experiment_label(ctx.run.run_id)} (run_id={ctx.run.run_id})\n"
+        f"- scientific_status: {ctx.run.scientific_status}\n"
+        f"- specimen: {field_label(ctx.field or '')} (field={ctx.field})\n"
+        f"- selection_method: {policy_label(ctx.policy or '')} (policy={ctx.policy})\n"
+        f"- region_id: {ctx.region_id}\n"
+        f"- replay_state: {ctx.replay_state}\n"
+        f"- target_lock_verified: {bool(ctx.target_lock_verified)}\n"
+        f"- planning_mode: {bool(ctx.planning_mode)}\n"
+        "Investigate with tools before answering. Prefer the active specimen unless the user names another.\n"
+        "Do not upload or request image bytes. Never claim unlock authority for held-out references."
+    )
+
+
+def _client():
+    from anthropic import Anthropic
+
+    return Anthropic()
+
+
+@dataclass
+class UsageAccumulator:
+    input_tokens: int = 0
+    output_tokens: int = 0
+    model: str = ""
+
+    def add(self, usage: Any, model: str) -> None:
+        self.model = model
+        if usage is None:
+            return
+        self.input_tokens += int(getattr(usage, "input_tokens", 0) or 0)
+        self.output_tokens += int(getattr(usage, "output_tokens", 0) or 0)
+
+    def as_dict(self) -> Dict[str, Any]:
+        cost = estimate_cost_usd(self.model or primary_model(), self.input_tokens, self.output_tokens)
+        return {
+            "input_tokens": self.input_tokens,
+            "output_tokens": self.output_tokens,
+            "total_tokens": self.input_tokens + self.output_tokens,
+            "estimated_cost_usd": round(cost, 6),
+            "model": self.model or primary_model(),
+        }
+
+    def cost(self) -> float:
+        return estimate_cost_usd(self.model or primary_model(), self.input_tokens, self.output_tokens)
+
+
+def _check_spend(session: det.AgentSession, usage: UsageAccumulator) -> Optional[str]:
+    req_lim = request_spend_limit_usd()
+    ses_lim = session_spend_limit_usd()
+    if req_lim and usage.cost() > req_lim:
+        return f"Request spend limit exceeded (${usage.cost():.4f} > ${req_lim:.2f})"
+    projected = session.estimated_cost_usd + usage.cost()
+    if ses_lim and projected > ses_lim:
+        return f"Session spend limit exceeded (${projected:.4f} > ${ses_lim:.2f})"
+    return None
+
+
+def _build_messages(question: str, session: det.AgentSession, workspace_note: str) -> List[Dict[str, Any]]:
+    messages: List[Dict[str, Any]] = []
+    for turn in list(session.history)[-13:-1]:
+        if turn.role in ("user", "assistant") and turn.content:
+            messages.append({"role": turn.role, "content": turn.content})
+    messages.append({"role": "user", "content": f"{workspace_note}\n\nUser question:\n{question}"})
+    return messages
+
+
+def _finalize_reply(
+    *,
+    text: str,
+    ctx: ToolContext,
+    usage: UsageAccumulator,
+    engine: str,
+    session: det.AgentSession,
+    thinking: Optional[List[str]] = None,
+    model_id: str,
+    cancelled: bool = False,
+) -> Dict[str, Any]:
+    citations = [
+        str(ctx.run.evaluation_dir.relative_to(PROJECT_ROOT)),
+        f"run_id={ctx.run.run_id}",
+    ]
+    for tr in ctx.tool_trace:
+        citations.append(f"tool:{tr['name']}")
+    reply = {
+        "answer": text
+        or (
+            "Investigation cancelled."
+            if cancelled
+            else "Investigated registered artifacts but produced no text. See tool results."
+        ),
+        "calculated_evidence": {"tool_trace": ctx.tool_trace, "ui_actions": ctx.ui_actions},
+        "scientific_explanation": text,
+        "recommended_follow_up": "Ask about another field, random p95, a region_id, or registration limits.",
+        "reliability_status": "TOOL_GROUNDED",
+        "citations": citations,
+        "limitations": list(ctx.run.known_limitations[:6]) if ctx.run else [],
+        "hypothesis_flags": [],
+        "verified_observations": [
+            "Numeric comparisons from registered experiment artifacts only",
+            "No evaluation-time retuning",
+            "No imagery uploaded to Anthropic",
+        ],
+        "reliability_note": "TOOL_GROUNDED",
+        "tool": ctx.tool_trace[-1]["name"] if ctx.tool_trace else "claude_agent",
+        "tools_used": [t["name"] for t in ctx.tool_trace],
+        "ui_actions": ctx.ui_actions,
+        "claude_enabled": True,
+        "engine": engine,
+        "model": model_id,
+        "field": ctx.field,
+        "policy": ctx.policy,
+        "region_id": ctx.region_id,
+        "run_id": ctx.run.run_id,
+        "workspace_field": ctx.field,
+        "replay_state": ctx.replay_state,
+        "token_usage": usage.as_dict(),
+        "thinking_present": bool(thinking),
+        "cancelled": cancelled,
+    }
+    session.last_tool = reply["tool"]
+    session.last_field = ctx.field
+    session.history.append(det.ChatTurn("assistant", reply["answer"], tool=reply["tool"]))
+    session.token_input += usage.input_tokens
+    session.token_output += usage.output_tokens
+    session.estimated_cost_usd += usage.as_dict()["estimated_cost_usd"]
+    reply["history_len"] = len(session.history)
+    reply["session_token_usage"] = {
+        "input_tokens": session.token_input,
+        "output_tokens": session.token_output,
+        "estimated_cost_usd": round(session.estimated_cost_usd, 6),
+        "session_spend_limit_usd": session_spend_limit_usd(),
+    }
+    return reply
+
+
+def _prepare_ctx(
+    *,
+    question: str,
+    field: Optional[str],
+    policy: Optional[str],
+    region_id: Optional[str],
+    run_id: Optional[str],
+    session_id: str,
+    replay_state: str,
+    target_lock_verified: bool = False,
+    planning_mode: bool = False,
+) -> Tuple[det.AgentSession, ToolContext, List[Dict[str, Any]]]:
+    session = det.get_session(session_id)
+    session.history.append(det.ChatTurn("user", question))
+    run, tables = det._load_run_tables(run_id)
+    ctx = ToolContext(
+        run_id=run_id,
+        field=field or "brass_eval",
+        policy=policy,
+        region_id=region_id,
+        replay_state=replay_state if replay_state in VALID_REPLAY else "survey",
+        target_lock_verified=bool(target_lock_verified),
+        planning_mode=bool(planning_mode),
+        tables=tables,
+        run=run,
+    )
+    messages = _build_messages(question, session, _workspace_context_message(ctx))
+    return session, ctx, messages
+
+
+def claude_answer(
+    question: str,
+    *,
+    field: Optional[str] = None,
+    policy: Optional[str] = None,
+    region_id: Optional[str] = None,
+    run_id: Optional[str] = None,
+    session_id: str = "default",
+    model: Optional[str] = None,
+    review: bool = False,
+    light: bool = False,
+    replay_state: str = "survey",
+    target_lock_verified: bool = False,
+    planning_mode: bool = False,
+    request_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    load_project_dotenv()
+    if not claude_configured():
+        raise RuntimeError("Claude not configured")
+
+    rid = register_request(request_id)
+    session, ctx, messages = _prepare_ctx(
+        question=question,
+        field=field,
+        policy=policy,
+        region_id=region_id,
+        run_id=run_id,
+        session_id=session_id,
+        replay_state=replay_state,
+        target_lock_verified=target_lock_verified,
+        planning_mode=planning_mode,
+    )
+    if session.estimated_cost_usd >= session_spend_limit_usd() > 0:
+        clear_request(rid)
+        raise RuntimeError("Session spend limit already reached")
+
+    model_id = resolve_model(model, review=review, light=light)
+    usage = UsageAccumulator()
+    client = _client()
+    thinking_all: List[str] = []
+    cancelled = False
+
+    try:
+        for _round in range(max_tool_rounds()):
+            if is_cancelled(rid):
+                cancelled = True
+                break
+            spend_err = _check_spend(session, usage)
+            if spend_err and usage.input_tokens > 0:
+                break
+
+            resp = client.messages.create(
+                model=model_id,
+                max_tokens=max_output_tokens(),
+                system=SYSTEM_PROMPT,
+                tools=TOOL_DEFINITIONS,
+                messages=messages,
+            )
+            usage.add(resp.usage, model_id)
+            thinking_all.extend(extract_thinking_from_content(resp.content))
+
+            if _check_spend(session, usage):
+                text = extract_text_from_content(resp.content) or (
+                    "Stopped: configurable API spend limit reached for this session/request."
+                )
+                return _finalize_reply(
+                    text=text,
+                    ctx=ctx,
+                    usage=usage,
+                    engine="claude_tool_agent_v1_spend_limit",
+                    session=session,
+                    thinking=thinking_all,
+                    model_id=model_id,
+                )
+
+            if resp.stop_reason == "tool_use":
+                messages.append({"role": "assistant", "content": content_to_api_dicts(resp.content)})
+                tool_results = []
+                for block in resp.content:
+                    if _block_type(block) != "tool_use":
+                        continue
+                    if is_cancelled(rid):
+                        cancelled = True
+                        break
+                    name = block.name if not isinstance(block, dict) else block["name"]
+                    tool_id = block.id if not isinstance(block, dict) else block["id"]
+                    inp = (block.input if not isinstance(block, dict) else block.get("input")) or {}
+                    result = execute_tool(name, dict(inp), ctx)
+                    tool_results.append(
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": tool_id,
+                            "content": json.dumps(result, default=str)[:12000],
+                        }
+                    )
+                if cancelled:
+                    break
+                messages.append({"role": "user", "content": tool_results})
+                continue
+
+            text = extract_text_from_content(resp.content)
+            return _finalize_reply(
+                text=text,
+                ctx=ctx,
+                usage=usage,
+                engine="claude_tool_agent_v1",
+                session=session,
+                thinking=thinking_all,
+                model_id=model_id,
+            )
+
+        text = (
+            "Investigation cancelled by user."
+            if cancelled
+            else (
+                "Reached the tool-round or spend bound while investigating. "
+                f"Tools used: {[t['name'] for t in ctx.tool_trace]}."
+            )
+        )
+        return _finalize_reply(
+            text=text,
+            ctx=ctx,
+            usage=usage,
+            engine="claude_tool_agent_v1_bounded",
+            session=session,
+            thinking=thinking_all,
+            model_id=model_id,
+            cancelled=cancelled,
+        )
+    finally:
+        clear_request(rid)
+
+
+def claude_stream(
+    question: str,
+    *,
+    field: Optional[str] = None,
+    policy: Optional[str] = None,
+    region_id: Optional[str] = None,
+    run_id: Optional[str] = None,
+    session_id: str = "default",
+    model: Optional[str] = None,
+    review: bool = False,
+    light: bool = False,
+    replay_state: str = "survey",
+    target_lock_verified: bool = False,
+    planning_mode: bool = False,
+    request_id: Optional[str] = None,
+) -> Generator[Dict[str, Any], None, None]:
+    load_project_dotenv()
+    t0 = time.time()
+    rid = register_request(request_id)
+    yield {"event": "status", "data": {"phase": "start", "request_id": rid, "claude_configured": claude_configured()}}
+
+    if not claude_configured():
+        yield {"event": "fallback", "data": {"reason": "claude_not_configured"}}
+        reply = _offline_context_answer(
+            question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
+        )
+        yield {"event": "final", "data": reply}
+        clear_request(rid)
+        return
+
+    try:
+        session, ctx, messages = _prepare_ctx(
+            question=question,
+            field=field,
+            policy=policy,
+            region_id=region_id,
+            run_id=run_id,
+            session_id=session_id,
+            replay_state=replay_state,
+            target_lock_verified=target_lock_verified,
+            planning_mode=planning_mode,
+        )
+    except Exception as exc:  # noqa: BLE001
+        yield {"event": "error", "data": {"message": str(exc)}}
+        clear_request(rid)
+        return
+
+    if session.estimated_cost_usd >= session_spend_limit_usd() > 0:
+        yield {"event": "error", "data": {"message": "Session spend limit already reached"}}
+        if session.history and session.history[-1].role == "user":
+            session.history.pop()
+        clear_request(rid)
+        return
+
+    model_id = resolve_model(model, review=review, light=light)
+    usage = UsageAccumulator()
+    thinking_all: List[str] = []
+    final_text = ""
+    cancelled = False
+
+    try:
+        client = _client()
+        for round_i in range(max_tool_rounds()):
+            if is_cancelled(rid):
+                cancelled = True
+                break
+            yield {
+                "event": "status",
+                "data": {"phase": "model", "round": round_i + 1, "model": model_id, "request_id": rid},
+            }
+            with client.messages.stream(
+                model=model_id,
+                max_tokens=max_output_tokens(),
+                system=SYSTEM_PROMPT,
+                tools=TOOL_DEFINITIONS,
+                messages=messages,
+            ) as stream:
+                for event in stream:
+                    if is_cancelled(rid):
+                        cancelled = True
+                        break
+                    et = getattr(event, "type", None)
+                    if et == "content_block_delta":
+                        delta = getattr(event, "delta", None)
+                        dtype = getattr(delta, "type", None) if delta else None
+                        if dtype == "text_delta":
+                            chunk = getattr(delta, "text", "") or ""
+                            if chunk:
+                                yield {"event": "text_delta", "data": {"text": chunk}}
+                        elif dtype == "thinking_delta":
+                            # Keep thinking internal — do not stream to clients
+                            pass
+                    elif et == "content_block_start":
+                        block = getattr(event, "content_block", None)
+                        if block is not None and _block_type(block) == "tool_use":
+                            yield {
+                                "event": "tool_start",
+                                "data": {
+                                    "name": getattr(block, "name", None),
+                                    "id": getattr(block, "id", None),
+                                },
+                            }
+                if cancelled:
+                    break
+                resp = stream.get_final_message()
+
+            usage.add(resp.usage, model_id)
+            thinking_all.extend(extract_thinking_from_content(resp.content))
+            if _check_spend(session, usage):
+                final_text = extract_text_from_content(resp.content) or (
+                    "Stopped: configurable API spend limit reached."
+                )
+                break
+
+            if resp.stop_reason == "tool_use":
+                messages.append({"role": "assistant", "content": content_to_api_dicts(resp.content)})
+                tool_results = []
+                for block in resp.content:
+                    if _block_type(block) != "tool_use":
+                        continue
+                    if is_cancelled(rid):
+                        cancelled = True
+                        break
+                    name = block.name if not isinstance(block, dict) else block["name"]
+                    tool_id = block.id if not isinstance(block, dict) else block["id"]
+                    inp = (block.input if not isinstance(block, dict) else block.get("input")) or {}
+                    yield {"event": "tool_executing", "data": {"name": name, "input": dict(inp)}}
+                    result = execute_tool(name, dict(inp), ctx)
+                    yield {
+                        "event": "tool_result",
+                        "data": {"name": name, "summary": _summarize_tool(result), "result": result},
+                    }
+                    if name == "ui_workspace_action" and ctx.ui_actions:
+                        yield {"event": "ui_action", "data": ctx.ui_actions[-1]}
+                    tool_results.append(
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": tool_id,
+                            "content": json.dumps(result, default=str)[:12000],
+                        }
+                    )
+                if cancelled:
+                    break
+                messages.append({"role": "user", "content": tool_results})
+                continue
+
+            final_text = extract_text_from_content(resp.content)
+            break
+        else:
+            final_text = (
+                f"Reached tool-round bound. Tools used: {[t['name'] for t in ctx.tool_trace]}."
+            )
+
+        if cancelled and not final_text:
+            final_text = "Investigation cancelled by user."
+
+        reply = _finalize_reply(
+            text=final_text,
+            ctx=ctx,
+            usage=usage,
+            engine="claude_tool_agent_v1_stream",
+            session=session,
+            thinking=thinking_all,
+            model_id=model_id,
+            cancelled=cancelled,
+        )
+        reply["elapsed_s"] = round(time.time() - t0, 3)
+        reply["request_id"] = rid
+        for action in ctx.ui_actions:
+            yield {"event": "ui_action", "data": action}
+        yield {"event": "usage", "data": reply["token_usage"]}
+        yield {"event": "final", "data": reply}
+    except Exception as exc:  # noqa: BLE001
+        yield {"event": "fallback", "data": {"reason": "claude_error", "message": str(exc)[:500]}}
+        if session.history and session.history[-1].role == "user":
+            session.history.pop()
+        reply = _offline_context_answer(
+            question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
+        )
+        reply["claude_fallback_reason"] = str(exc)[:500]
+        yield {"event": "final", "data": reply}
+    finally:
+        clear_request(rid)
+
+
+def _offline_context_answer(question: str, *, field, policy, region_id, run_id, session_id, planning_mode: bool):
+    if planning_mode:
+        run = get_run(run_id)
+        return {"answer": "Prospective mode: reference scores and retrospective conclusions are withheld. Inspect survey channels and frozen targets in Measurement Planning, or switch explicitly to retrospective evaluation.",
+                "run_id": run.run_id, "calculated_evidence": [], "citations": [], "tools_used": [],
+                "engine": "deterministic_prospective_guard", "reliability_status": "WITHHELD", "claude_enabled": False}
+    return det.answer(question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id)
+
+
+def answer_with_claude_or_fallback(
+    question: str,
+    *,
+    field: Optional[str] = None,
+    policy: Optional[str] = None,
+    region_id: Optional[str] = None,
+    run_id: Optional[str] = None,
+    session_id: str = "default",
+    force_offline: bool = False,
+    review: bool = False,
+    light: bool = False,
+    model: Optional[str] = None,
+    replay_state: str = "survey",
+    target_lock_verified: bool = False,
+    planning_mode: bool = False,
+    request_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    load_project_dotenv()
+    if force_offline or not claude_configured():
+        reply = _offline_context_answer(
+            question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
+        )
+        reply["claude_enabled"] = False
+        return reply
+    try:
+        return claude_answer(
+            question,
+            field=field,
+            policy=policy,
+            region_id=region_id,
+            run_id=run_id,
+            session_id=session_id,
+            model=model,
+            review=review,
+            light=light,
+            replay_state=replay_state,
+            target_lock_verified=target_lock_verified,
+            planning_mode=planning_mode,
+            request_id=request_id,
+        )
+    except Exception as exc:  # noqa: BLE001
+        reply = _offline_context_answer(
+            question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
+        )
+        reply["claude_enabled"] = False
+        reply["claude_fallback_reason"] = str(exc)[:500]
+        reply["engine"] = "deterministic_scientific_tools_v3_fallback"
+        return reply
