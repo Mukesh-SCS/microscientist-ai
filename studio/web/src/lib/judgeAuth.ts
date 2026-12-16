@@ -34,6 +34,9 @@ export function judgeAuthHeaders(): Record<string, string> {
 export function pathNeedsJudgeAuth(path: string): boolean {
   return (
     path.startsWith("/api/agent/") ||
-    path.startsWith("/api/auth/")
+    path.startsWith("/api/auth/") ||
+    path.startsWith("/api/results/window-metrics?") ||
+    path.startsWith("/api/replay/steps?") ||
+    /^\/api\/preview\/[^/]+\/afm\?/.test(path)
   );
 }

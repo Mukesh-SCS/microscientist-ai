@@ -32,7 +32,7 @@ async function runBrowser(browserType, name) {
   const apiHits = [];
   page.on("request", (req) => {
     const u = req.url();
-    if (u.includes("127.0.0.1:8000") || u.includes("localhost:8000")) apiHits.push(u);
+    if (/^https?:/.test(u) && (!u.startsWith(BASE) || new URL(u).pathname.includes("/api/"))) apiHits.push(u);
   });
 
   const report = { browser: name, base: BASE, pages: [], onnx: null, specimens: [], apiHits: [], ok: true, errors: [] };

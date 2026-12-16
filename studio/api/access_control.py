@@ -88,9 +88,9 @@ def verify_access_code(code: str) -> bool:
 def client_ip_key(request: Request) -> str:
     """Stable IP-derived key for failed-auth rate limits (never keyed on arbitrary Bearer tokens)."""
     host = request.client.host if request.client else "unknown"
-    # Prefer first X-Forwarded-For hop when present (Render / proxies)
-    xff = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
-    raw = xff or host
+    # Use the ASGI peer resolved by the server's trusted proxy configuration.
+    # A visitor-supplied first forwarding hop must never select a session owner.
+    raw = host
     return "ip:" + hashlib.sha256(raw.encode()).hexdigest()[:24]
 
 
@@ -178,37 +178,19 @@ def credentials_request_allowed(request: Request) -> bool:
     xf_proto = (request.headers.get("x-forwarded-proto") or "").strip().lower()
     url_scheme = (request.url.scheme or "").lower()
 
-    def _is_https(scheme: str, proto: str) -> bool:
-        return scheme == "https" or proto == "https"
-
-    def _origin_ok(raw: str) -> bool:
-        if not raw:
-            return False
-        try:
-            p = urlparse(raw)
-        except Exception:
-            return False
-        if p.scheme == "https":
-            return True
-        # Same-origin local development
-        if p.scheme in ("http",) and (p.hostname or "") in ("127.0.0.1", "localhost", "::1"):
-            return True
+    local = request.url.hostname in {"testserver", "127.0.0.1", "localhost", "::1"}
+    if not local and url_scheme != "https" and xf_proto != "https":
         return False
-
-    # TestClient / server-side calls often omit Origin — allow only loopback hosts
-    if not origin and not referer:
-        if host.startswith("testserver") or host.startswith("127.0.0.1") or host.startswith("localhost"):
-            return True
-        # Production Render with no Origin still allowed when TLS terminated (X-Forwarded-Proto)
-        if _is_https(url_scheme, xf_proto):
-            return True
+    source = origin or referer
+    if not source:
+        return True
+    try:
+        parsed = urlparse(source)
+        if local:
+            return parsed.scheme in {"http", "https"} and parsed.hostname in {"127.0.0.1", "localhost", "::1", "testserver"}
+        return parsed.scheme == "https" and parsed.netloc.lower() == host
+    except ValueError:
         return False
-
-    if origin and _origin_ok(origin):
-        return True
-    if referer and _origin_ok(referer):
-        return True
-    return False
 
 
 def require_secure_credentials(request: Request) -> None:

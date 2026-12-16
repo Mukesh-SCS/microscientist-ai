@@ -22,6 +22,7 @@ type Props = {
   arrayHint?: { height: number; width: number };
   pitchUm?: number;
   syncDisabled?: boolean;
+  registration?: string;
 };
 
 const CMAPS: Record<string, string> = {
@@ -41,6 +42,7 @@ export function MicroscopeViewer({
   arrayHint,
   pitchUm,
   syncDisabled = true,
+  registration,
 }: Props) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -138,7 +140,7 @@ export function MicroscopeViewer({
       action={
         <div className="flex items-center gap-2">
           {badge ? <Badge tone="warn">{badge}</Badge> : null}
-          {syncDisabled ? <Badge>Sync off · LIMITED</Badge> : <Badge tone="ok">Synced</Badge>}
+          {syncDisabled ? <Badge>Sync off{registration && " · " + registration}</Badge> : <Badge tone="ok">Synced</Badge>}
         </div>
       }
     >

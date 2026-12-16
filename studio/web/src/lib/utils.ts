@@ -15,13 +15,14 @@ export function shortApiError(raw: string, fallback = "Request failed"): string 
     if (j?.backend_unreachable) {
       return "API unreachable — confirm Studio backend is running (port 8000).";
     }
+    if (j?.detail) return fallback + ". Refresh Studio and check the selected session.";
     if (typeof j?.message === "string" && j.message) return j.message;
     if (typeof j?.reason === "string" && j.reason) return j.reason;
     if (typeof j?.status === "string" && j.status === "demo_unavailable") {
       return "Demo API path unavailable.";
     }
   } catch {
-    /* not JSON */
+    if (/^[<{[]/.test(text)) return fallback;
   }
   if (text.length > 240) return `${text.slice(0, 240)}…`;
   return text;

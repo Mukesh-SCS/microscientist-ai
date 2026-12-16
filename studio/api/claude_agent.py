@@ -96,8 +96,8 @@ Rules:
 13. If evidence is insufficient, abstain explicitly.
 """
 
-# request_id -> (cancel Event, owner identity)
-_CANCEL: Dict[str, Tuple[threading.Event, str]] = {}
+# Bind cancellation to the server session, independently of the scoped chat history.
+_CANCEL: Dict[str, Tuple[threading.Event, str, str]] = {}
 _CANCEL_LOCK = threading.Lock()
 
 
@@ -286,24 +286,24 @@ def agent_status() -> Dict[str, Any]:
     }
 
 
-def register_request(request_id: Optional[str] = None, *, identity: str = "") -> str:
+def register_request(request_id: Optional[str] = None, *, identity: str = "", session_id: str = "") -> str:
     rid = request_id or str(uuid.uuid4())
     with _CANCEL_LOCK:
         existing = _CANCEL.get(rid)
-        if existing is not None and not existing[0].is_set():
+        if existing is not None:
             raise RuntimeError("duplicate_active_request_id")
-        _CANCEL[rid] = (threading.Event(), identity or "")
+        _CANCEL[rid] = (threading.Event(), identity or "", session_id)
     return rid
 
 
-def cancel_request(request_id: str, *, identity: Optional[str] = None) -> bool:
+def cancel_request(request_id: str, *, identity: Optional[str] = None, session_id: str = "") -> bool:
     """Cancel only when the caller identity owns the request."""
     with _CANCEL_LOCK:
         entry = _CANCEL.get(request_id)
         if not entry:
             return False
-        ev, owner = entry
-        if not owner or identity is None or owner != identity:
+        ev, owner, sid = entry
+        if sid != session_id or not owner or identity is None or owner != identity:
             return False
         ev.set()
         return True
@@ -649,7 +649,7 @@ class ToolContext:
 
 
 def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
-    from studio.api.synthetic_demo import synthetic_field_catalog
+    from studio.api.synthetic_demo import is_synthetic_field, synthetic_field_catalog
 
     fields = [
         {
@@ -681,6 +681,8 @@ def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
         fields.append(
             {
                 "id": s["id"],
+                "label": s["label"],
+                "survey_channels": _survey_channels(s),
                 "material": "synthetic",
                 "has_bsd": s["has_bsd"],
                 "registration": "SYNTHETIC_KNOWN",
@@ -697,7 +699,10 @@ def _tool_list_datasets(ctx: ToolContext) -> Dict[str, Any]:
     ]
     return {
         "tool": "list_datasets",
-        "active_run_id": ctx.run.run_id if ctx.run else None,
+        "active_run_id": "synthetic_demo" if is_synthetic_field(ctx.field or "") else (ctx.run.run_id if ctx.run else None),
+        "evaluation_run_id": ctx.run.run_id if ctx.run else None,
+        "active_field": ctx.field,
+        "active_policy": ctx.policy,
         "fields": fields,
         "experiments": experiments,
         "sponsor_imagery_upload": False,
@@ -717,9 +722,9 @@ def _tool_inspect_channel(ctx: ToolContext, field: str, channel: str) -> Dict[st
             "image_bytes_returned": False,
         }
     mods = det.tool_get_available_modalities(field)
-    available = True
-    if channel in ("gmag", "bsd", "qsum") and field == "wire_60um":
-        available = False
+    from studio.api.synthetic_demo import is_synthetic_field
+
+    available = bool(mods["bsd"]) if channel in ("gmag", "bsd", "qsum") else channel in ("se", "afm")
     if channel == "eds":
         return {
             "tool": "inspect_channel",
@@ -735,7 +740,7 @@ def _tool_inspect_channel(ctx: ToolContext, field: str, channel: str) -> Dict[st
         "field": field,
         "channel": channel,
         "available": available,
-        "registration": "LIMITED",
+        "registration": "SYNTHETIC_KNOWN" if is_synthetic_field(field) else "LIMITED",
         "image_bytes_returned": False,
         "modalities": mods,
         "preview_endpoint_hint": f"/api/preview/{field}/{channel}" if available else None,
@@ -820,7 +825,7 @@ def _tool_elemental(field: str) -> Dict[str, Any]:
             "Insufficient development support to freeze a Cu/Zn threshold. "
             "Intensity maps are not validated composition."
         ),
-        "intensity_maps_may_exist_locally": field != "wire_60um",
+        "intensity_maps_may_exist_locally": det.tool_get_available_modalities(field)["eds_intensity_maps"],
     }
 
 
@@ -1097,13 +1102,29 @@ def _summarize_tool(result: Dict[str, Any]) -> Dict[str, Any]:
     return {k: result[k] for k in keys if k in result}
 
 
+def _survey_channels(specimen):
+    return ["se", "gmag", "qsum"] if specimen["has_bsd"] else ["se"]
+
+
 def _workspace_context_message(ctx: ToolContext) -> str:
     from studio.api.naming import experiment_label, field_label, policy_label
 
+    from studio.api.synthetic_demo import is_synthetic_field, resolve_specimen
+
+    if is_synthetic_field(ctx.field or ""):
+        specimen = resolve_specimen(ctx.field)
+        experiment = (
+            f"- experiment: {experiment_label('synthetic_demo')} (synthetic_world_v2)\n"
+            f"- survey channels: {', '.join(_survey_channels(specimen))}. "
+            "SE is secondary electron, gmag and qsum are BSD magnitude and sum. "
+            "AFM is a held-out topographic reference, never a survey input.\n"
+            f"- comparison artifacts only: {ctx.run.run_id}. Do not attribute their results to this specimen.\n"
+        )
+    else:
+        experiment = (f"- experiment: {experiment_label(ctx.run.run_id)} (run_id={ctx.run.run_id})\n"
+                      f"- scientific_status: {ctx.run.scientific_status}\n")
     return (
-        "Active Studio workspace context (authoritative for defaults):\n"
-        f"- experiment: {experiment_label(ctx.run.run_id)} (run_id={ctx.run.run_id})\n"
-        f"- scientific_status: {ctx.run.scientific_status}\n"
+        f"Active Studio workspace context (authoritative for defaults):\n{experiment}"
         f"- specimen: {field_label(ctx.field or '')} (field={ctx.field})\n"
         f"- selection_method: {policy_label(ctx.policy or '')} (policy={ctx.policy})\n"
         f"- region_id: {ctx.region_id}\n"
@@ -1427,7 +1448,8 @@ def claude_answer(
     if not spend_ledger.ledger_available():
         raise RuntimeError("spend_ledger_unavailable")
 
-    rid = register_request(request_id, identity=identity)
+    studio_id = session_id.partition(":")[0]
+    rid = register_request(request_id, identity=identity, session_id=studio_id)
     session, ctx, messages = _prepare_ctx(
         question=question,
         field=field,
@@ -1469,7 +1491,7 @@ def claude_answer(
             try:
                 last_reservation, call_max_out = _reserve_round(
                     identity=identity,
-                    session_key=session_id,
+                    session_key=studio_id,
                     request_id=rid,
                     model_id=model_id,
                     estimated_input_tokens=est_in,
@@ -1510,7 +1532,7 @@ def claude_answer(
             try:
                 from studio.api.studio_sessions import record_spend_global
 
-                record_spend_global(round_usage.cost(), session_key=session_id)
+                record_spend_global(round_usage.cost(), session_key=studio_id)
             except Exception:
                 pass
             thinking_all.extend(extract_thinking_from_content(resp.content))
@@ -1616,7 +1638,8 @@ def claude_stream(
 
     load_project_dotenv()
     t0 = time.time()
-    rid = register_request(request_id, identity=identity)
+    studio_id = session_id.partition(":")[0]
+    rid = register_request(request_id, identity=identity, session_id=studio_id)
     yield {"event": "status", "data": {"phase": "start", "request_id": rid, "claude_configured": claude_configured()}}
 
     if not claude_configured():
@@ -1629,7 +1652,7 @@ def claude_stream(
         return
 
     if not spend_ledger.ledger_available():
-        yield {"event": "error", "data": {"message": "Spend ledger unavailable — Claude disabled (fail-closed)."}}
+        yield {"event": "error", "data": {"code": "ledger_unavailable", "message": "Spend ledger unavailable."}}
         clear_request(rid)
         return
 
@@ -1646,7 +1669,7 @@ def claude_stream(
             planning_mode=planning_mode,
         )
     except Exception as exc:  # noqa: BLE001
-        yield {"event": "error", "data": {"message": str(exc)[:200]}}
+        yield {"event": "error", "data": {"message": "Workspace unavailable. Check the selected experiment."}}
         clear_request(rid)
         return
 
@@ -1685,7 +1708,7 @@ def claude_stream(
             try:
                 last_reservation, call_max_out = _reserve_round(
                     identity=identity,
-                    session_key=session_id,
+                    session_key=studio_id,
                     request_id=rid,
                     model_id=model_id,
                     estimated_input_tokens=est_in,
@@ -1759,7 +1782,7 @@ def claude_stream(
             try:
                 from studio.api.studio_sessions import record_spend_global
 
-                record_spend_global(round_usage.cost(), session_key=session_id)
+                record_spend_global(round_usage.cost(), session_key=studio_id)
             except Exception:
                 pass
             thinking_all.extend(extract_thinking_from_content(resp.content))
@@ -1896,8 +1919,8 @@ def _offline_context_answer(question: str, *, field, policy, region_id, run_id, 
             notes = ["Secondary Electron (SE) survey is available for navigation and planning."]
             if is_synthetic_field(fid):
                 meta = resolve_specimen(fid)
+                channels = _survey_channels(meta)
                 if meta.get("has_bsd"):
-                    channels.extend(["gmag", "qsum"])
                     notes.append("BSD magnitude / sum maps are available on this synthetic specimen.")
                 else:
                     notes.append("BSD is unavailable on this specimen (SEM-only / missing_bsd).")
@@ -1908,14 +1931,19 @@ def _offline_context_answer(question: str, *, field, policy, region_id, run_id, 
             else:
                 channels.extend(["gmag", "qsum"] if fid != "wire_60um" else [])
                 notes.append("Registration is LIMITED on real fields; AFM is scoring-only after lock+reveal.")
+            from studio.api.naming import field_label
+            if "topograph" in q or "height" in q:
+                notes.append("Acquire a co-located AFM height map to test the apparent relief. "
+                             "BSD magnitude alone is not a calibrated height measurement.")
             return {
                 "answer": (
-                    f"Prospective survey channels for {fid}: {', '.join(channels)}. "
+                    f"Prospective survey channels for {field_label(fid)}: {', '.join(channels)}. "
                     + " ".join(notes)
                     + " Retrospective metrics and held-out measurements remain withheld in planning mode."
                 ),
                 "run_id": run.run_id,
                 "field": fid,
+                "policy": policy,
                 "calculated_evidence": [{"survey_channels": channels}],
                 "citations": [],
                 "tools_used": ["inspect_channel"],
@@ -1991,7 +2019,7 @@ def answer_with_claude_or_fallback(
             question, field=field, policy=policy, region_id=region_id, run_id=run_id, session_id=session_id, planning_mode=planning_mode
         )
         reply["claude_enabled"] = False
-        reply["claude_fallback_reason"] = str(exc)[:500]
+        reply["claude_fallback_reason"] = type(exc).__name__
         code = str(exc)
         if "spend" in code or "cap" in code or "ledger" in code:
             reply["engine"] = "spend_limit_guard"

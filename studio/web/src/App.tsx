@@ -25,18 +25,18 @@ import {
   YAxis,
 } from "recharts";
 import { api, cn, shortApiError } from "./lib/utils";
-import { studioFetch, mediaUrl } from "./lib/studioFetch";
+import { studioFetch, mediaUrl, useReferenceImage } from "./lib/studioFetch";
 import { DEMO_MODE } from "./lib/config";
 import { DEMO_BANNER, DEMO_K_CURVES } from "./demo/artifacts";
 import { WorkspaceProvider, useWorkspace } from "./lib/store";
 import { experimentLabel, fieldLabel, friendlyToolName, channelLabel, policyLabel } from "./lib/naming";
 import { Badge, Button, Card, ErrorBanner, Stat } from "./components/ui";
 import { MicroscopeViewer, type RoiBox } from "./components/MicroscopeViewer";
-import {
-  clearJudgeAccessToken,
-  getJudgeAccessToken,
-  setJudgeAccessToken,
-} from "./lib/judgeAuth";
+import { POLICY_DISPLAY } from "./lib/naming";
+
+function displayEvidence(text = "") {
+  return text.replace(/\b[A-Z]\d?_[\w]+|\b[a-z]+_[\w]+/g, id => POLICY_DISPLAY[id] || id);
+}
 
 type Field = {
   id: string;
@@ -139,13 +139,6 @@ function Shell({
 }) {
   const ws = useWorkspace();
   const location = useLocation();
-  const [aiOk, setAiOk] = useState(false);
-  useEffect(() => {
-    studioFetch("/api/agent/status")
-      .then((r) => r.json())
-      .then((s) => setAiOk(Boolean(s.claude_configured)))
-      .catch(() => setAiOk(false));
-  }, []);
   // Auto-close the side panel when opening the dedicated AI Scientist page
   useEffect(() => {
     if (location.pathname === "/scientist" && ws.scientistOpen) {
@@ -263,7 +256,7 @@ function Shell({
               <select
                 className="mt-0.5 block min-w-[14rem] rounded border border-line bg-canvas px-2 py-1.5 text-xs text-ink"
                 value={isSyntheticActive ? "synthetic_demo" : (experiments.some((e) => e.run_id === ws.runId) ? ws.runId : experiments.find((e) => e.default)?.run_id || "")}
-                disabled={!experiments.length && !isSyntheticActive}
+                disabled={isSyntheticActive || !experiments.length}
                 onChange={(e) => {
                   if (e.target.value === "synthetic_demo") return;
                   ws.setRunId(e.target.value);
@@ -290,7 +283,7 @@ function Shell({
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {aiOk && <span className="text-[11px] text-accent">Claude connected</span>}
+            <span className="text-[11px] text-accent">{ws.ai.label}</span>
             <Badge tone={regTone}>
               Registration {activeReg}
               {activeReg === "SYNTHETIC_KNOWN" ? " · not instrument-validated" : ""}
@@ -458,6 +451,7 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
     }
   }, [meta, ws]);
 
+  const reference = useReferenceImage(ws.fieldId, ws.agentSessionId, ws.replayMode === "revealed");
   const hideRef = ws.replayMode === "survey" || ws.replayMode === "locked";
   const modality = hideRef && ws.channelId === "afm" ? "se" : ws.channelId;
   const isSyntheticField = ws.fieldId === "synthetic_demo" || ws.fieldId.startsWith("synth_");
@@ -540,7 +534,7 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
         ) : (
         <MicroscopeViewer
           title={`${channelLabel(modality)} · select region`}
-          src={mediaUrl(`/api/preview/${ws.fieldId}/${modality}${modality === "afm" && ws.agentSessionId ? `?session_id=${encodeURIComponent(ws.agentSessionId)}` : ""}`)}
+          src={modality === "afm" ? reference : mediaUrl(`/api/preview/${ws.fieldId}/${modality}`)}
           badge={modality === "afm" ? "Scoring channel" : "Survey"}
           caption={
             modality === "afm"
@@ -556,7 +550,8 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
           onSelectRoi={selectRank}
           arrayHint={modality === "afm" ? undefined : arrayHint}
           pitchUm={modality === "se" || isSyntheticField && modality !== "afm" ? geometry?.pitch : undefined}
-          syncDisabled
+          syncDisabled={!meta?.sync_navigation}
+          registration={registrationLabel}
         />
         )}
 
@@ -604,13 +599,13 @@ function WorkspacePage({ fields }: { fields: Field[] }) {
                 <span className="text-accent">{active.recommended_measurement}</span> · {active.reliability_state}
               </p>
               <p className="text-muted">Hypothesis: {active.potential_scientific_explanation}</p>
-              <p>{active.reason}</p>
+              <p>{displayEvidence(active.reason)}</p>
               <div className="grid grid-cols-2 gap-1 rounded border border-line p-2">
                 {Object.entries(active.evidence_values || {}).map(([k, v]) => (
-                  <div key={k}>{k}: {Number(v).toFixed(3)}</div>
+                  <div key={k}>{policyLabel(k).replace(/_/g, " ")}: {Number(v).toFixed(3)}</div>
                 ))}
               </div>
-              <details className="text-[11px] text-muted"><summary className="cursor-pointer">Scientific provenance and limitations</summary><p className="break-all mt-1">{active.region_id}</p><p>{active.provenance} · {active.limitations}</p></details>
+              <details className="text-[11px] text-muted"><summary className="cursor-pointer">Scientific provenance and limitations</summary><p className="break-all mt-1">{active.policy || ws.policyId} · {active.region_id}</p><p>{active.provenance} · {active.limitations}</p></details>
             </div>
           )}
         </Card>
@@ -710,7 +705,8 @@ function PlannerPage() {
         <Card title="Selected ROI detail">
           {active ? (
             <div className="space-y-2 p-3 text-xs">
-              <p className="font-medium">{active.region_id}</p>
+              <p className="font-medium">Region {active.rank} · {policyLabel(active.policy || ws.policyId)}</p>
+              <details><summary>Scientific provenance</summary>{active.region_id}</details>
               <p>
                 Stage:{" "}
                 {active.stage_coordinates_um
@@ -729,7 +725,7 @@ function PlannerPage() {
         <div className="h-64 p-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={compare.map((r) => ({
-              policy: r.policy === "M1_quadrant_evidence" ? "M1≡B5" : r.policy.replace(/_/g, " "),
+              policy: policyLabel(r.policy),
               coverage: r.coverage === "nan" || r.coverage === "" ? null : Number(r.coverage) * 100,
             }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="#243040" />
@@ -854,7 +850,7 @@ function DiscoveryPage() {
                       className={cn("w-full rounded border border-line px-2 py-1 text-left hover:bg-panel-2", ws.regionId === rid && "border-accent")}
                       onClick={() => selectRank(Number(t.rank))}
                     >
-                      {rid} · [{t.r0}:{t.r1},{t.c0}:{t.c1}]
+                      Region {t.rank} · [{t.r0}:{t.r1},{t.c0}:{t.c1}]
                     </button>
                   </li>
                 );
@@ -884,7 +880,12 @@ function DiscoveryPage() {
               <pre className="max-h-48 overflow-auto rounded bg-canvas p-2 text-[10px]">
                 {JSON.stringify(
                   {
+                    status: onnxOut.status,
+                    specimen: ws.fieldId,
                     mode: onnxOut.mode,
+                    recon_tensor_len: onnxOut.recon_tensor_len,
+                    recon_tensor_pass: onnxOut.recon_tensor_pass,
+                    vs_recorded_recon_max_abs: onnxOut.vs_recorded_recon_max_abs,
                     backend: onnxOut.backend,
                     scientific_status: onnxOut.scientific_status,
                     vs_recorded_embedding_max_abs: onnxOut.vs_recorded_embedding_max_abs,
@@ -919,10 +920,10 @@ function SyntheticEvaluationPage() {
     <p className="text-sm text-muted">Frozen synthetic benchmarks, not scores for the selected demonstration specimen. Different eligibility counts are shown explicitly.</p>
     <ErrorBanner message={error} />
     <Card title="Factorial study · 100 synthetic specimens">
-      <div className="space-y-2 p-4">{rows.map(x => <div key={x.method} className="space-y-1"><div className="flex justify-between gap-2 text-xs"><span>{x.method.replaceAll("_", " ")} (n={x.n})</span><b>{(x.mean*100).toFixed(2)}%</b></div><div className="h-2 bg-panel-2 rounded"><div className="h-2 bg-accent rounded" style={{width: `${x.mean*100}%`}}/></div></div>)}</div>
+      <div className="space-y-2 p-4">{rows.map(x => <div key={x.method} className="space-y-1"><div className="flex justify-between gap-2 text-xs"><span>{policyLabel(x.method).replaceAll("_", " ")} (n={x.n})</span><b>{(x.mean*100).toFixed(2)}%</b></div><div className="h-2 bg-panel-2 rounded"><div className="h-2 bg-accent rounded" style={{width: `${x.mean*100}%`}}/></div></div>)}</div>
     </Card>
-    <Card title="Actual coverage versus acquisition budget"><div className="h-80 p-3"><ResponsiveContainer width="100%" height="100%"><LineChart data={curves}><CartesianGrid stroke="#243040"/><XAxis dataKey="K"/><YAxis unit="%"/><Tooltip/><Legend/>{keys.map((key,i)=><Line key={key} dataKey={key} name={key.replaceAll("_", " ")} stroke={["#94a3b8","#38bdf8","#eab308","#2dd4bf","#c084fc"][i]} dot={true}/>)}</LineChart></ResponsiveContainer></div></Card>
-    <Card title="Independent residual GP study · up to 40 specimens"><div className="space-y-2 p-4">{residual.map(x => <div key={x.method} className="flex justify-between gap-2 text-sm"><span>{x.method.replaceAll("_", " ")} (n={x.n})</span><b>{(x.mean*100).toFixed(2)}%</b></div>)}<p className="text-xs text-muted">See paired common-specimen confidence intervals in Scientific Reports. The static physical prior explains most of the residual GP improvement. Learned representations did not improve the original factorial.</p></div></Card>
+    <Card title="Actual coverage versus acquisition budget"><div className="h-80 p-3"><ResponsiveContainer width="100%" height="100%"><LineChart data={curves}><CartesianGrid stroke="#243040"/><XAxis dataKey="K"/><YAxis unit="%"/><Tooltip/><Legend/>{keys.map((key,i)=><Line key={key} dataKey={key} name={policyLabel(key).replaceAll("_", " ")} stroke={["#94a3b8","#38bdf8","#eab308","#2dd4bf","#c084fc"][i]} dot={true}/>)}</LineChart></ResponsiveContainer></div></Card>
+    <Card title="Independent residual GP study · up to 40 specimens"><div className="space-y-2 p-4">{residual.map(x => <div key={x.method} className="flex justify-between gap-2 text-sm"><span>{policyLabel(x.method).replaceAll("_", " ")} (n={x.n})</span><b>{(x.mean*100).toFixed(2)}%</b></div>)}<p className="text-xs text-muted">See paired common-specimen confidence intervals in Scientific Reports. The static physical prior explains most of the residual GP improvement. Learned representations did not improve the original factorial.</p></div></Card>
     <Card title="Scientific limitations"><p className="p-4 text-sm text-muted">No real-instrument validation. Individual demo-specimen random distributions and registration sensitivity are not available. Negative results are retained.</p></Card>
   </div>;
 }
@@ -969,7 +970,7 @@ function EvaluationPage() {
   const barData = baseline
     .filter((r) => r.policy !== "M1_quadrant_evidence") // group: show B5; M1≡B5
     .map((r) => ({
-      name: r.policy === "B5_bsd_diffmag" ? "B5/M1≡" : r.policy,
+      name: policyLabel(r.policy),
       coverage: r.coverage && r.coverage !== "nan" ? Number(r.coverage) * 100 : null,
       n_proxy: r.n_proxy ? Number(r.n_proxy) : null,
       overlap: r.n_ref_overlap ? Number(r.n_ref_overlap) : null,
@@ -1032,10 +1033,10 @@ function EvaluationPage() {
                 <YAxis unit="%" tick={{ fill: "#8b9aab", fontSize: 10 }} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="B0_random" stroke="#94a3b8" dot={false} />
-                <Line type="monotone" dataKey="B1_se_contrast" stroke="#38bdf8" dot={false} />
-                <Line type="monotone" dataKey="M1_quadrant_evidence" stroke="#f0a202" dot={false} name="M1≡B5" />
-                <Line type="monotone" dataKey="M2_reliability_fusion" stroke="#2dd4bf" dot={false} name="M2 equal-weight" />
+                <Line type="monotone" dataKey="B0_random" name={policyLabel("B0_random")} stroke="#94a3b8" dot={false} />
+                <Line type="monotone" dataKey="B1_se_contrast" name={policyLabel("B1_se_contrast")} stroke="#38bdf8" dot={false} />
+                <Line type="monotone" dataKey="M1_quadrant_evidence" stroke="#f0a202" dot={false} name={policyLabel("M1_quadrant_evidence")} />
+                <Line type="monotone" dataKey="M2_reliability_fusion" stroke="#2dd4bf" dot={false} name={policyLabel("M2_reliability_fusion")} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -1088,7 +1089,7 @@ function EvaluationPage() {
         <ul className="max-h-40 space-y-1 overflow-auto p-3 text-xs">
           {fail.map((f, i) => (
             <li key={i} className="border-b border-line py-1">
-              <span className="text-ink">{f.policy}</span>: {f.issue} — {f.detail}
+              <span className="text-ink">{policyLabel(f.policy)}</span>: {displayEvidence(f.issue)} — {displayEvidence(f.detail)}
             </li>
           ))}
         </ul>
@@ -1120,13 +1121,13 @@ type AgentReply = {
   request_id?: string;
 };
 
-type ChatMsg = {
+export type ChatMsg = {
   role: "user" | "assistant" | "system";
   text: string;
   meta?: AgentReply | null;
 };
 
-type ToolEvent = { name: string; phase: string; detail?: string };
+export type ToolEvent = { name: string; phase: string; detail?: string };
 
 type UiAction = {
   page?: string;
@@ -1147,52 +1148,17 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
   const [q, setQ] = useState(
     "",
   );
-  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
-  const [streamText, setStreamText] = useState("");
-  const [tools, setTools] = useState<ToolEvent[]>([]);
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [requestId, setRequestId] = useState<string | null>(null);
-  const [aiStatus, setAiStatus] = useState<{
-    claude_configured?: boolean;
-    approved_models?: string[];
-    default_model?: string | null;
-    public_claude_enabled?: boolean;
-    judge_token_configured?: boolean;
-    ai_offline_forced?: boolean;
-  } | null>(null);
+  const ai = ws.ai;
+  const { status: aiStatus, label: stateLabel, unlocked: judgeUnlocked, busy, changing: unlockBusy,
+    msgs, setMsgs, streamText, setStreamText, tools, setTools, err, setErr, forceOffline, setForceOffline, cancel } = ai;
   const [model, setModel] = useState(() => (DEMO_MODE ? "" : localStorage.getItem(AI_MODEL_KEY) || ""));
-  const [forceOffline, setForceOffline] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
-  const [judgeUnlocked, setJudgeUnlocked] = useState(() => Boolean(getJudgeAccessToken()));
   const [accessCode, setAccessCode] = useState("");
-  const [unlockBusy, setUnlockBusy] = useState(false);
-  const [claudeUiState, setClaudeUiState] = useState<string>("offline");
-  const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
-    if (DEMO_MODE) {
-      clearJudgeAccessToken();
-      setJudgeUnlocked(false);
-      setClaudeUiState("offline");
-      setAiStatus({ claude_configured: false, public_claude_enabled: false });
-      return;
-    }
-    studioFetch("/api/agent/status")
-      .then((r) => r.json())
-      .then((s) => {
-        setAiStatus(s);
-        const configured = Boolean(s.claude_configured);
-        const pub = Boolean(s.public_claude_enabled);
-        const tokenOk = Boolean(s.judge_token_configured);
-        if (!configured || s.ai_offline_forced) setClaudeUiState("offline");
-        else if (!pub || !tokenOk) setClaudeUiState("offline");
-        else if (!getJudgeAccessToken()) setClaudeUiState("auth_required");
-        else setClaudeUiState("connected");
-      })
-      .catch(() => setClaudeUiState("unavailable"));
-  }, []);
+    setReviewMode(false);
+    setAccessCode("");
+  }, [ws.agentSessionId, ws.fieldId, ws.policyId, ws.runId]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -1200,8 +1166,8 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
 
   const applyUiActions = (actions: UiAction[]) => {
     for (const a of actions) {
-      if (a.field) ws.setFieldId(a.field);
-      if (a.policy) ws.setPolicyId(a.policy);
+      if (a.field && a.field !== ws.fieldId) ws.setFieldId(a.field);
+      if (a.policy && a.policy !== ws.policyId) ws.setPolicyId(a.policy);
       if (a.clear_region) ws.clearRegion();
       else if (a.region_id) ws.selectRegion(a.region_id);
       if (a.channel) ws.setChannelId(a.channel);
@@ -1212,25 +1178,10 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const cancel = () => {
-    if (requestId) {
-      studioFetch("/api/agent/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request_id: requestId }),
-      }).catch(() => undefined);
-    }
-    abortRef.current?.abort();
-    setBusy(false);
-  };
-
   const ask = async (question: string) => {
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    const rid = crypto.randomUUID();
-    setRequestId(rid);
-    setErr(null);
-    setBusy(true);
+    const job = ai.begin();
+    if (!job) return;
+    const { ctrl, id: rid } = job;
     setStreamText("");
     setTools([]);
     setMsgs((m) => [...m, { role: "user", text: question }]);
@@ -1240,8 +1191,9 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
       field: ws.fieldId,
       policy: ws.policyId,
       region_id: ws.regionId,
-      run_id: ws.runId,
-      session_id: ws.agentSessionId,
+      run_id: ws.fieldId.startsWith("synth") ? undefined : ws.runId,
+      evaluation_run_id: ws.runId,
+      session_id: job.sid,
       model: model || undefined,
       force_offline: forceOffline,
       replay_state: ws.replayMode,
@@ -1251,27 +1203,23 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
     };
 
     try {
-      const useClaudeStream =
-        !DEMO_MODE &&
-        !forceOffline &&
-        aiStatus?.claude_configured === true &&
-        aiStatus?.public_claude_enabled === true &&
-        Boolean(getJudgeAccessToken());
-
+      const useClaudeStream = await ai.verify(job);
+      if (ctrl.signal.aborted) return;
       if (!useClaudeStream) {
         const r = await studioFetch("/api/agent/ask", {
           method: "POST",
           signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...body, force_offline: forceOffline || !getJudgeAccessToken() }),
+          body: JSON.stringify({ ...body, force_offline: true }),
         });
-        if (!r.ok) throw new Error(await r.text());
+        if (!r.ok) throw r.status;
         const data = (await r.json()) as AgentReply & {session?: {session_id?: string}};
-        if (data.session?.session_id) ws.setAgentSessionId(data.session.session_id);
+        if (ctrl.signal.aborted) return;
+        if (data.session?.session_id && data.session.session_id !== job.sid) throw 410;
         setMsgs((m) => [...m, { role: "assistant", text: data.answer, meta: data }]);
         if (data.ui_actions?.length) applyUiActions(data.ui_actions as UiAction[]);
         if (data.reliability_status === "USAGE_LIMIT" || data.engine === "spend_limit_guard") {
-          setClaudeUiState("usage_limit");
+          ai.failure(402);
         }
         return;
       }
@@ -1282,20 +1230,15 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (r.status === 401 || r.status === 403) {
-        clearJudgeAccessToken();
-        setJudgeUnlocked(false);
-        setClaudeUiState("auth_required");
-        throw new Error("Claude authorization expired or revoked. Unlock again.");
-      }
-      if (!r.ok || !r.body) throw new Error(await r.text());
-
+      if (!r.ok || !r.body) throw r.status;
+      let completed = false;
       const reader = r.body.getReader();
       const decoder = new TextDecoder();
       let buf = "";
       let assembled = "";
       while (true) {
         const { done, value } = await reader.read();
+        if (ctrl.signal.aborted) return;
         if (done) break;
         buf += decoder.decode(value, { stream: true });
         const parts = buf.split("\n\n");
@@ -1315,10 +1258,9 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
           } catch {
             continue;
           }
-          if (event === "session" && typeof data.session_id === "string") ws.setAgentSessionId(data.session_id);
-          else if (event === "error") {
-            setErr(String(data.message || "Agent error"));
-            if (data.code === "usage_limit") setClaudeUiState("usage_limit");
+          if (event === "session" && data.session_id !== job.sid) throw 410;
+          if (event === "error") {
+            throw data.code || "provider";
           } else if (event === "text_delta" && typeof data.text === "string") {
             assembled += data.text;
             setStreamText(assembled);
@@ -1326,69 +1268,32 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
             setTools((t) => [...t, { name: String(data.name || "?"), phase: event, detail: JSON.stringify(data.input || {}) }]);
           } else if (event === "tool_result") {
             setTools((t) => [...t, { name: String(data.name || "?"), phase: "result", detail: JSON.stringify(data.summary || {}) }]);
-          } else if (event === "ui_action") {
-            applyUiActions([data as UiAction]);
-          } else if (event === "status" && data.request_id) {
-            setRequestId(String(data.request_id));
           } else if (event === "final") {
+            completed = true;
             const final = data as AgentReply;
             const text = final.answer || assembled;
             setMsgs((m) => [...m, { role: "assistant", text, meta: final }]);
             setStreamText("");
             if (final.ui_actions?.length) applyUiActions(final.ui_actions as UiAction[]);
           } else if (event === "fallback") {
+            ai.failure("provider");
             setTools((t) => [...t, { name: "fallback", phase: "offline", detail: String(data.reason || "") }]);
           }
         }
       }
+      if (!completed) throw "provider";
     } catch (e) {
-      const errObj = e as Error;
-      if (errObj.name !== "AbortError") setErr(errObj.message);
+      if (!ctrl.signal.aborted) ai.failure(e);
     } finally {
-      setBusy(false);
-      abortRef.current = null;
+      ai.finish(job);
     }
   };
 
-  const unlockClaude = async () => {
-    if (DEMO_MODE) return;
-    setUnlockBusy(true);
-    setErr(null);
-    try {
-      const r = await studioFetch("/api/auth/unlock-claude", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ access_code: accessCode }),
-      });
-      if (!r.ok) throw new Error(await r.text());
-      setJudgeAccessToken(accessCode);
-      setJudgeUnlocked(true);
-      setAccessCode("");
-      setClaudeUiState("connected");
-    } catch (e) {
-      setErr((e as Error).message || "Unlock failed");
-      clearJudgeAccessToken();
-      setJudgeUnlocked(false);
-      setClaudeUiState("auth_required");
-    } finally {
-      setUnlockBusy(false);
-    }
+  const unlockClaude = () => {
+    const code = accessCode.trim().replace(/^Bearer\s+/i, "");
+    setAccessCode("");
+    void ai.rotate(code);
   };
-
-  const lockClaude = () => {
-    clearJudgeAccessToken();
-    setJudgeUnlocked(false);
-    setClaudeUiState(aiStatus?.claude_configured && aiStatus?.public_claude_enabled ? "auth_required" : "offline");
-    void studioFetch("/api/auth/lock-claude", { method: "POST" }).catch(() => undefined);
-  };
-
-  const stateLabel =
-    busy ? "Investigating"
-      : claudeUiState === "connected" && judgeUnlocked ? "Claude connected"
-      : claudeUiState === "auth_required" ? "Claude available — authorization required"
-      : claudeUiState === "usage_limit" ? "Usage limit reached"
-      : claudeUiState === "unavailable" ? "Service temporarily unavailable"
-      : "Offline assistant";
 
   const suggested = [
     "Which survey channels are available on this specimen?",
@@ -1404,12 +1309,12 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
           <div>
             <p className="text-sm font-medium text-ink">AI Scientist</p>
             <p className="text-[10px] text-muted">
-              {experimentLabel(ws.runId)} · {fieldLabel(ws.fieldId)}
+              {experimentLabel(ws.fieldId.startsWith("synth") ? "synthetic_demo" : ws.runId)} · {fieldLabel(ws.fieldId)} · {policyLabel(ws.policyId)}
             </p>
           </div>
           <span className="text-[11px] text-accent">{stateLabel}</span>
         </div>
-        {!DEMO_MODE && claudeUiState === "auth_required" && (
+        {!DEMO_MODE && ai.canUnlock && (
           <div className="space-y-2 border-b border-line px-3 py-2">
             <p className="text-[11px] text-muted">Enter a judge access code to unlock Claude. The code stays in memory only.</p>
             <div className="flex gap-2">
@@ -1421,8 +1326,8 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
                 placeholder="Access code"
                 autoComplete="off"
               />
-              <Button type="button" variant="accent" disabled={unlockBusy || accessCode.trim().length < 16} onClick={() => void unlockClaude()}>
-                Unlock
+              <Button type="button" variant="accent" disabled={busy || unlockBusy || accessCode.trim().length < 16} onClick={() => void unlockClaude()}>
+                Unlock Claude
               </Button>
             </div>
           </div>
@@ -1430,7 +1335,7 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
         {!DEMO_MODE && judgeUnlocked && (
           <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
             <p className="text-[10px] text-muted">Claude unlocked for this browser session</p>
-            <Button type="button" variant="ghost" onClick={lockClaude}>Lock Claude</Button>
+            <Button type="button" variant="ghost" onClick={() => void ai.rotate()}>Lock Claude</Button>
           </div>
         )}
         <p className="px-3 py-2 text-[11px] text-muted">
@@ -1444,7 +1349,7 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
                 {m.role === "user" ? "You" : m.meta?.claude_enabled ? `Claude${m.meta.model ? ` · ${m.meta.model}` : ""}` : "Offline assistant"}
                 {m.meta?.engine ? ` · ${m.meta.engine}` : ""}
               </p>
-              <p className="whitespace-pre-wrap leading-relaxed">{m.text}</p>
+              <p className="whitespace-pre-wrap leading-relaxed">{m.role === "user" ? m.text : displayEvidence(m.text)}</p>
               {m.meta?.tools_used && m.meta.tools_used.length > 0 && (
                 <div className="mt-2 rounded border border-line/80 bg-panel p-2 text-[10px]">
                   <p className="mb-1 font-medium text-ink">Evidence tools</p>
@@ -1554,15 +1459,15 @@ function ScientistPanel({ compact = false }: { compact?: boolean }) {
             }}
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" variant="accent" disabled={busy || !q.trim()}>{busy ? "Investigating…" : "Ask"}</Button>
+            <Button type="submit" variant="accent" disabled={busy || !ws.agentSessionId || unlockBusy || !q.trim()}>{busy ? "Investigating…" : "Ask"}</Button>
             {busy && <Button type="button" variant="ghost" onClick={cancel}>Cancel</Button>}
             {!busy && msgs.length > 0 && (
               <Button type="button" variant="ghost" onClick={() => { setMsgs([]); setTools([]); setStreamText(""); setErr(null); }}>
                 Clear conversation
               </Button>
             )}
-            {!busy && err && q.trim() && (
-              <Button type="button" variant="ghost" onClick={() => void ask(q.trim())}>Retry</Button>
+            {!DEMO_MODE && !busy && !unlockBusy && (!ws.agentSessionId || !aiStatus) && (
+              <Button type="button" variant="ghost" onClick={() => void ai.rotate()}>Reconnect</Button>
             )}
           </div>
         </form>
@@ -1612,7 +1517,7 @@ function AdaptiveInvestigationPanel() {
             seed: 101,
           }),
         });
-        if (!r.ok) throw new Error(await r.text());
+        if (!r.ok) throw new Error(shortApiError(await r.text()));
         const d = await r.json();
         setSessionId(d.session_id);
         setLog([{ event: "start", ...d }]);
@@ -1626,7 +1531,7 @@ function AdaptiveInvestigationPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_id: activeSid, tool, args: body || {} }),
       });
-      if (!r.ok) throw new Error(await r.text());
+      if (!r.ok) throw new Error(shortApiError(await r.text()));
       const d = await r.json();
       setLog((L) => [...L, { event: tool, ...d }]);
       if (tool === "propose_next_measurement" && d.proposal) setProposal(d.proposal as Record<string, unknown>);
@@ -1779,6 +1684,7 @@ function AdaptiveInvestigationPanel() {
 
 function ReplayPage() {
   const ws = useWorkspace();
+  const reference = useReferenceImage(ws.fieldId, ws.agentSessionId, ws.replayMode === "revealed");
   const [mode, setMode] = useState<"static" | "adaptive">("static");
   const [step, setStep] = useState(0);
   const [data, setData] = useState<{
@@ -1797,13 +1703,13 @@ function ReplayPage() {
     const ctrl = new AbortController();
     studioFetch(`/api/replay/steps?field=${ws.fieldId}&policy=${ws.policyId}${runQ(ws.runId)}`, { signal: ctrl.signal })
       .then(async (r) => {
-        if (!r.ok) throw new Error(await r.text());
+        if (!r.ok) throw new Error(shortApiError(await r.text()));
         return r.json();
       })
       .then((d) => { setData(d); setStep(0); setLockOk(false); ws.setReplayMode("survey"); })
       .catch((e: Error) => { if (e.name !== "AbortError") setErr(e.message); });
     return () => ctrl.abort();
-  }, [ws.fieldId, ws.policyId, ws.runId, mode]);
+  }, [ws.fieldId, ws.policyId, ws.runId, ws.agentSessionId, mode]);
 
   const cur = data?.steps[step];
   const verifyLock = async () => {
@@ -1883,15 +1789,15 @@ function ReplayPage() {
                   {cur?.id === "reveal" && revealOk && (
                     <MicroscopeViewer
                       title="AFM reference reveal"
-                      src={mediaUrl(`/api/preview/${ws.fieldId}/afm${ws.agentSessionId ? `?session_id=${encodeURIComponent(ws.agentSessionId)}` : ""}`)}
+                      src={reference}
                       badge="Held-out"
-                      caption="Retrospective full reference view, not a local adaptive observation. Registration LIMITED."
+                      caption="Retrospective full reference view. Local adaptive observations are shown separately."
                     />
                   )}
                   {cur?.recommendations && (
                     <ul className="text-xs">
                       {cur.recommendations.map((r) => (
-                        <li key={r.region_id}>{r.region_id}: {r.recommended_measurement}</li>
+                        <li key={r.region_id}>{displayEvidence(r.region_id)}: {r.recommended_measurement}</li>
                       ))}
                     </ul>
                   )}
@@ -2022,16 +1928,10 @@ function ReportsPage() {
 function SettingsPage({ experiments }: { experiments: Experiment[] }) {
   const ws = useWorkspace();
   const [health, setHealth] = useState<Record<string, unknown> | null>(null);
-  const [ai, setAi] = useState<Record<string, unknown> | null>(null);
+  const ai = ws.ai.status;
   const [model, setModel] = useState(() => localStorage.getItem(AI_MODEL_KEY) || "");
   useEffect(() => {
     api<Record<string, unknown>>("/api/health").then(setHealth).catch(() => undefined);
-    api<Record<string, unknown>>("/api/agent/status").then((s) => {
-      setAi(s);
-      if (!localStorage.getItem(AI_MODEL_KEY) && typeof s.default_model === "string") {
-        setModel(s.default_model);
-      }
-    }).catch(() => undefined);
   }, []);
   const approved = (ai?.approved_models as string[] | undefined) || ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"];
   return (
@@ -2047,7 +1947,7 @@ function SettingsPage({ experiments }: { experiments: Experiment[] }) {
           <p>Backend: {health ? String(health.status) : "…"} · default run {String(health?.default_run_id)}{health?.demo ? " · demo" : ""}</p>
           <p>
             AI provider: {String(ai?.provider ?? (DEMO_MODE ? "demo_offline" : "…"))}
-            {DEMO_MODE ? " · Claude disabled on Pages" : ai?.claude_configured ? " · Claude configured on server" : " · offline / demo (no browser keys)"}
+            {" · " + ws.ai.label}
           </p>
           <p className="text-xs text-muted">API keys stay on the server — never sent to the browser, GitHub Pages build, or logs. Public Claude endpoints require auth, rate limits, and restricted CORS before exposure.</p>
           {!DEMO_MODE ? (

@@ -194,14 +194,17 @@ def tool_get_budget_curve(tables: dict, field: str) -> Dict[str, Any]:
 
 
 def tool_get_available_modalities(field: str) -> Dict[str, Any]:
+    from studio.api.synthetic_demo import is_synthetic_field, resolve_specimen
+
+    specimen = resolve_specimen(field) if is_synthetic_field(field) else None
     return {
         "tool": "get_available_modalities",
         "field": field,
         "se": True,
-        "bsd": field in ("brass_eval", "polymer_fine", "synthetic_demo"),
-        "afm_reference": field != "unknown",
+        "bsd": specimen["has_bsd"] if specimen else field in ("brass_eval", "polymer_fine"),
+        "afm_reference": specimen["has_afm"] if specimen else field != "unknown",
         "eds_quantitative_proxy": False,
-        "eds_intensity_maps": field != "wire_60um",
+        "eds_intensity_maps": not specimen and field != "wire_60um",
         "wire_bsd_methods": "unavailable" if field == "wire_60um" else "n/a",
     }
 

@@ -85,6 +85,9 @@ def spending_enabled() -> bool:
 
 
 def max_concurrent() -> int:
+    # One active investigation on the single-worker public service.
+    if require_postgres_for_public_claude():
+        return 1
     return max(1, _env_int("AI_MAX_CONCURRENT_REQUESTS", 1))
 
 

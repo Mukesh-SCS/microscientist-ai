@@ -1,3 +1,4 @@
+import { useAiSession } from "./useAiSession";
 import { DEMO_MODE } from "./config";
 import { studioFetch } from "./studioFetch";
 import { shortApiError } from "./utils";
@@ -33,7 +34,7 @@ export type WorkspaceState = {
   setScientistOpen: (v: boolean) => void;
   /** Isolated server-owned conversation id (never the shared "studio" string). */
   agentSessionId: string | null;
-  setAgentSessionId: (id: string | null) => void;
+  ai: ReturnType<typeof useAiSession>;
   /** @deprecated prefer regionId */
   rank: number | null;
   selectRegion: (regionId: string, rank?: number | null) => void;
@@ -128,32 +129,15 @@ export function WorkspaceProvider({
   const [replayMode, setReplayMode] = useState<ReplayMode>("survey");
   const [targetLockVerified, setTargetLockVerified] = useState(false);
   const [scientistOpen, setScientistOpenState] = useState(Boolean(prefs.scientistOpen));
-  const [agentSessionId, setAgentSessionId] = useState<string | null>(null);
+  const ai = useAiSession(JSON.stringify([fieldId, policyId, runId]));
+  const agentSessionId = ai.sessionId;
   const [requestEpoch, setEpoch] = useState(0);
   const bump = () => setEpoch((e) => e + 1);
 
   useEffect(() => {
-    let cancelled = false;
-    studioFetch("/api/agent/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ owner: "studio-ui" }),
-    })
-      .then(async (r) => {
-        if (!r.ok) return null;
-        return r.json() as Promise<{ session_id?: string }>;
-      })
-      .then((d) => {
-        if (!cancelled && d?.session_id) setAgentSessionId(d.session_id);
-      })
-      .catch(() => {
-        // Demo mode may return unavailable — mint a local id for request correlation only
-        if (!cancelled) setAgentSessionId(crypto.randomUUID());
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    setReplayMode("survey");
+    setTargetLockVerified(false);
+  }, [agentSessionId]);
 
   const setRunId = useCallback((id: string) => {
     setRunIdState(id);
@@ -230,7 +214,7 @@ export function WorkspaceProvider({
       scientistOpen,
       setScientistOpen,
       agentSessionId,
-      setAgentSessionId,
+      ai,
       rank,
       selectRegion,
       clearRegion,
@@ -251,6 +235,7 @@ export function WorkspaceProvider({
       scientistOpen,
       setScientistOpen,
       agentSessionId,
+      ai,
       rank,
       selectRegion,
       clearRegion,

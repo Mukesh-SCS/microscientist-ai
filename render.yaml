@@ -10,6 +10,8 @@ services:
     dockerContext: .
     dockerfilePath: ./Dockerfile
     envVars:
+      - key: WEB_CONCURRENCY
+        value: "1"
       - key: PYTHONPATH
         value: /app
       - key: MICROSCIENTIST_SERVE_STATIC

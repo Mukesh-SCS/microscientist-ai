@@ -27,96 +27,50 @@ const SPECIMENS = [
   "synth_partial_afm",
 ];
 
-function assertFinite(name, arr) {
-  for (let i = 0; i < arr.length; i++) {
-    if (!Number.isFinite(arr[i])) throw new Error(`${name} nonfinite at ${i}`);
-  }
-}
-
 async function runBrowser(browserType, name) {
   const browser = await browserType.launch({ headless: true });
   const context = await browser.newContext();
   // Block all external network — allow only the local preview origin
   await context.route("**/*", (route) => {
     const u = route.request().url();
-    if (u.startsWith(BASE) || u.startsWith("http://127.0.0.1:4173") || u.startsWith("http://localhost:4173")) {
-      return route.continue();
-    }
+    if (u.startsWith(BASE) && !new URL(u).pathname.includes("/api/")) return route.continue();
     return route.abort();
   });
   const page = await context.newPage();
   const apiHits = [];
   page.on("request", (req) => {
     const u = req.url();
-    if (/anthropic|api\.claude|cdn\.jsdelivr|unpkg\.com|googleapis/i.test(u)) apiHits.push(u);
+    if (/^https?:/.test(u) && (!u.startsWith(BASE) || new URL(u).pathname.includes("/api/"))) apiHits.push(u);
   });
 
   await page.goto(new URL("discovery", BASE).toString(), { waitUntil: "networkidle", timeout: 180000 });
 
-  const result = await page.evaluate(
-    async ({ base, atol, rtol, specimens }) => {
-      const asset = (p) => new URL(p.replace(/^\//, ""), base).toString();
-
-      // Use the same demo router path the app uses (bundled onnxruntime-web — no CDN)
-      const infer = async (field, mode) => {
-        const r = await fetch(asset("api/demo/onnx/infer".replace(/^\//, "")), {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ field, mode }),
-        });
-        // Pages offline adapter may use absolute path under base
-        if (!r.ok) {
-          const r2 = await fetch(new URL("api/demo/onnx/infer", base), {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ field, mode }),
-          });
-          if (!r2.ok) throw new Error(`infer HTTP ${r2.status}`);
-          return r2.json();
-        }
-        return r.json();
-      };
-
-      // Prefer importing the app's onnx helpers if exposed; otherwise use demo infer JSON
-      const perSpecimen = [];
-      let allPass = true;
-      for (const sid of specimens) {
-        const enc = await infer(sid, "encode");
-        const recon = await infer(sid, "reconstruct");
-        const embMax = enc.vs_recorded_embedding_max_abs;
-        const reconMax = recon.vs_recorded_recon_max_abs;
-        const embPass =
-          typeof embMax === "number" && Number.isFinite(embMax) && embMax <= atol + rtol;
-        const reconPass =
-          typeof reconMax === "number" &&
-          Number.isFinite(reconMax) &&
-          reconMax <= atol + rtol &&
-          recon.recon_tensor_pass === true;
-        const pass = embPass && reconPass && enc.status === "ok" && recon.status === "ok";
-        if (!pass) allPass = false;
-        perSpecimen.push({
-          specimen: sid,
-          encoder_vs_recorded_max_abs: embMax,
-          reconstruction_vs_recorded_max_abs: reconMax,
-          recon_tensor_len: recon.recon_tensor_len,
-          embedding_len: Array.isArray(enc.embedding) ? enc.embedding.length : null,
-          pass,
-          note: recon.note || enc.note,
-        });
-      }
-      return {
-        status: "ok",
-        atol,
-        rtol,
-        specimens: perSpecimen,
-        pass: allPass,
-        execution_provider: "wasm",
-        used_bundled_app_inference: true,
-        external_cdn: false,
-      };
-    },
-    { base: BASE, atol: ATOL, rtol: RTOL, specimens: SPECIMENS },
-  );
+  // Pages handles inference in studioFetch, never through an HTTP endpoint.
+  const specimens = [];
+  for (const sid of SPECIMENS) {
+    const field = sid === "synth_relief" ? "synthetic_demo" : sid;
+    await page.locator("select").first().selectOption(field);
+    async function infer(mode) {
+      await page.getByRole("button", { name: mode === "encode" ? /encode patch/i : /reconstruct patch/i }).click();
+      const output = page.locator("pre").filter({ hasText: '"mode": "' + mode + '"' })
+        .filter({ hasText: '"specimen": "' + field + '"' });
+      await output.waitFor({ timeout: 90000 });
+      return JSON.parse(await output.innerText());
+    }
+    const enc = await infer("encode");
+    const recon = await infer("reconstruct");
+    const embMax = enc.vs_recorded_embedding_max_abs;
+    const reconMax = recon.vs_recorded_recon_max_abs;
+    const pass = [enc, recon].every(x => x.status === "ok" && x.backend === "wasm" && x.recorded === false)
+      && [embMax, reconMax].every(v => Number.isFinite(v) && v <= ATOL + RTOL)
+      && recon.recon_tensor_pass === true && recon.recon_tensor_len === 5 * 64 * 64;
+    specimens.push({ specimen: sid, encoder_vs_recorded_max_abs: embMax,
+      reconstruction_vs_recorded_max_abs: reconMax, recon_tensor_len: recon.recon_tensor_len,
+      embedding_len: enc.embedding_dim, pass, note: recon.note });
+  }
+  const result = { status: "ok", atol: ATOL, rtol: RTOL, specimens,
+    pass: specimens.every(s => s.pass), execution_provider: "wasm",
+    used_bundled_app_inference: true, external_cdn: false };
 
   await page.screenshot({
     path: path.join(ROOT, "results", "browser_validation", `${name}_onnx_numerical.png`),

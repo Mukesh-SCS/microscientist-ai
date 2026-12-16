@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { API_BASE, DEMO_MODE, apiUrl } from "./config";
 import { demoAssetForApiPath, handleDemoRequest } from "../demo/router";
 import { judgeAuthHeaders, pathNeedsJudgeAuth } from "./judgeAuth";
@@ -46,6 +47,14 @@ export async function studioFetch(path: string, init?: RequestInit): Promise<Res
   const headers = new Headers(init?.headers || undefined);
   if (pathNeedsJudgeAuth(path)) {
     const auth = judgeAuthHeaders();
+    if (auth.Authorization || path.startsWith("/api/auth/")) {
+      const target = new URL(url, window.location.origin);
+      if (target.origin !== window.location.origin ||
+          (target.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname))) {
+        throw new Error("Judge access requires a secure same-origin Studio connection.");
+      }
+      init = { ...init, redirect: "error", cache: "no-store" };
+    }
     if (auth.Authorization && !headers.has("Authorization")) {
       headers.set("Authorization", auth.Authorization);
     }
@@ -53,6 +62,28 @@ export async function studioFetch(path: string, init?: RequestInit): Promise<Res
 
   // Connected failures must never silently become synthetic scientific results.
   return fetch(url, { ...init, headers });
+}
+
+/** Authenticated AFM requests need a bearer header. Never put the credential in an image URL. */
+export function useReferenceImage(field: string, sid: string | null, revealed: boolean) {
+  const [image, setImage] = useState<{ path: string; url: string } | null>(null);
+  const path = sid && revealed ? `/api/preview/${field}/afm?session_id=${encodeURIComponent(sid)}` : "";
+  useEffect(() => {
+    if (!path || DEMO_MODE) return;
+    const ctrl = new AbortController();
+    let url: string | undefined;
+    studioFetch(path, { signal: ctrl.signal, cache: "no-store" })
+      .then(r => r.ok ? r.blob() : null)
+      .then(blob => {
+        if (!blob || ctrl.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setImage({ path, url });
+      })
+      .catch(() => setImage(null));
+    return () => { ctrl.abort(); if (url) URL.revokeObjectURL(url); };
+  }, [path]);
+  if (DEMO_MODE && path) return mediaUrl(path);
+  return path && image?.path === path ? image.url : "data:,";
 }
 
 /** Rewrite preview and figure paths only in explicit demo mode. */

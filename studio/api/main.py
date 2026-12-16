@@ -105,6 +105,7 @@ def health() -> dict[str, Any]:
         default_id = None
         default_status = "UNAVAILABLE"
     ai = agent_status()
+    access = access_status()
     data_dir = PROJECT_ROOT / "data"
     deploy = dataset_availability()
     commit = (
@@ -138,16 +139,12 @@ def health() -> dict[str, Any]:
         },
         "ai": {
             "claude_configured": ai["claude_configured"],
-            "claude_ready": bool(
-                ai["claude_configured"]
-                and access_status().get("public_claude_enabled")
-                and access_status().get("judge_token_configured")
-            ),
+            "claude_ready": _ready(ai, access),
             "provider": ai["provider"],
             "default_model": ai["default_model"] if ai["claude_configured"] else None,
             "approved_models": ai["approved_models"],
             "api_key_exposed_to_frontend": False,
-            **access_status(),
+            **access,
         },
     }
 
@@ -319,6 +316,7 @@ _AFM_SCORING_COLS = frozenset(
 
 @app.get("/api/results/window-metrics")
 def window_metrics(
+    request: Request,
     field: Optional[str] = None,
     policy: Optional[str] = None,
     run_id: Optional[str] = None,
@@ -335,7 +333,7 @@ def window_metrics(
         from studio.api.studio_sessions import get_studio_session
 
         try:
-            sess = get_studio_session(session_id)
+            sess = get_studio_session(session_id, owner=_owner(request))
             allowed = bool(
                 sess.reference_reveal_allowed
                 and sess.target_lock_verified
@@ -345,7 +343,7 @@ def window_metrics(
                 and sess.policy_id == policy
                 and sess.run_id == _resolve_run(run_id).run_id
             )
-        except KeyError:
+        except (KeyError, PermissionError):
             allowed = False
     if not allowed:
         scrubbed = []
@@ -548,6 +546,7 @@ def discovery_maps(field: str = Query(...), run_id: Optional[str] = None) -> dic
 
 @app.get("/api/replay/steps")
 def replay_steps(
+    request: Request,
     field: str = "brass_eval",
     policy: str = "M2_reliability_fusion",
     run_id: Optional[str] = None,
@@ -561,9 +560,9 @@ def replay_steps(
     if session_id:
         from studio.api.studio_sessions import get_studio_session
         try:
-            sess = get_studio_session(session_id)
+            sess = get_studio_session(session_id, owner=_owner(request))
             retrospective = bool(sess.reference_reveal_allowed and sess.target_lock_verified and not sess.planning_mode and sess.replay_state == "revealed" and (sess.field_id, sess.policy_id, sess.run_id) == (field, policy, run.run_id))
-        except KeyError:
+        except (KeyError, PermissionError):
             pass
     try:
         base = [
@@ -654,6 +653,7 @@ _PREVIEW_BYTES: dict[str, bytes] = {}
 
 @app.get("/api/preview/{field_id}/{channel}")
 def preview_channel(
+    request: Request,
     field_id: str,
     channel: str,
     max_side: int = 768,
@@ -675,7 +675,7 @@ def preview_channel(
         allowed = False
         if session_id:
             try:
-                sess = get_studio_session(session_id)
+                sess = get_studio_session(session_id, owner=_owner(request))
                 allowed = bool(
                     sess.reference_reveal_allowed
                     and sess.target_lock_verified
@@ -683,7 +683,7 @@ def preview_channel(
                     and not sess.planning_mode
                     and sess.field_id == field_id
                 )
-            except KeyError:
+            except (KeyError, PermissionError):
                 allowed = False
         if not allowed:
             raise HTTPException(
@@ -969,17 +969,45 @@ class AgentCancel(BaseModel):
     session_id: Optional[str] = Field(default=None, max_length=128)
 
 
-class StudioSessionCreate(BaseModel):
-    owner: str = Field(default="anonymous", max_length=64)
+def _owner(request: Request) -> str:
+    from studio.api.access_control import identity_key, require_secure_credentials
+
+    auth = request.headers.get("authorization")
+    if auth:
+        require_secure_credentials(request)
+    owner = identity_key(request, auth)
+    if auth and not owner.startswith("tok:"):
+        from studio.api.access_control import note_unlock_failure
+        note_unlock_failure(request)
+    return owner
+
+
+def _owned_session(request: Request, sid: str, *, touch: bool = True):
+    from studio.api.studio_sessions import get_studio_session
+
+    try:
+        return get_studio_session(sid, owner=_owner(request), touch=touch)
+    except KeyError as exc:
+        raise HTTPException(410, "Session expired. Start a new investigation.") from exc
+    except PermissionError as exc:
+        raise HTTPException(403, "Session ownership mismatch.") from exc
+
+
+def _ready(ai, access):
+    return bool(ai["claude_configured"] and access["public_claude_enabled"]
+                and access["judge_token_configured"] and access["postgres_ready_for_claude"])
 
 
 @app.get("/api/agent/status")
-def agent_ai_status() -> dict[str, Any]:
+def agent_ai_status(request: Request, response: Response) -> dict[str, Any]:
     """Public AI capability status — never includes API keys."""
     from studio.api.access_control import access_status
     from studio.api.studio_sessions import spending_status
     from studio.api import spend_ledger
 
+    response.headers["Cache-Control"] = "private, no-store"
+    sid = request.headers.get("x-studio-session")
+    owner = _owned_session(request, sid, touch=False).owner if sid else _owner(request)
     st = agent_status()
     access = access_status()
     st["sessions"] = spending_status()
@@ -994,7 +1022,22 @@ def agent_ai_status() -> dict[str, Any]:
     st["public_pages_uses_api_key"] = False
     st["public_claude_default"] = False
     st["ledger_ready"] = bool(st["spend"].get("ledger_available"))
-    st["postgres_ready_for_claude"] = bool(st["spend"].get("postgres_ready_for_claude"))
+    st["postgres_ready_for_claude"] = bool(access["postgres_ready_for_claude"] and st["spend"].get("postgres_ready_for_claude"))
+    st["judge_authenticated"] = owner.startswith("tok:")
+    st["claude_ready"] = _ready(st, st)
+    spend = st["spend"]
+    st["budget_exhausted"] = False
+    if st["claude_ready"]:
+        try:
+            exhausted = spend["global_spend_usd"] >= spend["global_cap_usd"]
+            if st["judge_authenticated"]:
+                exhausted |= spend_ledger.identity_spent(owner) >= spend["identity_cap_usd"]
+                if sid:
+                    exhausted |= spend_ledger.session_spent(sid) >= spend["session_cap_usd"]
+            st["budget_exhausted"] = exhausted
+            st["claude_ready"] = not exhausted
+        except Exception:
+            st["postgres_ready_for_claude"] = st["claude_ready"] = False
     # Never expose obsolete filesystem ledger paths
     st.pop("ledger_path", None)
     if isinstance(st.get("sessions"), dict):
@@ -1005,10 +1048,12 @@ def agent_ai_status() -> dict[str, Any]:
 
 
 @app.post("/api/agent/session")
-def agent_session_create(body: StudioSessionCreate | None = None) -> dict[str, Any]:
+def agent_session_create(request: Request) -> dict[str, Any]:
     from studio.api.studio_sessions import create_studio_session
 
-    owner = (body.owner if body else "anonymous") or "anonymous"
+    owner = _owner(request)
+    if request.headers.get("authorization") and not owner.startswith("tok:"):
+        raise HTTPException(401, "Authentication expired.")
     sess = create_studio_session(owner=owner)
     return {"session_id": sess.session_id, "server_owned": True, "replay_state": sess.replay_state}
 
@@ -1022,14 +1067,11 @@ class VerifyLockBody(BaseModel):
 
 
 @app.post("/api/agent/verify-lock")
-def agent_verify_lock(body: VerifyLockBody) -> dict[str, Any]:
+def agent_verify_lock(body: VerifyLockBody, request: Request) -> dict[str, Any]:
     """Server-side target lock verification — never trust client reveal flags alone."""
-    from studio.api.studio_sessions import get_studio_session, grant_reference_reveal
+    from studio.api.studio_sessions import grant_reference_reveal
 
-    try:
-        sess = get_studio_session(body.session_id)
-    except KeyError as exc:
-        raise HTTPException(404, str(exc)) from exc
+    sess = _owned_session(request, body.session_id)
     run = _resolve_run(body.run_id)
     try:
         path = require_artifact(run, "targets.csv", kind="prospective")
@@ -1071,17 +1113,13 @@ def agent_verify_lock(body: VerifyLockBody) -> dict[str, Any]:
 
 
 @app.post("/api/agent/reveal")
-def agent_reveal(body: VerifyLockBody) -> dict[str, Any]:
+def agent_reveal(body: VerifyLockBody, request: Request) -> dict[str, Any]:
     """Explicit transition to retrospective review of a verified static target.
 
     This is not the adaptive local-observation API. Whole-field AFM preview is
     retrospective and must never be treated as an online measurement.
     """
-    from studio.api.studio_sessions import get_studio_session
-    try:
-        sess = get_studio_session(body.session_id)
-    except KeyError as exc:
-        raise HTTPException(404, str(exc)) from exc
+    sess = _owned_session(request, body.session_id)
     if not (sess.target_lock_verified and sess.reference_reveal_allowed and
             (sess.field_id, sess.policy_id, sess.run_id, sess.region_id) ==
             (body.field, body.policy, _resolve_run(body.run_id).run_id, body.region_id)):
@@ -1094,7 +1132,10 @@ def agent_reveal(body: VerifyLockBody) -> dict[str, Any]:
 def _bind_agent_session(body: AgentAsk, *, owner: str = "anonymous"):
     from studio.api.studio_sessions import bind_context, get_or_create
 
-    sess = get_or_create(body.session_id, owner=owner)
+    try:
+        sess = get_or_create(body.session_id, owner=owner)
+    except KeyError as exc:
+        raise HTTPException(410, "Session expired. Start a new investigation.") from exc
     bound = bind_context(
         sess,
         field=body.field,
@@ -1105,6 +1146,8 @@ def _bind_agent_session(body: AgentAsk, *, owner: str = "anonymous"):
         client_lock_verified=body.target_lock_verified,
         planning_mode=body.planning_mode,
     )
+    from studio.api.synthetic_demo import is_synthetic_field
+    bound["experiment_id"] = "synthetic_demo" if is_synthetic_field(bound["field_id"] or "") else bound["run_id"]
     return sess, bound
 
 
@@ -1115,7 +1158,7 @@ def _agent_history_id(sess, bound):
 
 
 class UnlockClaudeBody(BaseModel):
-    access_code: str = Field(..., min_length=16, max_length=256)
+    access_code: Any = None  # Avoid reflecting invalid credentials in validation errors.
 
 
 @app.post("/api/auth/unlock-claude")
@@ -1135,7 +1178,7 @@ def unlock_claude(body: UnlockClaudeBody, request: Request) -> dict[str, Any]:
     if not public_claude_enabled() or not claude_configured():
         raise HTTPException(403, "Claude is disabled on this deployment.")
     # Validate credentials BEFORE expensive ledger/DB initialization
-    if not verify_access_code(body.access_code):
+    if not isinstance(body.access_code, str) or len(body.access_code) > 256 or not verify_access_code(body.access_code):
         try:
             note_unlock_failure(request)
         except HTTPException:
@@ -1150,26 +1193,32 @@ def unlock_claude(body: UnlockClaudeBody, request: Request) -> dict[str, Any]:
         "status": "ok",
         "unlocked": True,
         "auth_mechanism": "bearer_judge_token",
-        "instruction": "Attach Authorization: Bearer <access_code> to /api/agent/ask and /api/agent/stream only. Do not store in localStorage.",
         "access": access_status(),
         "spend": spend_ledger.spending_status(),
     }
 
 
 @app.post("/api/auth/lock-claude")
-def lock_claude() -> dict[str, Any]:
-    """Client-side lock acknowledgement — server has no session cookie store for bearer."""
+def lock_claude(request: Request) -> dict[str, Any]:
+    from studio.api.studio_sessions import discard_studio_session
+
+    sid = request.headers.get("x-studio-session")
+    if sid:
+        try:
+            discard_studio_session(sid, owner=_owner(request))
+        except PermissionError as exc:
+            raise HTTPException(403, "Session ownership mismatch.") from exc
     return {"status": "ok", "unlocked": False, "note": "Discard in-memory bearer on the client."}
 
 
 @app.post("/api/agent/ask")
 def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
-    from studio.api.access_control import identity_key, require_claude_access
+    from studio.api.access_control import require_claude_access
 
     # Authenticate / gate Claude before allocating studio session work
     auth = request.headers.get("authorization")
     gate = require_claude_access(request, auth, force_offline=body.force_offline)
-    ident = identity_key(request, auth)
+    ident = _owner(request)
     rid = body.run_id or body.evaluation_run_id
     try:
         sess, bound = _bind_agent_session(body, owner=ident)
@@ -1201,6 +1250,7 @@ def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
         code, msg = _spend_error_for_client(exc)
         raise HTTPException(402 if "budget" in code or "spend" in code else 503, msg) from exc
     out["session"] = bound
+    out["experiment_id"] = bound["experiment_id"]
     out["access"] = {k: gate[k] for k in ("claude_allowed", "reason", "judge_authenticated") if k in gate}
     return out
 
@@ -1208,7 +1258,7 @@ def agent_ask(body: AgentAsk, request: Request) -> dict[str, Any]:
 @app.post("/api/agent/stream")
 def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
     """SSE stream of Claude investigation events (text, tools, ui_action, final)."""
-    from studio.api.access_control import identity_key, require_claude_access
+    from studio.api.access_control import require_claude_access
 
     auth = request.headers.get("authorization")
     # Authenticate before allocating scientific session / streaming work
@@ -1219,7 +1269,7 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
             "Streaming Claude requires public Claude enabled and Authorization: Bearer <JUDGE_ACCESS_TOKEN>. "
             "Use /api/agent/ask for offline fallback, or unlock via /api/auth/unlock-claude.",
         )
-    ident = identity_key(request, auth)
+    ident = _owner(request)
     rid = body.run_id or body.evaluation_run_id
     try:
         sess, bound = _bind_agent_session(body, owner=ident)
@@ -1248,6 +1298,8 @@ def agent_stream(body: AgentAsk, request: Request) -> StreamingResponse:
             # Never stream raw thinking content to the public UI
             if event in ("thinking_delta", "thinking"):
                 continue
+            if event == "final":
+                item["data"]["experiment_id"] = bound["experiment_id"]
             data = json.dumps(item.get("data"), default=str)
             yield f"event: {event}\ndata: {data}\n\n"
 
@@ -1260,7 +1312,10 @@ def agent_cancel(body: AgentCancel, request: Request) -> dict[str, Any]:
 
     auth = request.headers.get("authorization")
     ident = identity_key(request, auth)
-    ok = cancel_request(body.request_id, identity=ident)
+    if not body.session_id:
+        raise HTTPException(400, "An investigation session is required.")
+    _owned_session(request, body.session_id)
+    ok = cancel_request(body.request_id, identity=ident, session_id=body.session_id)
     return {"cancelled": ok, "request_id": body.request_id, "owner_bound": True}
 
 

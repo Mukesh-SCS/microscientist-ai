@@ -126,7 +126,7 @@ def create_studio_session(*, owner: str = "anonymous") -> StudioSession:
         return sess
 
 
-def get_studio_session(session_id: str, *, owner: Optional[str] = None) -> StudioSession:
+def get_studio_session(session_id: str, *, owner: Optional[str] = None, touch: bool = True) -> StudioSession:
     with _LOCK:
         _purge()
         if not session_id or session_id in ("default", "studio"):
@@ -135,20 +135,24 @@ def get_studio_session(session_id: str, *, owner: Optional[str] = None) -> Studi
         if session_id not in _SESSIONS:
             raise KeyError(f"unknown_session:{session_id}")
         sess = _SESSIONS[session_id]
-        if owner is not None and sess.owner and sess.owner != owner and sess.owner != "anonymous":
+        if owner is not None and sess.owner != owner:
             raise PermissionError("session_owner_mismatch")
-        sess.touch()
+        if touch:
+            sess.touch()
         return sess
 
 
+def discard_studio_session(session_id: str, *, owner: str) -> None:
+    with _LOCK:
+        sess = _SESSIONS.get(session_id)
+        if sess and sess.owner != owner:
+            raise PermissionError("session_owner_mismatch")
+        _SESSIONS.pop(session_id, None)
+
+
 def get_or_create(session_id: Optional[str], *, owner: str = "anonymous") -> StudioSession:
-    if session_id and session_id not in ("default", "studio"):
-        try:
-            return get_studio_session(session_id, owner=owner)
-        except PermissionError:
-            raise
-        except KeyError:
-            pass
+    if session_id is not None:
+        return get_studio_session(session_id, owner=owner)
     return create_studio_session(owner=owner)
 
 
@@ -170,7 +174,11 @@ def bind_context(
     verification is server-owned and cannot be granted solely by the HTTP body.
     """
     incoming = {"field_id": field, "policy_id": policy, "run_id": run_id, "region_id": region_id}
+    # An explicit workspace selection also clears any previous ROI.
     changed = any(value is not None and value != getattr(sess, key) for key, value in incoming.items())
+    if field is not None and region_id is None and sess.region_id is not None:
+        sess.region_id = None
+        changed = True
     if changed or client_replay_state == "survey":
         sess.target_lock_verified = False
         sess.reference_reveal_allowed = False
